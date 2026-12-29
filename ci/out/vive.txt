@@ -4,3 +4,24 @@ Successfully set feature configuration(s)
 ViVeTool v0.3.4 - Windows feature configuration tool
 
 Successfully set feature configuration(s)
+ViVeTool v0.3.4 - Windows feature configuration tool
+
+[47205210]
+Priority        : Test (12)
+State           : Enabled (2)
+Type            : Override (0)
+
+ViVeTool v0.3.4 - Windows feature configuration tool
+
+[49402389]
+Priority        : Test (12)
+State           : Enabled (2)
+Type            : Override (0)
+
+ViVeTool v0.3.4 - Windows feature configuration tool
+
+[61754985]
+Priority        : Test (12)
+State           : Disabled (1)
+Type            : Override (0)
+
