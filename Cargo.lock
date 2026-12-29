@@ -691,7 +691,7 @@ dependencies = [
 
 [[package]]
 name = "colert"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "colert-core",
  "eframe",
@@ -706,7 +706,7 @@ dependencies = [
 
 [[package]]
 name = "colert-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "semver",

@@ -179,4 +179,9 @@ const WORDS: &[(&str, &str)] = &[
     ("Файл {}", "File {}"),
     ("{} КБ", "{} KB"),
     ("{} МБ", "{} MB"),
+    ("Снимков в photos не может быть больше 12", "photos can hold at most 12 pictures"),
+    ("Ссылка в icon", "The icon link"),
+    ("Ссылка в photos", "A link in photos"),
+    ("Это альбом Imgur. Откройте саму картинку и скопируйте её адрес", "This is an Imgur album. Open the picture itself and copy its address"),
+    ("Картинки можно хранить на GitHub или Imgur", "Pictures can be stored on GitHub or Imgur"),
 ];

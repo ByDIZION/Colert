@@ -40,10 +40,25 @@ $made = Test-Path "$env:COLERT_HOME\drafts\my-test.cpp"
 $text = "Мастерская: файл создан $made, Colert работает $(-not $app.HasExited)"
 if (Test-Path "$env:COLERT_HOME\crash.log") { $text += "`n" + (Get-Content -Raw "$env:COLERT_HOME\crash.log") }
 Say $(if ($made -and -not $app.HasExited) { "notice" } else { "warning" }) $text
+
+# Ставим и запускаем утилиту: она скачивает движок и работает с adb, и антивирусы к этому внимательны.
+[Ui]::SetForegroundWindow($w) | Out-Null; [Ui]::Click($w, 90, 204)
+function Press-First($done) { foreach ($y in 272, 300, 328) { [Ui]::Click($w, 560, $y); Start-Sleep 4; if (Test-Path $done) { return } } }
+$id = "android-screen"; $dll = "$env:COLERT_HOME\installed\$id\main.dll"
+Press-First "$env:COLERT_HOME\staging\$id.new"
+for ($i = 0; $i -lt 60 -and -not (Test-Path $dll); $i++) { Start-Sleep 10 }
+Start-Sleep 5; [Ui]::SetForegroundWindow($w) | Out-Null
+Press-First "$env:COLERT_HOME\data\$id"
+Start-Sleep 60
+$engine = Test-Path "$env:COLERT_HOME\data\$id\scrcpy-win64-v5.2\adb.exe"
+$log = Get-Content -Raw "$env:COLERT_HOME\data\$id\output.log" -ErrorAction SilentlyContinue
+$text = "Утилита: установлена $(Test-Path $dll), движок на месте $engine, Colert работает $(-not $app.HasExited), процессов $(@(Get-Process colert -ErrorAction SilentlyContinue).Count)`n$(($log -split "`n" | Select-Object -Last 3) -join "`n")"
+Say $(if ($engine -and -not $app.HasExited) { "notice" } else { "warning" }) $text
 if (-not $app.HasExited) { $app.Kill() }
 
 Retry "Проверка файла" { Start-MpScan -ScanType CustomScan -ScanPath (Split-Path $exe) -ErrorAction Stop }
 $found = Retry "Журнал" { Get-MpThreatDetection -ErrorAction Stop } | ForEach-Object { $id = $_.ThreatID; "$((Get-MpThreat -ThreatID $id).ThreatName): $($_.Resources -join ', ')" }
 if ($found) { Say "warning" "Защитник сработал:`n$($found -join "`n")" } else { Say "notice" "Защитник ничего не нашёл" }
+Say "notice" "SHA-256 colert.exe: $((Get-FileHash $exe -ErrorAction SilentlyContinue).Hash)"
 if (-not (Test-Path $exe)) { Say "error" "Защитник удалил colert.exe" }
 exit 0

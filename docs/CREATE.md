@@ -19,6 +19,8 @@ license = "MIT"
 homepage = "https://github.com/имя/проект"
 tags = ["слова", "для", "поиска"]
 libs = ["dwmapi"]
+icon = "https://i.imgur.com/имя.png"
+photos = ["https://i.imgur.com/имя1.png", "https://i.imgur.com/имя2.png"]
 description = """
 Подробное описание.
 """
@@ -26,7 +28,14 @@ description = """
 ```
 
 `kind` бывает `plugin` (дополняет Windows) или `utility` (инструмент со своим окном). `libs` это системные библиотеки.
-Поля `homepage`, `tags`, `libs` и `description` необязательны.
+Поля `homepage`,
+`tags`, `libs`, `icon`, `photos` и `description` необязательны.
+
+В `description` можно вставлять ссылки: `[текст](https://адрес)`.
+
+`icon` и `photos` это прямые ссылки на картинки, их увидит каждый, кто поставит ваш файл. Хранить картинки можно на
+GitHub (подойдёт и ссылка на страницу файла) или на Imgur, другие сайты не разрешены. Значок: квадратный PNG до 1 МБ.
+Снимки: PNG или JPG до 8 МБ, не больше 12. Imgur открывается не во всех странах, надёжнее GitHub.
 
 ## Функции
 

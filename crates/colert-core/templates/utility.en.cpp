@@ -8,8 +8,11 @@ author = "Me"
 license = "MIT"
 tags = ["example"]
 libs = []
+# Icon and screenshots: direct links to pictures on GitHub or Imgur, e.g. "https://i.imgur.com/name.png"
+icon = ""
+photos = []
 description = """
-A longer description. It is shown on the page.
+A longer description. Links look like this: [text](https://example.com).
 """
 */
 

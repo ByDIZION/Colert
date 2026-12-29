@@ -1,6 +1,6 @@
 //! Всё, что живёт дольше окна: хранилище, запущенные моды, фоновые задачи.
 
-use colert_core::catalog::{Base, Catalog};
+use colert_core::catalog::{Base, Catalog, Photo};
 use colert_core::compiler::Compiler;
 use colert_core::drafts::Drafts;
 use colert_core::source::{Kind, Mod};
@@ -25,7 +25,7 @@ pub enum Message {
     CatalogFailed { kind: Kind, why: String, cached: Option<Catalog> },
     CatalogsLoaded,
     Icon(String, Vec<u8>),
-    Photo { id: String, file: String, result: Result<Vec<u8>> },
+    Photo { id: String, photo: Photo, result: Result<Vec<u8>> },
     /// Код проверен, ждём решения пользователя.
     Candidate(Box<Mod>, Source),
     Progress { id: String, text: String },
@@ -143,13 +143,18 @@ impl Host {
 
     /// Удаляет сохранённые снимки, которых больше нет в каталоге.
     fn sweep_cache(&self) {
-        let lists: Vec<String> = Kind::ALL
-            .iter()
-            .filter_map(|k| std::fs::read_to_string(self.home.join(format!("{}.json", k.repository()))).ok())
+        let cached = |k: Kind| Catalog::from_cache(Base::Dir(PathBuf::new()), k, &self.home.join(format!("{}.json", k.repository())));
+        let mut used: Vec<String> = Kind::ALL
+            .into_iter()
+            .filter_map(cached)
+            .flat_map(|c| c.index.items)
+            .flat_map(|e| e.photos)
+            .map(|p| p.cache_name())
             .collect();
+        let installed = self.store().list();
+        used.extend(installed.iter().flat_map(|i| &i.header.photos).map(|url| Photo::link(url).cache_name()));
         for entry in std::fs::read_dir(self.home.join("cache")).into_iter().flatten().flatten() {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if !lists.iter().any(|l| l.contains(&name)) {
+            if !used.iter().any(|name| entry.file_name() == name.as_str()) {
                 let _ = std::fs::remove_file(entry.path());
             }
         }
@@ -175,6 +180,11 @@ impl Host {
             let _ = std::fs::remove_dir_all(&staged);
             return Err(e);
         }
+        // У мода из каталога значок свой, у остальных берём по ссылке из паспорта.
+        let icon = icon.or_else(|| match h.icon.as_str() {
+            "" => None,
+            url => colert_core::download::get(url, 1 << 20).ok(),
+        });
         if let Some(png) = icon {
             std::fs::write(staged.join("icon.png"), png)?;
         }

@@ -24,15 +24,22 @@ pub struct Entry {
     pub sha256: String,
     #[serde(default)]
     pub icon: bool,
+    /// Значок по ссылке, если файла рядом с кодом нет.
+    #[serde(default)]
+    pub icon_url: String,
     #[serde(default)]
     pub photos: Vec<Photo>,
 }
 
-/// Снимок экрана для страницы. Лежит в папке `photos` рядом с кодом.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// Снимок экрана: файл из папки `photos` рядом с кодом или ссылка.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Photo {
+    #[serde(default)]
     pub file: String,
+    #[serde(default)]
     pub sha256: String,
+    #[serde(default)]
+    pub url: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -115,27 +122,62 @@ impl Catalog {
     }
 
     pub fn fetch_icon(&self, entry: &Entry) -> Option<Vec<u8>> {
+        if !entry.icon && crate::download::image_url(&entry.icon_url).is_ok_and(|url| url == entry.icon_url) {
+            return crate::download::get(&entry.icon_url, 1 << 20).ok();
+        }
         entry.icon.then(|| self.base.read(&format!("{}/icon.png", entry.id), 1 << 20).ok()).flatten()
     }
 
     /// Снимок из папки `cache`, а если его там нет, то из каталога.
-    pub fn fetch_photo(&self, entry: &Entry, photo: &Photo, cache: &Path) -> Result<Vec<u8>> {
-        let saved = cache.join(&photo.sha256);
+    pub fn fetch_photo(&self, id: &str, photo: &Photo, cache: &Path) -> Result<Vec<u8>> {
+        if !photo.url.is_empty() {
+            return photo.fetch(cache);
+        }
+        let saved = cache.join(photo.cache_name());
         if let Ok(bytes) = fs::read(&saved) {
             if crate::sha256(&bytes) == photo.sha256 {
                 return Ok(bytes);
             }
         }
-        let bytes = self.base.read(&format!("{}/photos/{}", entry.id, photo.file), 8 << 20)?;
+        let bytes = self.base.read(&format!("{id}/photos/{}", photo.file), MAX_PHOTO)?;
         ensure!(crate::sha256(&bytes) == photo.sha256, "Снимок отличается от того, что указан в каталоге");
         let _ = fs::create_dir_all(cache).and_then(|()| fs::write(saved, &bytes));
         Ok(bytes)
     }
 }
 
+const MAX_PHOTO: u64 = 8 << 20;
+
 impl Photo {
+    pub fn link(url: &str) -> Self {
+        Self { url: url.to_owned(), ..Self::default() }
+    }
+
+    /// Имя сохранённой копии.
+    pub fn cache_name(&self) -> String {
+        if self.url.is_empty() {
+            self.sha256.clone()
+        } else {
+            crate::sha256(self.url.as_bytes())
+        }
+    }
+
+    /// Загружает снимок по ссылке.
+    pub fn fetch(&self, cache: &Path) -> Result<Vec<u8>> {
+        let saved = cache.join(self.cache_name());
+        if let Ok(bytes) = fs::read(&saved) {
+            return Ok(bytes);
+        }
+        let bytes = crate::download::get(&self.url, MAX_PHOTO)?;
+        let _ = fs::create_dir_all(cache).and_then(|()| fs::write(saved, &bytes));
+        Ok(bytes)
+    }
+
     /// Имя уходит в адрес, а хеш в имя файла, поэтому ничего лишнего.
     fn is_valid(&self) -> bool {
+        if !self.url.is_empty() {
+            return crate::download::image_url(&self.url).is_ok_and(|url| url == self.url);
+        }
         let name = self.file.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
         name && !self.file.starts_with('.')
             && self.sha256.len() == 64

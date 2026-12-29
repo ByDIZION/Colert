@@ -2,10 +2,10 @@
 
 use crate::dev::Dev;
 use crate::i18n::{self, t};
-use crate::photos::Photos;
+use crate::photos::{self, Photos};
 use crate::host::{Host, Message};
 use crate::theme::{self, palette, strong};
-use colert_core::catalog::Catalog;
+use colert_core::catalog::{Catalog, Photo};
 use colert_core::source::{Kind, Mod};
 use colert_core::store::{Installed, Look, Source};
 use colert_core::supervisor::Status;
@@ -54,6 +54,7 @@ struct Item {
     version: String,
     license: String,
     homepage: String,
+    photos: Vec<String>,
 }
 
 const GITHUB: &str = "https://github.com/ByDIZION/Colert";
@@ -188,7 +189,7 @@ impl App {
                         self.icons.insert(id, t);
                     }
                 }
-                Message::Photo { id, file, result } => self.photos.received(ctx, &id, &file, result),
+                Message::Photo { id, photo, result } => self.photos.received(ctx, &id, &photo, result),
                 Message::Candidate(code, source) => {
                     // Пользователь мог уже закрыть окно со ссылкой: тогда он передумал.
                     let cancelled = matches!(source, Source::Link(_)) && !matches!(self.dialog, Some(Dialog::Link { .. }));
@@ -419,8 +420,7 @@ impl App {
         let items = self.items();
         let chosen = items.iter().find(|i| Some(&i.id) == self.selected.as_ref()).or(items.first());
         egui::SidePanel::left("list")
-            // В узком окне место нужнее странице и её снимкам.
-            .exact_width((ui.available_width() * 0.32).clamp(236.0, 300.0))
+            .exact_width((ui.available_width() * 0.28).clamp(240.0, 300.0))
             .resizable(false)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(p.ground).inner_margin(Margin { left: 16, right: 10, top: 18, bottom: 0 }))
@@ -527,12 +527,14 @@ impl App {
             let icon = egui::Rect::from_min_size(cover.left_bottom() + egui::vec2(28.0, -58.0), egui::Vec2::splat(92.0));
             ui.painter().rect_filled(icon.expand(5.0), 25, p.card);
             self.icon(&mut ui.new_child(egui::UiBuilder::new().max_rect(icon)), &item.id, &item.name, 92.0);
-            let photos = self.catalog_entry(&item.id).map(|(catalog, entry)| (catalog.clone(), entry.clone()));
-            let photos = photos.filter(|(_, entry)| !entry.photos.is_empty());
-            let room = ui.available_width() - 56.0;
-            // Снимки справа видны всегда: от ширины окна зависит только их размер.
-            let side = if photos.is_some() { (room * 0.36).clamp(200.0, 460.0) } else { 0.0 };
-            let text = (room - side - if photos.is_some() { 28.0 } else { 0.0 }).min(720.0);
+            // Снимки каталога проверены вместе с кодом. У остального берём ссылки из паспорта.
+            let entry = self.catalog_entry(&item.id).filter(|(_, e)| !e.photos.is_empty());
+            let (catalog, photos) = match entry {
+                Some((catalog, entry)) => (Some(catalog.clone()), entry.photos.clone()),
+                None => (None, item.photos.iter().map(|url| Photo::link(url)).collect()),
+            };
+            let side = if photos.is_empty() { 0.0 } else { photos::SMALL.x + 28.0 };
+            let text = (ui.available_width() - 56.0 - side).min(720.0);
             egui::Frame::new().inner_margin(Margin { left: 28, right: 28, top: 38, bottom: 28 }).show(ui, |ui| {
                 ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing.x = 28.0;
@@ -541,15 +543,17 @@ impl App {
                         ui.set_width(text);
                         self.about_item(ui, item, action);
                     });
-                    if let Some((catalog, entry)) = photos {
+                    if !photos.is_empty() {
                         ui.vertical(|ui| {
-                            ui.set_width(side);
-                            let missing = self.photos.column(ui, &entry, side);
-                            for photo in missing {
-                                let (catalog, entry) = (catalog.clone(), entry.clone());
+                            for photo in self.photos.column(ui, &item.id, &photos) {
+                                let (catalog, id) = (catalog.clone(), item.id.clone());
                                 self.work(ui.ctx(), move |host, tx| {
-                                    let result = catalog.fetch_photo(&entry, &photo, &host.home.join("cache"));
-                                    let _ = tx.send(Message::Photo { id: entry.id, file: photo.file, result });
+                                    let cache = host.home.join("cache");
+                                    let result = match catalog {
+                                        Some(catalog) => catalog.fetch_photo(&id, &photo, &cache),
+                                        None => photo.fetch(&cache),
+                                    };
+                                    let _ = tx.send(Message::Photo { id, photo, result });
                                     Ok(())
                                 });
                             }
@@ -572,7 +576,7 @@ impl App {
         ui.horizontal_wrapped(|ui| self.controls(ui, &item.id, action));
         ui.add_space(12.0);
         if !item.description.is_empty() {
-            ui.label(&item.description);
+            crate::rich::show(ui, &item.description);
             ui.add_space(12.0);
         }
         let mut rows = vec![
@@ -1013,6 +1017,7 @@ fn from_catalog(e: &colert_core::catalog::Entry) -> Item {
         version: e.version.to_string(),
         license: e.license.clone(),
         homepage: e.homepage.clone(),
+        photos: Vec::new(),
     }
 }
 
@@ -1028,6 +1033,7 @@ fn from_installed(i: &Installed) -> Item {
         version: h.version.to_string(),
         license: h.license.clone(),
         homepage: h.homepage.clone(),
+        photos: h.photos.clone(),
     }
 }
 

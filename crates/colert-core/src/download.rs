@@ -66,3 +66,24 @@ pub fn direct_url(text: &str) -> Result<String> {
 pub fn fetch_link(text: &str) -> Result<Mod> {
     Mod::from_bytes(&get(&direct_url(text)?, MAX_SOURCE)?)
 }
+
+/// Где разрешено хранить картинки. Произвольный сайт узнавал бы адрес каждого, кто открыл страницу.
+const IMAGE_HOSTS: [&str; 4] =
+    ["i.imgur.com", "raw.githubusercontent.com", "user-images.githubusercontent.com", "github.com"];
+
+/// Проверяет ссылку на картинку и превращает адреса страниц GitHub и Imgur в адрес самого файла.
+pub fn image_url(text: &str) -> Result<String> {
+    let mut url = Url::parse(text.trim()).context("Это не похоже на ссылку")?;
+    ensure!(url.scheme() == "https" && url.username().is_empty(), "Нужна ссылка, которая начинается с https://");
+    if matches!(url.host_str(), Some("imgur.com" | "www.imgur.com")) {
+        let id = url.path().trim_matches('/').to_owned();
+        ensure!(!id.contains('/'), "Это альбом Imgur. Откройте саму картинку и скопируйте её адрес");
+        url = Url::parse(&format!("https://i.imgur.com/{id}.png"))?;
+    }
+    let attachment = url.path().starts_with("/user-attachments/assets/");
+    if url.host_str() == Some("github.com") && !attachment {
+        url = Url::parse(&direct_url(url.as_str())?)?;
+    }
+    ensure!(url.host_str().is_some_and(|h| IMAGE_HOSTS.contains(&h)), "Картинки можно хранить на GitHub или Imgur");
+    Ok(url.into())
+}

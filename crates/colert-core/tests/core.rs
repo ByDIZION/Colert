@@ -48,6 +48,13 @@ fn reads_header() {
     ] {
         assert!(Mod::from_bytes(good.replacen(from, to, 1).as_bytes()).is_err(), "{to}");
     }
+    let linked = good.replacen("tags", "icon = \"https://imgur.com/AbC\"\nphotos = [\"https://github.com/a/b/blob/main/1.png\"]\ntags", 1);
+    let h = Header::parse(&linked).unwrap();
+    assert_eq!(h.icon, "https://i.imgur.com/AbC.png");
+    assert_eq!(h.photos, ["https://raw.githubusercontent.com/a/b/main/1.png"]);
+    for bad in ["http://i.imgur.com/1.png", "https://evil.example/1.png", "https://imgur.com/a/album", "file:///c:/1.png"] {
+        assert!(colert_core::download::image_url(bad).is_err(), "{bad}");
+    }
     assert!(valid_id("battery-live") && !valid_id("Con") && !valid_id("-a") && !valid_id("com1"));
 }
 
@@ -104,11 +111,11 @@ fn catalog_searches_checks_hash_and_survives_offline() {
     fs::create_dir(dir.path().join("demo/photos")).unwrap();
     let (photo, shots) = (dir.path().join("demo/photos/1.png"), dir.path().join("cache"));
     fs::write(&photo, "fake").unwrap();
-    assert!(catalog.fetch_photo(entry, &entry.photos[0], &shots).is_err());
+    assert!(catalog.fetch_photo(&entry.id, &entry.photos[0], &shots).is_err());
     fs::write(&photo, "photo").unwrap();
-    assert_eq!(catalog.fetch_photo(entry, &entry.photos[0], &shots).unwrap(), b"photo");
+    assert_eq!(catalog.fetch_photo(&entry.id, &entry.photos[0], &shots).unwrap(), b"photo");
     fs::remove_file(&photo).unwrap();
-    assert!(catalog.fetch_photo(entry, &entry.photos[0], &shots).is_ok(), "второй раз берём с диска");
+    assert!(catalog.fetch_photo(&entry.id, &entry.photos[0], &shots).is_ok(), "второй раз берём с диска");
     fs::write(&file, text("demo", "1.0.0") + "// подмена").unwrap();
     assert!(catalog.fetch(entry).is_err());
     fs::remove_file(dir.path().join("index.json")).unwrap();

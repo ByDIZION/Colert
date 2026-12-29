@@ -59,6 +59,12 @@ pub struct Header {
     pub homepage: String,
     #[serde(default)]
     pub tags: Vec<String>,
+    /// Прямая ссылка на значок: для тех, кто делится одним файлом.
+    #[serde(default)]
+    pub icon: String,
+    /// Прямые ссылки на снимки экрана.
+    #[serde(default)]
+    pub photos: Vec<String>,
     /// Системные библиотеки, с которыми нужно собрать код.
     #[serde(default)]
     pub libs: Vec<String>,
@@ -105,6 +111,13 @@ impl Header {
             ensure!(!value.chars().any(char::is_control), "В поле {field} есть управляющие символы");
         }
         ensure!(h.homepage.is_empty() || h.homepage.starts_with("https://"), "homepage должен начинаться с https://");
+        ensure!(h.photos.len() <= 12, "Снимков в photos не может быть больше 12");
+        if !h.icon.is_empty() {
+            h.icon = crate::download::image_url(&h.icon).context("Ссылка в icon")?;
+        }
+        for photo in &mut h.photos {
+            *photo = crate::download::image_url(photo).context("Ссылка в photos")?;
+        }
         for lib in &h.libs {
             // Имя уходит в командную строку компилятора, поэтому никаких путей и параметров.
             let ok = !lib.is_empty() && lib.chars().all(|c| c.is_ascii_alphanumeric() || "._-+".contains(c));

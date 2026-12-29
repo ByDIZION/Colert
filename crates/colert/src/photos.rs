@@ -2,13 +2,17 @@
 
 use crate::i18n::t;
 use crate::theme::palette;
-use colert_core::catalog::{Entry, Photo};
+use colert_core::catalog::Photo;
 use colert_core::Result;
 use eframe::egui::{self, Color32, Rect, Sense, Stroke, StrokeKind, TextureHandle};
 use std::time::Duration;
 
 /// Больше трёх миниатюр не помещаются в окно наименьшего размера. Остальные видны при просмотре.
 const SHOWN: usize = 3;
+/// Размер миниатюры. Не зависит от размера окна.
+pub const SMALL: egui::Vec2 = egui::vec2(240.0, 135.0);
+/// Во сколько раз можно растянуть маленький снимок при просмотре.
+const STRETCH: f32 = 3.0;
 const GROWTH: Duration = Duration::from_millis(180);
 
 enum State {
@@ -21,7 +25,7 @@ enum State {
 pub struct Photos {
     /// Чьи снимки сейчас в памяти. Держим только их, чтобы память не росла.
     owner: String,
-    list: Vec<(String, State)>,
+    list: Vec<(Photo, State)>,
     open: Option<Open>,
 }
 
@@ -38,19 +42,19 @@ impl Photos {
     }
 
     /// Рисует миниатюры. Возвращает снимки, которые пора загрузить.
-    pub fn column(&mut self, ui: &mut egui::Ui, entry: &Entry, width: f32) -> Vec<Photo> {
+    pub fn column(&mut self, ui: &mut egui::Ui, id: &str, photos: &[Photo]) -> Vec<Photo> {
         let mut missing = Vec::new();
-        if self.owner != entry.id {
+        if self.owner != id || !self.list.iter().map(|(p, _)| p).eq(photos) {
             self.clear();
-            self.owner = entry.id.clone();
-            self.list = entry.photos.iter().map(|p| (p.file.clone(), State::Loading)).collect();
-            missing = entry.photos.clone();
+            self.owner = id.to_owned();
+            self.list = photos.iter().map(|p| (p.clone(), State::Loading)).collect();
+            missing = photos.to_vec();
         }
         let p = palette(ui.ctx());
         let more = self.list.len().saturating_sub(SHOWN);
         ui.spacing_mut().item_spacing.y = 10.0;
         for (i, (_, state)) in self.list.iter().take(SHOWN).enumerate() {
-            let (rect, response) = ui.allocate_exact_size(egui::vec2(width, width * 0.6), Sense::click());
+            let (rect, response) = ui.allocate_exact_size(SMALL, Sense::click());
             let painter = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
             painter.rect_filled(rect, 8, p.ground);
             match state {
@@ -59,7 +63,7 @@ impl Photos {
                     painter.text(rect.center(), egui::Align2::CENTER_CENTER, t("Снимок не загрузился"), egui::FontId::proportional(12.5), p.muted);
                 }
                 State::Ready { small, .. } => {
-                    let at = fit(small.size_vec2(), rect.shrink(6.0));
+                    let at = fit(small.size_vec2(), rect.shrink(5.0), 1.0);
                     egui::Image::new((small.id(), at.size())).corner_radius(4).paint_at(ui, at);
                     if response.clicked() {
                         self.open = Some(Open { index: i, from: at, since: ui.input(|i| i.time) });
@@ -78,15 +82,15 @@ impl Photos {
         missing
     }
 
-    pub fn received(&mut self, ctx: &egui::Context, id: &str, file: &str, result: Result<Vec<u8>>) {
+    pub fn received(&mut self, ctx: &egui::Context, id: &str, photo: &Photo, result: Result<Vec<u8>>) {
         if self.owner != id {
             return; // пользователь уже открыл другую страницу
         }
-        let state = match result.ok().and_then(|bytes| decode(ctx, &format!("{id}/{file}"), &bytes)) {
+        let state = match result.ok().and_then(|bytes| decode(ctx, &format!("{id}/{}", photo.cache_name()), &bytes)) {
             Some((small, full)) => State::Ready { small, full },
             None => State::Failed,
         };
-        if let Some(slot) = self.list.iter_mut().find(|(name, _)| name == file) {
+        if let Some(slot) = self.list.iter_mut().find(|(p, _)| p == photo) {
             slot.1 = state;
         }
     }
@@ -106,7 +110,7 @@ impl Photos {
             ctx.request_repaint();
         }
         let space = screen.shrink2(egui::vec2(if count > 1 { 72.0 } else { 32.0 }, 40.0));
-        let target = fit(full.size_vec2(), space);
+        let target = fit(full.size_vec2(), space, STRETCH);
         let at = open.from.lerp_towards(&target, grown);
         let (mut close, mut step) = (false, 0isize);
         egui::Area::new(egui::Id::new("viewer")).order(egui::Order::Foreground).fixed_pos(screen.min).show(ctx, |ui| {
@@ -157,9 +161,9 @@ impl Photos {
     }
 }
 
-/// Вписывает картинку в место, не растягивая сверх её размера.
-fn fit(size: egui::Vec2, place: Rect) -> Rect {
-    let scale = (place.width() / size.x).min(place.height() / size.y).min(1.0);
+/// Вписывает картинку в место. `stretch`: во сколько раз её можно увеличить.
+fn fit(size: egui::Vec2, place: Rect, stretch: f32) -> Rect {
+    let scale = (place.width() / size.x).min(place.height() / size.y).min(stretch);
     Rect::from_center_size(place.center(), size * scale)
 }
 

@@ -5,6 +5,7 @@ mod dev;
 mod host;
 mod i18n;
 mod photos;
+mod rich;
 mod theme;
 mod ui;
 #[cfg(win)]
@@ -121,8 +122,9 @@ fn open_window(host: &Arc<Host>, renderer: eframe::Renderer) -> Result<(), Strin
         viewport: egui::ViewportBuilder::default()
             .with_title(TITLE)
             .with_icon(icon)
-            .with_inner_size([1100.0, 700.0])
-            .with_min_inner_size([940.0, 600.0])
+            .with_inner_size([1180.0, 720.0])
+            // Меньше нельзя: рядом должны помещаться меню, список, текст и миниатюры постоянного размера.
+            .with_min_inner_size([1100.0, 620.0])
             .with_drag_and_drop(true),
         centered: true,
         ..Default::default()
