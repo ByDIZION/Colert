@@ -1,0 +1,34 @@
+notif exit 0 0.5
+start exit 0 0.5
+folders exit 0 0.4
+taskbar exit 0 0.4
+
+C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\AppxBlockMap.xml 404 []
+C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\AppxManifest.xml 8098 []
+C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\AppxSignature.p7x 9747 []
+C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\resources.pri 1672 []
+C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartDocked.dll 4285440 []
+C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe 224240 []
+C:\Windows\System32\StartTileData.dll 5667720 []
+C:\Windows\System32\Startupscan.dll 53248 []
+392 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+392 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+392 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+392 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
+392 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
+392 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
+392 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+392 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7336 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+7336 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+7336 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+7336 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
+7336 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
+7336 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
+7336 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7336 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7336 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Phone.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7788 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+7788 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+7788 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+
