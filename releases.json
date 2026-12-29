@@ -1,0 +1,13 @@
+[
+  {
+    "body": "- Обновление находится и там, где не открывается api.github.com: Colert берёт его оттуда же, откуда каталог.\n- Если сайт не отвечает напрямую, Colert пробует прокси из настроек Windows.\n\nСкачайте Colert-windows.zip, распакуйте и запустите colert.exe. Если Colert уже стоит, откройте «О программе» и нажмите «Проверить обновление».\r\n",
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/ByDIZION/Colert/releases/download/v0.3.2/Colert-windows.zip",
+        "name": "Colert-windows.zip",
+        "digest": "sha256:c75853f110b88892b370cf57518cad5d39dfcfe0ddc4b7964edac8efcb840c13"
+      }
+    ],
+    "tag_name": "v0.3.2"
+  }
+]
