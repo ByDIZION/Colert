@@ -3,7 +3,7 @@ from ctypes import wintypes as W
 from PIL import Image,ImageGrab,ImageTk
 import tkinter as tk
 sys.stdout.reconfigure(encoding='utf-8')
-out=os.path.abspath('ci/out4'); os.makedirs(out,exist_ok=True); u=ctypes.windll.user32
+out=os.path.abspath('ci/out5'); os.makedirs(out,exist_ok=True); u=ctypes.windll.user32
 u.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
 log=open(out+'/log.txt','a',encoding='utf-8')
 def say(*a): print(*a,flush=True); print(*a,file=log,flush=True)
@@ -31,4 +31,4 @@ def win(c): return u.FindWindowW(c,None)
 def pids(n):
     return subprocess.run(['powershell','-c',f"Get-Process {n} -EA 0 | % {{ $_.Name+' '+$_.Id }}"],capture_output=True,text=True).stdout.split('\n')
 def crashes():
-    say(subprocess.run(['powershell','-c',"Get-WinEvent -FilterHashtable @{LogName='Application';ProviderName='Application Error'} -MaxEvents 6 -ErrorAction SilentlyContinue | % { $_.TimeCreated.ToString() + ' ' + $_.Message.Substring(0,220) }"],capture_output=True,text=True,errors='replace').stdout)
+    say(subprocess.run(['powershell','-c',"Get-WinEvent -FilterHashtable @{LogName='Application';ProviderName='Application Error'} -MaxEvents 6 -ErrorAction SilentlyContinue | % { $_.TimeCreated.ToString() + ' ' + $_.Message.Substring(0,420) }"],capture_output=True,text=True,errors='replace').stdout)
