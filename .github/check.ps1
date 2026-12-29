@@ -1,0 +1,46 @@
+# Запускает собранный Colert с включённым Защитником, создаёт плагин в мастерской и сообщает, что нашёл антивирус.
+# Итог виден на странице сборки в разделе Annotations. Срабатывание сборку не останавливает, но заметно сразу.
+$ErrorActionPreference = "Continue"
+$exe = "$PWD\target\release\colert.exe"
+function Say($kind, $text) { "::$kind::$(($text | Out-String).Trim() -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')" }
+
+try {
+    # На серверах GitHub Защитник по умолчанию исключает рабочие диски.
+    $old = (Get-MpPreference).ExclusionPath
+    if ($old) { Remove-MpPreference -ExclusionPath $old }
+    Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend
+    Update-MpSignature
+} catch { Say "warning" "Настройка Защитника: $_" }
+$s = Get-MpComputerStatus
+Say "notice" "Защитник: режим $($s.AMRunningMode), защита в реальном времени $($s.RealTimeProtectionEnabled), базы $($s.AntivirusSignatureVersion)"
+
+Add-Type @"
+using System;using System.Runtime.InteropServices;
+public class Ui{
+[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);
+[DllImport("user32.dll")]public static extern bool ClientToScreen(IntPtr h,ref P p);
+[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);
+[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);
+public struct P{public int x,y;}
+public static void Click(IntPtr h,int x,int y){var p=new P{x=x,y=y};ClientToScreen(h,ref p);SetCursorPos(p.x,p.y);System.Threading.Thread.Sleep(300);mouse_event(2,0,0,0,IntPtr.Zero);System.Threading.Thread.Sleep(80);mouse_event(4,0,0,0,IntPtr.Zero);System.Threading.Thread.Sleep(700);}}
+"@
+Add-Type -AssemblyName System.Windows.Forms
+Set-DisplayResolution -Width 1920 -Height 1080 -Force; Start-Sleep 3
+$env:COLERT_HOME = "$env:RUNNER_TEMP\colert-home"
+$app = Start-Process $exe -PassThru
+Start-Sleep 12
+$w = [Ui]::FindWindow([NullString]::Value, "Colert"); [Ui]::SetForegroundWindow($w) | Out-Null
+[Ui]::Click($w, 90, 248); [Ui]::Click($w, 1030, 40); [System.Windows.Forms.SendKeys]::SendWait("my-test{ENTER}")
+Start-Sleep 25
+$made = Test-Path "$env:COLERT_HOME\drafts\my-test.cpp"
+$text = "Мастерская: файл создан $made, Colert работает $(-not $app.HasExited)"
+if (Test-Path "$env:COLERT_HOME\crash.log") { $text += "`n" + (Get-Content -Raw "$env:COLERT_HOME\crash.log") }
+Say $(if ($made -and -not $app.HasExited) { "notice" } else { "warning" }) $text
+if (-not $app.HasExited) { $app.Kill() }
+
+Start-MpScan -ScanType CustomScan -ScanPath (Split-Path $exe)
+$found = Get-MpThreatDetection | ForEach-Object { $id = $_.ThreatID; "$((Get-MpThreat -ThreatID $id).ThreatName): $($_.Resources -join ', ')" }
+if ($found) { Say "warning" "Защитник сработал:`n$($found -join "`n")" } else { Say "notice" "Защитник ничего не нашёл" }
+if (-not (Test-Path $exe)) { Say "error" "Защитник удалил colert.exe"; exit 1 }
+exit 0

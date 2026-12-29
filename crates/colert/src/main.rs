@@ -40,6 +40,13 @@ fn main() {
         }
     };
     i18n::set(&host.store().settings().language);
+    // Если Colert упадёт, причина останется в файле, и её можно будет прислать.
+    let report = host.home.join("crash.log");
+    let usual = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let _ = std::fs::write(&report, format!("Colert {}\n{info}\n{}\n", env!("CARGO_PKG_VERSION"), std::backtrace::Backtrace::force_capture()));
+        usual(info);
+    }));
     host.start_enabled();
 
     #[cfg(win)]
