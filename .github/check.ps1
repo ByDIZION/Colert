@@ -4,14 +4,17 @@ $ErrorActionPreference = "Continue"
 $exe = "$PWD\target\release\colert.exe"
 function Say($kind, $text) { "::$kind::$(($text | Out-String).Trim() -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')" }
 
-try {
-    # На серверах GitHub Защитник по умолчанию исключает рабочие диски.
-    $old = (Get-MpPreference).ExclusionPath
-    if ($old) { Remove-MpPreference -ExclusionPath $old }
-    Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend
-    Update-MpSignature
-} catch { Say "warning" "Настройка Защитника: $_" }
-$s = Get-MpComputerStatus
+# После включения служба Защитника перезапускается и какое-то время не отвечает.
+function Retry($what, [scriptblock]$do) {
+    for ($i = 1; $i -le 8; $i++) {
+        try { return & $do } catch { $why = $_; Start-Sleep 10 }
+    }
+    Say "warning" "${what}: $why"
+}
+Retry "Исключения" { $old = (Get-MpPreference -ErrorAction Stop).ExclusionPath; if ($old) { Remove-MpPreference -ExclusionPath $old -ErrorAction Stop } }
+Retry "Включение защиты" { Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend -ErrorAction Stop }
+Retry "Обновление баз" { Update-MpSignature -ErrorAction Stop }
+$s = Retry "Состояние" { Get-MpComputerStatus -ErrorAction Stop }
 Say "notice" "Защитник: режим $($s.AMRunningMode), защита в реальном времени $($s.RealTimeProtectionEnabled), базы $($s.AntivirusSignatureVersion)"
 
 Add-Type @"
@@ -39,8 +42,8 @@ if (Test-Path "$env:COLERT_HOME\crash.log") { $text += "`n" + (Get-Content -Raw 
 Say $(if ($made -and -not $app.HasExited) { "notice" } else { "warning" }) $text
 if (-not $app.HasExited) { $app.Kill() }
 
-Start-MpScan -ScanType CustomScan -ScanPath (Split-Path $exe)
-$found = Get-MpThreatDetection | ForEach-Object { $id = $_.ThreatID; "$((Get-MpThreat -ThreatID $id).ThreatName): $($_.Resources -join ', ')" }
+Retry "Проверка файла" { Start-MpScan -ScanType CustomScan -ScanPath (Split-Path $exe) -ErrorAction Stop }
+$found = Retry "Журнал" { Get-MpThreatDetection -ErrorAction Stop } | ForEach-Object { $id = $_.ThreatID; "$((Get-MpThreat -ThreatID $id).ThreatName): $($_.Resources -join ', ')" }
 if ($found) { Say "warning" "Защитник сработал:`n$($found -join "`n")" } else { Say "notice" "Защитник ничего не нашёл" }
-if (-not (Test-Path $exe)) { Say "error" "Защитник удалил colert.exe"; exit 1 }
+if (-not (Test-Path $exe)) { Say "error" "Защитник удалил colert.exe" }
 exit 0

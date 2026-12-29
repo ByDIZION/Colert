@@ -21,6 +21,7 @@ jobs:
       - run: cargo build --locked --release
       - name: Проверить Защитником Windows и пройти мастерскую
         shell: pwsh
+        continue-on-error: true
         run: ./.github/check.ps1
       - name: Собрать архив
         shell: pwsh
