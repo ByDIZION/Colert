@@ -1,0 +1,26 @@
+notif exit 0 0.5
+start exit 0 0.4
+folders exit 0 1.4
+taskbar exit 0 0.4
+
+7624 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+7624 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+7624 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+7624 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
+7624 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
+7624 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
+7624 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7624 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7636 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+7636 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+7636 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+9628 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+9628 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+9628 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+9628 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
+9628 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
+9628 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
+9628 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+9628 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+9628 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Phone.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+
