@@ -25,12 +25,12 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           $k="HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord; Set-ItemProperty $k EnableTransparency 1 -Type DWord
-          gh release download -R thebookisclosed/ViVe -p '*IntelAmd.zip' -O v.zip; Expand-Archive v.zip vive; Get-ChildItem vive -Recurse -Filter ViVeTool.exe | % { & $_.FullName /enable /id:47205210,49221331,49381526,49402389,49820095,55495322,61161244,61754985,62353331,59213768 *> ci/out/vive.txt }; Set-WinUserLanguageList en-US,ru-RU -Force
+          gh release download -R thebookisclosed/ViVe -p '*IntelAmd.zip' -O v.zip; Expand-Archive v.zip vive; Get-ChildItem vive -Recurse -Filter ViVeTool.exe | % { & $_.FullName /enable /id:47205210,49221331,49381526,49402389,49820095,55495322,57048231,61161244,62353331,59213768 *> ci/out/vive.txt; & $_.FullName /disable /id:61754985,61225604,61596616,61596617,61596618,61596619 *>> ci/out/vive.txt }; Set-WinUserLanguageList en-US,ru-RU -Force
           Stop-Process -Name StartMenuExperienceHost,SearchHost,ShellExperienceHost,ShellHost -Force -EA 0
           Set-DisplayResolution -Width 1920 -Height 1080 -Force; Stop-Process -Name explorer -Force; Start-Sleep 12
-          $env:PYTHONUTF8=1; python ci/recon.py 2>&1 | Tee-Object ci/out/all.txt
+          $env:PYTHONUTF8=1; python ci/recon2.py 2>&1 | Tee-Object ci/out/all.txt
       - if: always()
         shell: bash
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add -f ci/out; git commit -qm "Снимки [skip ci]"; git push
+          git add -f ci/out ci/out2; git commit -qm "Снимки [skip ci]"; git push
