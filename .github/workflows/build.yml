@@ -16,16 +16,19 @@ jobs:
           python -m pip install -q ziglang==0.17.1 pillow uiautomation
           python -m ziglang c++ -target x86_64-windows-gnu -O2 -w ci/host.cpp -o ci/host.exe -lshell32 -luser32
           python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/taskbar.cpp -o ci/taskbar.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/battery.cpp -o ci/battery.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lhid -lsetupapi -lcfgmgr32 -lole32 -loleaut32 -lcomctl32 -lgdi32 -lws2_32 -lwinhttp -lbcrypt -lversion -lbluetoothapis -ld3d11 -ldxgi -ld2d1 -ldcomp -ldwmapi -lshell32 -lshlwapi -lcomdlg32 -ladvapi32 -luser32 -lapi-ms-win-core-winrt-l1-1-0 -lapi-ms-win-core-winrt-string-l1-1-0
           python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/start-menu.cpp -o ci/start-menu.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
           python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/notification-center.cpp -o ci/notification-center.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/file-explorer.cpp -o ci/file-explorer.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
       - shell: pwsh
         timeout-minutes: 14
         continue-on-error: true
+        env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           $k="HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord; Set-ItemProperty $k EnableTransparency 1 -Type DWord
+          gh release download -R thebookisclosed/ViVe -p '*IntelAmd.zip' -O v.zip; Expand-Archive v.zip vive; Get-ChildItem vive -Recurse -Filter ViVeTool.exe | % { & $_.FullName /enable /id:47205210,49221331,49381526,49402389,49820095,55495322,61161244,61754985,62353331,59213768 *> ci/out/vive.txt }; Set-WinUserLanguageList en-US,ru-RU -Force
+          Stop-Process -Name StartMenuExperienceHost,SearchHost,ShellExperienceHost,ShellHost -Force -EA 0
           Set-DisplayResolution -Width 1920 -Height 1080 -Force; Stop-Process -Name explorer -Force; Start-Sleep 12
-          $env:PYTHONUTF8=1; python ci/test.py 2>&1 | Tee-Object ci/out/all.txt
+          $env:PYTHONUTF8=1; python ci/recon.py 2>&1 | Tee-Object ci/out/all.txt
       - if: always()
         shell: bash
         run: |

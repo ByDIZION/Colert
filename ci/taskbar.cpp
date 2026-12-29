@@ -84,6 +84,7 @@ namespace {
 // {6E0F4C2B-93B1-4B7C-8D0E-5C1F2A7B9D34}
 constexpr GUID kAgentClass = { 0x6e0f4c2b, 0x93b1, 0x4b7c, { 0x8d, 0x0e, 0x5c, 0x1f, 0x2a, 0x7b, 0x9d, 0x34 } };
 constexpr wchar_t kWindowClass[] = L"ColertTaskbarStyler";
+constexpr bool kWinUi = false;
 constexpr const wchar_t* kProcesses[] = { L"explorer.exe" };
 
 HMODULE ThisModule() {
@@ -147,7 +148,7 @@ std::vector<std::wstring> Split(const std::wstring& s, wchar_t by) {
 struct Channel {
     wchar_t style[1 << 16];
     volatile LONG logged;
-    wchar_t log[1 << 15];
+    wchar_t log[1 << 22];
 };
 enum Link { kSection, kReady, kApply, kStop, kGone, kOwner, kLinks };
 
@@ -369,6 +370,9 @@ HRESULT Create(const std::wstring& type, const std::wstring& value, InstanceHand
     return g_service->CreateInstance(t.s, value.empty() ? nullptr : v.s, &made);
 }
 
+// Проводник нарисован другой библиотекой, WinUI 3. Имена классов отличаются только началом, номера интерфейсов все.
+constexpr const wchar_t* kXamlModule = kWinUi ? L"Microsoft.UI.Xaml.dll" : L"Windows.UI.Xaml.dll";
+
 // Создаёт кисть из разметки XAML. Заголовок с этим интерфейсом есть только в Windows SDK, поэтому описываем его сами.
 MIDL_INTERFACE("9891c6bd-534f-4955-b85a-8a8dc0dca602")
 IXamlReaderStatics : public IInspectable {
@@ -409,7 +413,8 @@ constexpr GUID kBorderStatics = { 0xb81d1639, 0xe911, 0x4fd7, { 0xa4, 0xc4, 0xb9
 constexpr GUID kPanelStatics = { 0xf23d6b5d, 0x8330, 0x47a6, { 0xa0, 0x46, 0x25, 0xf5, 0x09, 0xb2, 0x52, 0x32 } };
 constexpr GUID kPropertyChanged = { 0x45883d16, 0x27bf, 0x4bc1, { 0xac, 0x26, 0x94, 0xc1, 0x60, 0x1f, 0x3a, 0x49 } };
 constexpr GUID kDependencyObject2 = { 0x29fed85d, 0x3d22, 0x43a1, { 0xad, 0xd0, 0x17, 0x02, 0x7c, 0x08, 0xb2, 0x12 } };
-constexpr GUID kXamlReader = { 0x9891c6bd, 0x534f, 0x4955, { 0xb8, 0x5a, 0x8a, 0x8d, 0xc0, 0xdc, 0xa6, 0x02 } };
+constexpr GUID kXamlReader = kWinUi ? GUID{ 0x82a4cd9e, 0x435e, 0x5aeb, { 0x8c, 0x4f, 0x30, 0x0c, 0xec, 0xe4, 0x5c, 0xae } }
+                                    : GUID{ 0x9891c6bd, 0x534f, 0x4955, { 0xb8, 0x5a, 0x8a, 0x8d, 0xc0, 0xdc, 0xa6, 0x02 } };
 
 // Строка WinRT. Функции берём из combase.dll на ходу, чтобы не требовать лишних библиотек при сборке.
 struct Hstring {
@@ -430,6 +435,14 @@ struct Hstring {
 
 template <class T>
 HRESULT Statics(std::wstring_view type, const GUID& id, Ptr<T>& out) {
+    if (kWinUi) {
+        // Для системы это чужая библиотека, поэтому спрашиваем её саму.
+        static const auto own = reinterpret_cast<HRESULT(WINAPI*)(HSTRING, IUnknown**)>(
+            reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(kXamlModule), "DllGetActivationFactory")));
+        Ptr<IUnknown> factory;
+        const HRESULT hr = own ? own(Hstring(type).s, &factory.p) : E_NOTIMPL;
+        return SUCCEEDED(hr) ? factory->QueryInterface(id, reinterpret_cast<void**>(&out.p)) : hr;
+    }
     static const auto get = Hstring::Function<HRESULT(WINAPI*)(HSTRING, REFIID, void**)>("RoGetActivationFactory");
     return get ? get(Hstring(type).s, id, reinterpret_cast<void**>(&out.p)) : E_NOTIMPL;
 }
@@ -440,7 +453,7 @@ HRESULT LoadXaml(std::wstring xaml, InstanceHandle& made) {
         xaml.insert(xaml.find_first_of(L" />", 1), L" xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"");
     Ptr<IXamlReaderStatics> reader;
     Ptr<IInspectable> object;
-    HRESULT hr = Statics(L"Windows.UI.Xaml.Markup.XamlReader", kXamlReader, reader);
+    HRESULT hr = Statics(kWinUi ? L"Microsoft.UI.Xaml.Markup.XamlReader" : L"Windows.UI.Xaml.Markup.XamlReader", kXamlReader, reader);
     if (SUCCEEDED(hr)) hr = reader->Load(Hstring(xaml).s, &object.p);
     return SUCCEEDED(hr) ? g_diagnostics->GetHandleFromIInspectable(object.p, &made) : hr;
 }
@@ -602,7 +615,7 @@ void Dress(InstanceHandle handle) {
         InstanceHandle made = 0;
         HRESULT hr = p.type.ends_with(L".Brush") ? MakeBrush(value, made) : Create(p.type, value, made);
         Saved s = old == saved.end() ? Saved{ p.index, p.local, p.local ? CurrentValue(handle, p.index) : nullptr, L"" } : old->second;
-        if (name == L"Background" && !s.fill) s.fill = Fill::Of(handle);
+        if (!kWinUi && name == L"Background" && !s.fill) s.fill = Fill::Of(handle);
         IInspectable* brush = nullptr;
         if (SUCCEEDED(hr) && s.fill && SUCCEEDED(g_diagnostics->GetIInspectableFromHandle(made, &brush))) {
             s.fill->ours = Hold(brush);
@@ -654,6 +667,37 @@ struct Watcher final : Object<IVisualTreeServiceCallback2> {
             e.given.clear();
         }
         Dress(element.Handle);
+        if (g_force) {
+            wchar_t line[900]; int n = swprintf(line, 900, L"~%llX %llX %ls#%ls", (unsigned long long)element.Handle, (unsigned long long)relation.Parent, element.Type ? element.Type : L"", element.Name ? element.Name : L"");
+            IInspectable* raw = nullptr;
+            if (SUCCEEDED(g_diagnostics->GetIInspectableFromHandle(element.Handle, &raw)) && raw) {
+                if (!kWinUi) {
+                    static const GUID ui = { 0x676d0be9, 0xb65c, 0x41c6, { 0xba, 0x40, 0x58, 0xcf, 0x87, 0xf2, 0x01, 0xc1 } }, fe = { 0xa391d09b, 0x4a99, 0x4b7c, { 0x9d, 0x8d, 0x6f, 0xa5, 0xd0, 0x1f, 0x6f, 0xbf } };
+                    struct P { float x, y; }; struct TH { double l, t, r, b; };
+                    IUnknown *u = nullptr, *g = nullptr, *f = nullptr;
+                    if (SUCCEEDED(raw->QueryInterface(ui, (void**)&u))) {
+                        P size{}; int vis = 0; auto vt = *(void***)u;
+                        ((HRESULT(WINAPI*)(void*, P*))vt[5 + 18])(u, &size); ((HRESULT(WINAPI*)(void*, int*))vt[5 + 16])(u, &vis);
+                        P at{ -1, -1 };
+                        if (SUCCEEDED(((HRESULT(WINAPI*)(void*, void*, IUnknown**))vt[5 + 93])(u, nullptr, &g)) && g) { ((HRESULT(WINAPI*)(void*, P, P*))(*(void***)g)[5 + 2])(g, P{ 0, 0 }, &at); g->Release(); }
+                        n += swprintf(line + n, 900 - n, L" at %.1f,%.1f size %.1fx%.1f vis %d", at.x, at.y, size.x, size.y, vis);
+                        u->Release();
+                    }
+                    if (SUCCEEDED(raw->QueryInterface(fe, (void**)&f))) {
+                        TH m{}; double h = 0, w = 0; int va = 0, ha = 0; auto vt = *(void***)f;
+                        ((HRESULT(WINAPI*)(void*, TH*))vt[5 + 26])(f, &m); ((HRESULT(WINAPI*)(void*, double*))vt[5 + 12])(f, &h); ((HRESULT(WINAPI*)(void*, double*))vt[5 + 10])(f, &w); ((HRESULT(WINAPI*)(void*, int*))vt[5 + 24])(f, &va); ((HRESULT(WINAPI*)(void*, int*))vt[5 + 22])(f, &ha);
+                        n += swprintf(line + n, 900 - n, L" m %.0f,%.0f,%.0f,%.0f W %.0f H %.0f va %d ha %d", m.l, m.t, m.r, m.b, w, h, va, ha);
+                        f->Release();
+                    }
+                } else if (static int told = 0; element.Type && wcscmp(element.Type, L"Microsoft.UI.Xaml.Controls.Border") == 0 && told++ < 1) {
+                    const auto iids = [&](IInspectable* o, const wchar_t* t) { ULONG c = 0; IID* ids = nullptr; if (SUCCEEDED(o->GetIids(&c, &ids))) for (ULONG i = 0; i < c; i++) { wchar_t gtext[64]; StringFromGUID2(ids[i], gtext, 64); Log(std::wstring(t) + gtext); } };
+                    iids(raw, L"BorderIID ");
+                    for (const wchar_t* cls : { L"Microsoft.UI.Xaml.Controls.Border", L"Microsoft.UI.Xaml.Controls.Panel" }) { Ptr<IInspectable> fac; Log(cls + Code(Statics(cls, __uuidof(IInspectable), fac))); if (fac.p) iids(fac.p, L"StaticsIID "); }
+                }
+                raw->Release();
+            }
+            Log(line);
+        }
         return S_OK;  // после ошибки Windows перестала бы сообщать об изменениях
     }
     HRESULT STDMETHODCALLTYPE OnElementStateChanged(InstanceHandle, VisualElementState, LPCWSTR) override { return S_OK; }
@@ -662,7 +706,7 @@ struct Watcher final : Object<IVisualTreeServiceCallback2> {
 // При подписке Windows заодно включает диагностику композиции. Нам она не нужна, а в программе с несколькими
 // потоками окон, как Проводник, портит память. Выключается она параметром реестра DisableCompositionDiag, который
 // читается один раз во время подписки. Чтобы не трогать реестр, отвечаем на это одно чтение сами: на время подписки
-// подменяем две ссылки в таблице импорта Windows.UI.Xaml.dll и сразу возвращаем их обратно.
+// подменяем две ссылки в таблице импорта библиотеки XAML и сразу возвращаем их обратно.
 namespace quiet {
 thread_local bool t_on;
 
@@ -681,7 +725,7 @@ LSTATUS WINAPI Query(HKEY key, LPCWSTR name, LPDWORD reserved, LPDWORD type, LPB
 }
 
 void** FindImport(const char* name) {
-    auto* base = reinterpret_cast<BYTE*>(GetModuleHandleW(L"Windows.UI.Xaml.dll"));
+    auto* base = reinterpret_cast<BYTE*>(GetModuleHandleW(kXamlModule));
     if (!base) return nullptr;
     const auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
     const DWORD rva = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
@@ -1111,7 +1155,7 @@ const wchar_t* WaitingText() { return T(L"Жду панель задач", L"Wai
 // Остров: вокруг панели пустое место. Боковой отступ применяется по-разному: до середины 2026 года
 // часы и значки были отдельным соседом панели, в новых сборках Windows они стали её последним элементом.
 std::wstring Island() {
-    constexpr int gap = 4;
+    constexpr int gap = 2;
     const std::wstring m = std::to_wstring(g_options.side), g = std::to_wstring(gap), z = L",";
     const std::wstring moved = L"  Margin = " + m + z + g + L",-" + m + z + g + L"\n", repeater = L"ItemsRepeater#TaskbarFrameRepeater > ";
     return L"! Taskbar.TaskbarExtensionElement > ContentPresenter > SystemTray.SystemTrayFrame\n"
@@ -1130,7 +1174,7 @@ std::wstring Island() {
            L"*\n";
 }
 
-std::wstring PluginRules() {
+std::wstring PluginRules(const std::wstring&) {
     const Options& o = g_options;
     std::wstring s;
     if (o.background != kNative || o.island) {
@@ -1159,6 +1203,8 @@ std::wstring PluginRules() {
     s += Hide(o.noLanguage, L"SystemTray.Stack#NonActivatableStack");
     return s + Hide(o.noCorner, L"SystemTray.Stack#ShowDesktopStack");
 }
+
+void PluginWindows(bool) {}
 
 void PluginWidgets() {
     Slider(366, &Options::side, 600, T(L"По бокам", L"Side gap"), L"");
@@ -1194,10 +1240,7 @@ void PreviewDots(HDC dc, const RECT& part, const Options& o) {
 
 const Options& FirstOptions() { return kPresets[0].options; }
 
-std::wstring BuildRules() {
-    g_tone = CurrentTone();
-    return PluginRules() + L"*\n" + Wide(ReadAll(File(L"rules.txt")));
-}
+std::wstring BuildRules(const std::wstring& process) { return PluginRules(process) + L"*\n" + Wide(ReadAll(File(L"rules.txt"))); }
 
 const wchar_t* RulesHelp() {
     return T(L"// Свои правила. Сохраните файл, и они применятся сразу.\n"
@@ -1248,10 +1291,10 @@ struct Target {
     HANDLE link[kLinks]{};
     Channel* channel = nullptr;
     LONG shown = 0;
+    std::wstring style;  // правила для этого процесса, под g_targetsLock
 };
 std::vector<Target> g_targets;
 std::mutex g_targetsLock;
-std::wstring g_style;  // правила под тем же замком
 
 void ShowLog(Target& t) {
     if (!t.channel) return;
@@ -1272,8 +1315,22 @@ void Disconnect(Target& t) {
 
 using Initialize = HRESULT(WINAPI*)(PCWSTR, DWORD, PCWSTR, PCWSTR, CLSID, PCWSTR);
 
+std::wstring ModulePath(DWORD pid, const wchar_t* name) {
+    HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, pid);
+    if (list == INVALID_HANDLE_VALUE) return {};
+    MODULEENTRY32W m{ sizeof m };
+    std::wstring path;
+    for (BOOL ok = Module32FirstW(list, &m); ok && path.empty(); ok = Module32NextW(list, &m))
+        if (_wcsicmp(m.szModule, name) == 0) path = m.szExePath;
+    CloseHandle(list);
+    return path;
+}
+
 HRESULT Inject(DWORD pid, const std::wstring& data) {
-    HMODULE xaml = LoadLibraryExW(L"Windows.UI.Xaml.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    // Библиотека WinUI 3 своя у каждой программы, поэтому берём ту же, что загрузил Проводник.
+    const std::wstring own = kWinUi ? ModulePath(pid, L"Microsoft.Internal.FrameworkUdk.dll") : L"";
+    HMODULE xaml = kWinUi ? own.empty() ? nullptr : LoadLibraryExW(own.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH)
+                          : LoadLibraryExW(L"Windows.UI.Xaml.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
     const auto start = xaml ? reinterpret_cast<Initialize>(reinterpret_cast<void*>(GetProcAddress(xaml, "InitializeXamlDiagnosticsEx"))) : nullptr;
     if (!start) return E_NOTIMPL;
     wchar_t self[MAX_PATH * 2];
@@ -1283,7 +1340,7 @@ HRESULT Inject(DWORD pid, const std::wstring& data) {
     // Если окно ещё не построено, не найдётся ни одно: тогда лучше подождать и начать сначала.
     const ULONGLONG end = GetTickCount64() + 8000;
     for (int i = 1; i <= 500 && GetTickCount64() < end; i++) {
-        hr = start((L"VisualDiagConnection" + std::to_wstring(i)).c_str(), pid, nullptr, self, kAgentClass, data.c_str());
+        hr = start(((kWinUi ? L"WinUIVisualDiagConnection" : L"VisualDiagConnection") + std::to_wstring(i)).c_str(), pid, kWinUi ? L"" : nullptr, self, kAgentClass, data.c_str());
         if (hr != HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) break;
     }
     return hr;
@@ -1315,7 +1372,7 @@ bool Connect(Target& t) {
     if (ok) {
         {
             std::lock_guard lock(g_targetsLock);
-            wcsncpy(t.channel->style, g_style.c_str(), std::size(t.channel->style) - 1);
+            wcsncpy(t.channel->style, t.style.c_str(), std::size(t.channel->style) - 1);
         }
         wchar_t exe[MAX_PATH * 2];
         GetModuleFileNameW(nullptr, exe, MAX_PATH * 2);
@@ -1344,23 +1401,38 @@ bool Connect(Target& t) {
     return ok;
 }
 
-std::map<std::wstring, DWORD> FindProcesses() {
-    std::map<std::wstring, DWORD> found;
+std::vector<DWORD> FindProcesses() {
+    std::vector<DWORD> found(g_targets.size());
     DWORD session = 0;
     ProcessIdToSessionId(GetCurrentProcessId(), &session);
     HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     PROCESSENTRY32W p{ sizeof p };
     for (BOOL ok = Process32FirstW(list, &p); ok; ok = Process32NextW(list, &p)) {
         DWORD its = 0;
-        for (const Target& t : g_targets)
-            if (_wcsicmp(t.name, p.szExeFile) == 0 && ProcessIdToSessionId(p.th32ProcessID, &its) && its == session) found[t.name] = p.th32ProcessID;
+        for (size_t i = 0; i < found.size(); i++)
+            if (_wcsicmp(g_targets[i].name, p.szExeFile) == 0 && ProcessIdToSessionId(p.th32ProcessID, &its) && its == session) found[i] = p.th32ProcessID;
     }
     CloseHandle(list);
-    // Проводников бывает несколько, панель рисует только один.
-    if (found.contains(L"explorer.exe")) {
-        DWORD shell = 0;
-        GetWindowThreadProcessId(FindWindowW(L"Shell_TrayWnd", nullptr), &shell);
-        found[L"explorer.exe"] = shell;
+    // Проводников бывает несколько: панель рисует только один, а окна папок могут быть в любом.
+    for (size_t i = 0; i < found.size(); i++) {
+        if (_wcsicmp(g_targets[i].name, L"explorer.exe") != 0) continue;
+        if (!kWinUi) {
+            found[i] = 0;
+            GetWindowThreadProcessId(FindWindowW(L"Shell_TrayWnd", nullptr), &found[i]);
+            continue;
+        }
+        // Помощник остаётся в процессе, пока тот жив: в нём ещё откроют окна.
+        const Target& mine = g_targets[i];
+        HANDLE alive = mine.on ? OpenProcess(SYNCHRONIZE, FALSE, mine.pid) : nullptr;
+        const bool keep = alive && WaitForSingleObject(alive, 0) == WAIT_TIMEOUT;
+        if (alive) CloseHandle(alive);
+        found[i] = keep ? mine.pid : 0;
+        for (HWND w = nullptr; !found[i] && (w = FindWindowExW(nullptr, w, L"CabinetWClass", nullptr));) {
+            DWORD pid = 0;
+            GetWindowThreadProcessId(w, &pid);
+            const bool taken = std::any_of(g_targets.begin(), g_targets.end(), [&](const Target& t) { return &t != &mine && t.pid == pid; });
+            if (IsWindowVisible(w) && !taken) found[i] = pid;
+        }
     }
     return found;
 }
@@ -1385,9 +1457,9 @@ void Keeper() {
     for (DWORD wait = 0; WaitForSingleObject(g_quit, wait) == WAIT_TIMEOUT; wait = 400) {
         const auto found = FindProcesses();
         int on = 0, failed = 0;
-        for (Target& t : g_targets) {
-            const auto it = found.find(t.name);
-            const DWORD pid = it == found.end() ? 0 : it->second;
+        for (size_t i = 0; i < found.size(); i++) {
+            Target& t = g_targets[i];
+            const DWORD pid = found[i];
             if (pid != t.pid) {
                 // Новый процесс ещё строит окно, даём ему время.
                 t.next = t.pid ? GetTickCount64() + 2500 : 0;
@@ -1432,13 +1504,14 @@ void Keeper() {
 
 void Commit() {
     std::lock_guard lock(g_targetsLock);
-    g_style = BuildRules();
-    WriteAll(File(L"style.txt"), Narrow(g_style));
+    g_tone = CurrentTone();
     for (Target& t : g_targets) {
+        t.style = BuildRules(t.name);
         if (!t.on || !t.channel) continue;
-        wcsncpy(t.channel->style, g_style.c_str(), std::size(t.channel->style) - 1);
+        wcsncpy(t.channel->style, t.style.c_str(), std::size(t.channel->style) - 1);
         SetEvent(t.link[kApply]);
     }
+    PluginWindows(true);
 }
 
 // ---------------------------------------------------------------- Окно
@@ -1787,6 +1860,7 @@ void UiThread(HANDLE started) {
     RulesChanged();
     SaveOptions();
     DeleteFileW(File(L"agent.log").c_str());  // осталось от первой версии
+    DeleteFileW(File(L"style.txt").c_str());
     for (const wchar_t* name : kProcesses) g_targets.push_back({ .name = name });
     Commit();
     SetTimer(g_window, kWatchTimer, 1500, nullptr);
@@ -1798,6 +1872,7 @@ void UiThread(HANDLE started) {
     g_window = nullptr;
     SetEvent(g_quit);
     keeper.join();
+    PluginWindows(false);
     CoUninitialize();
 }
 

@@ -1,2 +1,0 @@
-Notification area buttons: found=1, 1718..1920
-BatteryHub ended (0)
