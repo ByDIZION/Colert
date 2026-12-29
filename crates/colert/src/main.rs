@@ -90,8 +90,22 @@ fn run_mod(dll: &std::path::Path) -> i32 {
 }
 
 fn run_window(host: &Arc<Host>) {
+    #[cfg(windows)]
+    let result = open_window(host, eframe::Renderer::Wgpu).or_else(|first| {
+        // Очень старая видеокарта без DirectX 12: остаётся OpenGL.
+        open_window(host, eframe::Renderer::Glow).map_err(|second| format!("{first}; {second}"))
+    });
+    #[cfg(not(windows))]
+    let result = open_window(host, eframe::Renderer::Glow);
+    if let Err(e) = result {
+        fail(&format!("Не удалось открыть окно: {e}"));
+    }
+}
+
+fn open_window(host: &Arc<Host>, renderer: eframe::Renderer) -> Result<(), String> {
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/colert.png")).unwrap_or_default();
     let options = eframe::NativeOptions {
+        renderer,
         viewport: egui::ViewportBuilder::default()
             .with_title(TITLE)
             .with_icon(icon)
@@ -104,9 +118,7 @@ fn run_window(host: &Arc<Host>) {
     let for_app = host.clone();
     let result = eframe::run_native(TITLE, options, Box::new(move |cc| Ok(Box::new(ui::App::new(cc, for_app)))));
     host.set_window(None);
-    if let Err(e) = result {
-        fail(&format!("Не удалось открыть окно: {e}"));
-    }
+    result.map_err(|e| e.to_string())
 }
 
 fn fail(text: &str) {
