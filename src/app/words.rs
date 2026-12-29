@@ -148,7 +148,7 @@ const WORDS: &[(&str, &str)] = &[
     ("Несколько раз завершился с ошибкой ({})", "Crashed several times in a row ({})"),
     ("По этому адресу ничего нет (404)", "There is nothing at this address (404)"),
     ("Сервер ответил отказом (код {})", "The server refused the request (code {})"),
-    ("Не удалось связаться с сервером: {}", "Could not reach the server: {}"),
+    ("Не удалось связаться с {}: {}", "Could not reach {}: {}"),
     ("Загрузка прервалась", "The download was interrupted"),
     ("Файл слишком большой", "The file is too large"),
     ("Это не похоже на ссылку", "This does not look like a link"),

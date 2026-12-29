@@ -50,9 +50,10 @@ pub enum Channel {
 impl Channel {
     pub fn check(&self, current: &Version) -> Result<Option<Update>> {
         let json = match self {
-            Channel::GitHub(owner) => {
-                crate::download::get(&format!("https://api.github.com/repos/{owner}/Colert/releases?per_page=20"), 4 << 20)?
-            }
+            Channel::GitHub(owner) => either(
+                || crate::download::get(&format!("{}releases.json", mirror(owner)), 4 << 20),
+                || crate::download::get(&format!("https://api.github.com/repos/{owner}/Colert/releases?per_page=20"), 4 << 20),
+            )?,
             Channel::Dir(dir) => fs::read(dir.join("releases.json"))?,
         };
         newest(&json, current)
@@ -62,14 +63,30 @@ impl Channel {
     pub fn download(&self, update: &Update, progress: &dyn Fn(&str)) -> Result<Vec<u8>> {
         progress("Скачиваю обновление");
         let zip = match self {
-            Channel::GitHub(_) => crate::download::get_with(&update.url, MAX_ARCHIVE, |n| {
-                progress(&format!("Скачиваю обновление: {} МБ", n >> 20));
-            })?,
+            Channel::GitHub(owner) => {
+                let load = |url: &str| {
+                    let zip = crate::download::get_with(url, MAX_ARCHIVE, |n| progress(&format!("Скачиваю обновление: {} МБ", n >> 20)))?;
+                    ensure!(crate::sha256(&zip) == update.sha256, "Обновление загрузилось с ошибкой. Попробуйте ещё раз");
+                    Ok(zip)
+                };
+                either(|| load(&format!("{}{ARCHIVE}", mirror(owner))), || load(&update.url))?
+            }
             Channel::Dir(dir) => fs::read(dir.join(ARCHIVE))?,
         };
         ensure!(crate::sha256(&zip) == update.sha256, "Обновление загрузилось с ошибкой. Попробуйте ещё раз");
         extract(&zip)
     }
+}
+
+/// Копия последнего выпуска в ветке update. Лежит там же, откуда берётся каталог: этот адрес открывается и у тех,
+/// у кого не открываются api.github.com и загрузки GitHub.
+fn mirror(owner: &str) -> String {
+    format!("https://raw.githubusercontent.com/{owner}/Colert/update/")
+}
+
+/// Пробует первый путь, а если не вышло, второй.
+fn either<T>(first: impl FnOnce() -> Result<T>, second: impl FnOnce() -> Result<T>) -> Result<T> {
+    first().or_else(|_| second())
 }
 
 fn newest(json: &[u8], current: &Version) -> Result<Option<Update>> {
@@ -154,6 +171,8 @@ mod tests {
         let found = channel.check(&Version::new(0, 3, 0)).unwrap().unwrap();
         assert_eq!(found.version, Version::new(0, 4, 0));
         assert_eq!(channel.check(&Version::new(0, 4, 0)).unwrap(), None);
+        assert_eq!(either(|| anyhow::bail!("one"), || Ok(1)).unwrap(), 1);
+        assert_eq!(either::<()>(|| anyhow::bail!("one"), || anyhow::bail!("two")).unwrap_err().to_string(), "two");
         assert_eq!(newest(b"[]", &Version::new(0, 3, 0)).unwrap(), None);
 
         let exe = dir.path().join("colert.exe");

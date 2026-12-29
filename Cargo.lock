@@ -691,7 +691,7 @@ dependencies = [
 
 [[package]]
 name = "colert"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "colert-core",
  "eframe",
@@ -707,7 +707,7 @@ dependencies = [
 
 [[package]]
 name = "colert-core"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "anyhow",
  "semver",
@@ -718,6 +718,7 @@ dependencies = [
  "toml 0.9.12+spec-1.1.0",
  "ureq",
  "url",
+ "windows-sys 0.60.2",
  "zip",
 ]
 
