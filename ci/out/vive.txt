@@ -1,0 +1,3 @@
+ViVeTool v0.3.4 - Windows feature configuration tool
+
+Successfully set feature configuration(s)

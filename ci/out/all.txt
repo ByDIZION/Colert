@@ -1,0 +1,18 @@
+26100.34034
+
+explorer exit 0 1.4
+start exit 0 0.5
+notif exit 0 0.4
+taskbar exit 0 0.4
+
+
+Name                      Id StartTime             
+----                      -- ---------             
+explorer                 388 12/29/2026 10:01:37 PM
+explorer                 684 12/29/2026 9:59:58 PM 
+explorer                5208 12/29/2026 10:01:10 PM
+ShellHost                756 12/29/2026 9:59:45 PM 
+StartMenuExperienceHost 1564 12/29/2026 9:59:58 PM 
+
+
+
