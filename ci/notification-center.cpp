@@ -698,6 +698,12 @@ std::wstring NameOf(IUnknown* element) {
 // Дети панели: 1 GetAt, 2 размер, 6 InsertAt, 7 RemoveAt, 8 Append.
 HRESULT Children(IUnknown* panel, Ptr<IUnknown>& out) { return Call(panel, 1, &out.p); }
 
+// Столбец принимает только FrameworkElement: с другим интерфейсом того же объекта меню упадёт.
+void SetColumn(IUnknown* element, int column) {
+    Ptr<IUnknown> grid, one;
+    if (SUCCEEDED(Statics(L"Windows.UI.Xaml.Controls.Grid", kGridStatics, grid)) && SUCCEEDED(As(element, kFrameworkElement, one))) Call(grid.p, 6, one.p, column);
+}
+
 HRESULT Undo(State& s) {
     Ptr<IUnknown> from, to, around;
     HRESULT hr = Children(s.content.p, from);
@@ -720,20 +726,18 @@ HRESULT Undo(State& s) {
     }
     Call(s.border.p, 12, static_cast<IUnknown*>(nullptr));
     if (SUCCEEDED(Children(s.wrapper.p, around))) Call(around.p, 10);
-    Ptr<IUnknown> grid;
-    if (SUCCEEDED(Statics(L"Windows.UI.Xaml.Controls.Grid", kGridStatics, grid))) Call(grid.p, 6, s.list.p, 0);
+    SetColumn(s.list.p, 0);
     Call(s.list.p, 17, 0);
     return Call(s.border.p, 12, s.list.p);
 }
 
 HRESULT Do(State& s, IUnknown* border, IUnknown* header, int mode) {
     Ptr<IInspectable> wrapper, pinned, content;
-    Ptr<IUnknown> list, control, scroll, grid, around, from, to;
+    Ptr<IUnknown> list, control, scroll, around, from, to;
     HRESULT hr = As(border, kBorder, s.border);
     if (SUCCEEDED(hr)) hr = As(header, kPanel, s.header);
     if (SUCCEEDED(hr)) hr = Call(s.border.p, 11, &list.p);
     if (SUCCEEDED(hr)) hr = As(list.p, kUIElement, s.list);
-    if (SUCCEEDED(hr)) hr = Statics(L"Windows.UI.Xaml.Controls.Grid", kGridStatics, grid);
     if (SUCCEEDED(hr)) hr = LoadXaml(mode == 1 ? L"<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><Grid.ColumnDefinitions>"
                                              L"<ColumnDefinition Width='540*'/><ColumnDefinition Width='292*'/></Grid.ColumnDefinitions></Grid>"
                                            : L"<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><Grid.ColumnDefinitions>"
@@ -757,7 +761,7 @@ HRESULT Do(State& s, IUnknown* border, IUnknown* header, int mode) {
     if (SUCCEEDED(As(list.p, kScrollViewer, scroll))) Call(scroll.p, 2, 0), Call(scroll.p, 20, 0);
     s.mode = mode;
     Call(s.border.p, 12, static_cast<IUnknown*>(nullptr));
-    Call(grid.p, 6, s.list.p, 1);
+    SetColumn(s.list.p, 1);
     Call(s.list.p, 17, mode == 1 ? 0 : 1);
     Call(around.p, 8, pinnedElement.p);
     Call(around.p, 8, s.list.p);
