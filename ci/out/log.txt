@@ -1,0 +1,12 @@
+KrispyGameOverlay 0 0 1 1 0 
+WirelessBatteryWnd 0 0 0 0 0 Battery Live
+KrispyXmasTree 1730 776 1900 1026 1 Christmas tree
+IME 0 0 0 0 0 Default IME
+WirelessBatteryWidget 1655 1032 1716 1080 1 AirPods Pro: 85% (L 85%, R 92%, case 60%), Последние данные: только что|Bluetooth Headphones: 100%, полностью заряжено, 
+[(1655, 1032, 1716, 1080)]
+battery exit 0 0.6
+start exit 0 0.4
+notif exit 0 1.4
+taskbar exit 0 0.4
+['ColertNotificationCenterStyler-8184.dll']
+
