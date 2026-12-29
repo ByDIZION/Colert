@@ -92,7 +92,7 @@ impl Compiler {
     pub fn build(&self, m: &Mod, dir: &Path, progress: &dyn Fn(&str)) -> Result<String> {
         let zig = self.prepare(progress)?;
         let first = !self.root.join("cache").exists();
-        progress(if first || m.text.len() > 1 << 20 { "Компилирую, это займёт минуту-две" } else { "Компилирую" });
+        progress(if first || m.text.len() > 1 << 20 { "Компилирую, это может занять несколько минут" } else { "Компилирую" });
         fs::create_dir_all(dir)?;
         fs::write(dir.join("main.cpp"), m.text.as_bytes())?;
         let cache = self.root.join("cache");

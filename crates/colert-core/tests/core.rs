@@ -144,8 +144,8 @@ fn compiles_templates_and_catalog() {
     }
 
     // Заодно можно проверить весь раздел каталога.
-    let Some(repository) = std::env::var_os("COLERT_REPOSITORY") else { return };
-    for dir in fs::read_dir(repository).unwrap() {
+    let Some(repositories) = std::env::var_os("COLERT_REPOSITORY") else { return };
+    for dir in std::env::split_paths(&repositories).flat_map(|r| fs::read_dir(r).unwrap()) {
         let file = dir.unwrap().path().join("main.cpp");
         if file.exists() {
             let m = Mod::open(&file).unwrap();
