@@ -461,6 +461,24 @@ Held Hold(IInspectable* taken) {
     return { taken, [](IInspectable* p) { if (p) p->Release(); } };
 }
 
+// Объект по номеру. У каждого окна Проводника свой поток и своя таблица номеров, а нам досталась таблица первого окна.
+// Номер там равен адресу объекта: убеждаемся в этом на известных объектах и только тогда пользуемся им для остальных.
+HRESULT FromHandle(InstanceHandle handle, Held& out) {
+    static std::atomic<int> same = 0, other = 0;
+    IInspectable* raw = nullptr;
+    const HRESULT hr = g_diagnostics->GetIInspectableFromHandle(handle, &raw);
+    if (SUCCEEDED(hr) && raw) {
+        (reinterpret_cast<InstanceHandle>(raw) == handle ? same : other)++;
+        out = Hold(raw);
+        return S_OK;
+    }
+    if (!kWinUi || same < 20 || other > 0) return FAILED(hr) ? hr : E_POINTER;
+    raw = reinterpret_cast<IInspectable*>(handle);  // вызывается в потоке элемента, пока Windows сама его держит
+    raw->AddRef();
+    out = Hold(raw);
+    return S_OK;
+}
+
 // Свойство и готовое значение. Просим саму Windows прочитать их как строку стиля: она знает все имена и типы.
 HRESULT Prepare(IUnknown* element, const std::wstring& type, const std::wstring& name, const std::wstring& text, std::shared_ptr<IUnknown>& property, Held& value) {
     // Стиль можно описать только для известного Windows класса. Для остальных годится их предок.
@@ -570,11 +588,9 @@ struct Guard {
 
 // Объект DependencyObject по номеру: 1 GetValue, 2 SetValue, 3 ClearValue, 4 значение на самом элементе.
 HRESULT ObjectOf(InstanceHandle handle, Ptr<IUnknown>& out) {
-    IInspectable* raw = nullptr;
-    const HRESULT hr = g_diagnostics->GetIInspectableFromHandle(handle, &raw);
-    if (FAILED(hr) || !raw) return FAILED(hr) ? hr : E_POINTER;
-    const Held object = Hold(raw);
-    return As(raw, kDependencyObject, out);
+    Held object;
+    const HRESULT hr = FromHandle(handle, object);
+    return SUCCEEDED(hr) ? As(object.get(), kDependencyObject, out) : hr;
 }
 
 HRESULT Restore(IUnknown* object, const Saved& s) {
@@ -644,7 +660,10 @@ std::map<InstanceHandle, std::unique_ptr<State>> g_states;  // по номеру
 std::atomic<int> g_mode = 0;
 thread_local bool t_moving;  // элементы переезжают: запомненные значения не забываем
 
-struct Job final : Object<IUnknown> {
+struct IDispatched : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE Invoke() = 0;
+};
+struct Job final : Object<IDispatched> {
     std::function<void()> work;
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) override {
         const bool ok = id == __uuidof(IUnknown) || id == kDispatched || id == __uuidof(IAgileObject);
@@ -652,7 +671,7 @@ struct Job final : Object<IUnknown> {
         if (ok) AddRef();
         return ok ? S_OK : E_NOINTERFACE;
     }
-    virtual HRESULT STDMETHODCALLTYPE Invoke() {
+    HRESULT STDMETHODCALLTYPE Invoke() override {
         work();
         return S_OK;
     }
@@ -1680,9 +1699,7 @@ bool Connect(Target& t) {
         SetEnvironmentVariableW(kTargetVariable, nullptr);
         if (ok) {
             HANDLE wait[] = { t.link[kReady], g_quit };
-            const ULONGLONG began = GetTickCount64();
-            ok = WaitForMultipleObjects(2, wait, FALSE, kWinUi ? 40000 : 12000) == WAIT_OBJECT_0;
-            if (GetTickCount64() - began > 3000) ColertLog(L"%ls: подключение заняло %llu мс", t.name, GetTickCount64() - began);
+            ok = WaitForMultipleObjects(2, wait, FALSE, 12000) == WAIT_OBJECT_0;
             if (WaitForSingleObject(pi.hProcess, ok ? 2000 : 0) != WAIT_OBJECT_0) TerminateProcess(pi.hProcess, 1);
             DWORD code = 0;
             GetExitCodeProcess(pi.hProcess, &code);
@@ -1728,7 +1745,8 @@ std::vector<DWORD> FindProcesses() {
         for (HWND w = nullptr; !found[i] && (w = FindWindowExW(nullptr, w, L"CabinetWClass", nullptr));) {
             DWORD pid = 0;
             GetWindowThreadProcessId(w, &pid);
-            const bool taken = std::any_of(g_targets.begin(), g_targets.end(), [&](const Target& t) { return &t != &mine && t.pid == pid; });
+            const bool taken = std::find(found.begin(), found.begin() + i, pid) != found.begin() + i ||
+                               std::any_of(g_targets.begin() + i + 1, g_targets.end(), [&](const Target& t) { return t.on && t.pid == pid; });
             if (IsWindowVisible(w) && !taken) found[i] = pid;
         }
     }

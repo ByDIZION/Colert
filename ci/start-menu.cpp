@@ -460,6 +460,24 @@ Held Hold(IInspectable* taken) {
     return { taken, [](IInspectable* p) { if (p) p->Release(); } };
 }
 
+// Объект по номеру. У каждого окна Проводника свой поток и своя таблица номеров, а нам досталась таблица первого окна.
+// Номер там равен адресу объекта: убеждаемся в этом на известных объектах и только тогда пользуемся им для остальных.
+HRESULT FromHandle(InstanceHandle handle, Held& out) {
+    static std::atomic<int> same = 0, other = 0;
+    IInspectable* raw = nullptr;
+    const HRESULT hr = g_diagnostics->GetIInspectableFromHandle(handle, &raw);
+    if (SUCCEEDED(hr) && raw) {
+        (reinterpret_cast<InstanceHandle>(raw) == handle ? same : other)++;
+        out = Hold(raw);
+        return S_OK;
+    }
+    if (!kWinUi || same < 20 || other > 0) return FAILED(hr) ? hr : E_POINTER;
+    raw = reinterpret_cast<IInspectable*>(handle);  // вызывается в потоке элемента, пока Windows сама его держит
+    raw->AddRef();
+    out = Hold(raw);
+    return S_OK;
+}
+
 // Свойство и готовое значение. Просим саму Windows прочитать их как строку стиля: она знает все имена и типы.
 HRESULT Prepare(IUnknown* element, const std::wstring& type, const std::wstring& name, const std::wstring& text, std::shared_ptr<IUnknown>& property, Held& value) {
     // Стиль можно описать только для известного Windows класса. Для остальных годится их предок.
@@ -569,11 +587,9 @@ struct Guard {
 
 // Объект DependencyObject по номеру: 1 GetValue, 2 SetValue, 3 ClearValue, 4 значение на самом элементе.
 HRESULT ObjectOf(InstanceHandle handle, Ptr<IUnknown>& out) {
-    IInspectable* raw = nullptr;
-    const HRESULT hr = g_diagnostics->GetIInspectableFromHandle(handle, &raw);
-    if (FAILED(hr) || !raw) return FAILED(hr) ? hr : E_POINTER;
-    const Held object = Hold(raw);
-    return As(raw, kDependencyObject, out);
+    Held object;
+    const HRESULT hr = FromHandle(handle, object);
+    return SUCCEEDED(hr) ? As(object.get(), kDependencyObject, out) : hr;
 }
 
 HRESULT Restore(IUnknown* object, const Saved& s) {
@@ -643,7 +659,10 @@ std::map<InstanceHandle, std::unique_ptr<State>> g_states;  // по номеру
 std::atomic<int> g_mode = 0;
 thread_local bool t_moving;  // элементы переезжают: запомненные значения не забываем
 
-struct Job final : Object<IUnknown> {
+struct IDispatched : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE Invoke() = 0;
+};
+struct Job final : Object<IDispatched> {
     std::function<void()> work;
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) override {
         const bool ok = id == __uuidof(IUnknown) || id == kDispatched || id == __uuidof(IAgileObject);
@@ -651,7 +670,7 @@ struct Job final : Object<IUnknown> {
         if (ok) AddRef();
         return ok ? S_OK : E_NOINTERFACE;
     }
-    virtual HRESULT STDMETHODCALLTYPE Invoke() {
+    HRESULT STDMETHODCALLTYPE Invoke() override {
         work();
         return S_OK;
     }
@@ -916,10 +935,10 @@ struct Watcher final : Object<IVisualTreeServiceCallback2> {
         if (element.Name && wcscmp(element.Name, L"RootContent") == 0 && !std::exchange(added, true)) {
             IInspectable* rw = nullptr; g_diagnostics->GetIInspectableFromHandle(element.Handle, &rw); const Held keep = Hold(rw);
             split::Post(rw, [keep] {
-                std::wstring x = L"<GridView xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' x:Name='AllAppsGrid' Margin='1,90,1,60' Background='#F0202020'><GridView.Header><Grid x:Name='TopLevelHeader'><Grid.RowDefinitions><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/></Grid.RowDefinitions><Grid x:Name='PinnedListHeaderGrid'><TextBlock Text='Pinned'/></Grid><Grid x:Name='ShowMorePinnedGrid' HorizontalAlignment='Right'><Button Content='Less'/></Grid><Grid x:Name='StartMenuPinnedList' Grid.Row='1' Height='300' Background='#804060FF'/><Grid x:Name='TopLevelSuggestionsRoot' Grid.Row='2' Height='90' Background='#8040A060'/><Grid x:Name='AllListHeading' Grid.Row='3'><TextBlock x:Name='AllListHeadingText' Text='All'/></Grid></Grid></GridView.Header>";
-                for (int i = 0; i < 40; i++) x += L"<GridViewItem Content='App " + std::to_wstring(i) + L"'/>";
+                std::wstring x = L"<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' x:Name='AllAppsGrid' Margin='1,90,1,60' Background='#F0202020'><Border><ScrollViewer><StackPanel><Grid x:Name='TopLevelHeader'><Grid.RowDefinitions><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/></Grid.RowDefinitions><Grid x:Name='PinnedListHeaderGrid'><TextBlock Text='Pinned'/></Grid><Grid x:Name='ShowMorePinnedGrid' HorizontalAlignment='Right'><TextBlock Text='Less'/></Grid><Grid x:Name='StartMenuPinnedList' Grid.Row='1' Height='300' Background='#804060FF'/><Grid x:Name='TopLevelSuggestionsRoot' Grid.Row='2' Height='90' Background='#8040A060'/><Grid x:Name='AllListHeading' Grid.Row='3'><TextBlock x:Name='AllListHeadingText' Text='All'/></Grid></Grid>";
+                for (int i = 0; i < 40; i++) x += L"<TextBlock Margin='20,6' Text='App " + std::to_wstring(i) + L"'/>";
                 Ptr<IInspectable> g; Ptr<IUnknown> panel, kids, el;
-                HRESULT hr = LoadXaml(x + L"</GridView>", g); Log(L"fake " + Code(hr));
+                HRESULT hr = LoadXaml(x + L"</StackPanel></ScrollViewer></Border></Grid>", g); Log(L"fake " + Code(hr));
                 if (SUCCEEDED(hr) && SUCCEEDED(As(keep.get(), kPanel, panel)) && SUCCEEDED(split::Children(panel.p, kids)) && SUCCEEDED(As(g.p, kUIElement, el))) Log(L"fake add " + Code(Call(kids.p, 8, el.p)));
             });
         }
@@ -1612,9 +1631,7 @@ bool Connect(Target& t) {
         SetEnvironmentVariableW(kTargetVariable, nullptr);
         if (ok) {
             HANDLE wait[] = { t.link[kReady], g_quit };
-            const ULONGLONG began = GetTickCount64();
-            ok = WaitForMultipleObjects(2, wait, FALSE, kWinUi ? 40000 : 12000) == WAIT_OBJECT_0;
-            if (GetTickCount64() - began > 3000) ColertLog(L"%ls: подключение заняло %llu мс", t.name, GetTickCount64() - began);
+            ok = WaitForMultipleObjects(2, wait, FALSE, 12000) == WAIT_OBJECT_0;
             if (WaitForSingleObject(pi.hProcess, ok ? 2000 : 0) != WAIT_OBJECT_0) TerminateProcess(pi.hProcess, 1);
             DWORD code = 0;
             GetExitCodeProcess(pi.hProcess, &code);
@@ -1660,7 +1677,8 @@ std::vector<DWORD> FindProcesses() {
         for (HWND w = nullptr; !found[i] && (w = FindWindowExW(nullptr, w, L"CabinetWClass", nullptr));) {
             DWORD pid = 0;
             GetWindowThreadProcessId(w, &pid);
-            const bool taken = std::any_of(g_targets.begin(), g_targets.end(), [&](const Target& t) { return &t != &mine && t.pid == pid; });
+            const bool taken = std::find(found.begin(), found.begin() + i, pid) != found.begin() + i ||
+                               std::any_of(g_targets.begin() + i + 1, g_targets.end(), [&](const Target& t) { return t.on && t.pid == pid; });
             if (IsWindowVisible(w) && !taken) found[i] = pid;
         }
     }
