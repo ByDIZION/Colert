@@ -138,21 +138,8 @@ fn compiles_templates_and_catalog() {
     let CodeError(log) = error.downcast_ref().unwrap();
     assert!(log.contains("main.cpp:15:") && log.contains("oops"), "{log}");
 
-    // На Windows ещё и запускаем: COLERT_EXE указывает на собранный colert.exe.
-    if let Some(exe) = std::env::var_os("COLERT_EXE") {
-        let log = out.path().join("log.txt");
-        let mut child = std::process::Command::new(exe)
-            .arg("--run")
-            .arg(out.path().join("my-plugin/main.dll"))
-            .stdin(std::process::Stdio::piped())
-            .stderr(fs::File::create(&log).unwrap())
-            .spawn()
-            .unwrap();
-        std::thread::sleep(std::time::Duration::from_secs(3));
-        assert!(child.try_wait().unwrap().is_none(), "мод работает: {}", fs::read_to_string(&log).unwrap());
-        drop(child.stdin.take());
-        assert!(child.wait().unwrap().success());
-        let log = fs::read_to_string(&log).unwrap();
+    let log = run_on_windows(&out.path().join("my-plugin/main.dll"), 3);
+    if let Some(log) = log {
         assert!(log.contains("Плагин запущен") && log.contains("Плагин остановлен"), "{log}");
     }
 
@@ -163,8 +150,31 @@ fn compiles_templates_and_catalog() {
         if file.exists() {
             let m = Mod::open(&file).unwrap();
             compiler.build(&m, &out.path().join(&m.header.id), &|s| println!("{}: {s}", m.header.id)).unwrap();
+            let log = run_on_windows(&out.path().join(&m.header.id).join("main.dll"), 15);
+            println!("{}: запуск и остановка {log:?}", m.header.id);
         }
     }
+}
+
+/// Запускает собранное настоящим colert.exe (путь в COLERT_EXE), ждёт и останавливает. Возвращает вывод.
+fn run_on_windows(dll: &std::path::Path, seconds: u64) -> Option<String> {
+    let exe = std::env::var_os("COLERT_EXE")?;
+    let path = dll.with_extension("log");
+    let mut child = std::process::Command::new(exe)
+        .arg("--run")
+        .arg(dll)
+        .stdin(std::process::Stdio::piped())
+        .stderr(fs::File::create(&path).unwrap())
+        .spawn()
+        .unwrap();
+    std::thread::sleep(std::time::Duration::from_secs(seconds));
+    let log = || fs::read_to_string(&path).unwrap();
+    assert!(child.try_wait().unwrap().is_none(), "завершилось само: {}", log());
+    drop(child.stdin.take());
+    let stopping = std::time::Instant::now();
+    assert!(child.wait().unwrap().success(), "код ошибки при остановке: {}", log());
+    assert!(stopping.elapsed().as_secs() < 12, "останавливается слишком долго");
+    Some(log())
 }
 
 #[cfg(unix)]

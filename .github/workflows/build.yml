@@ -29,11 +29,13 @@ jobs:
         with:
           name: Colert-windows
           path: Colert
-      - name: Скомпилировать и запустить пробный плагин
+      - name: Скомпилировать и запустить плагины из каталога
         shell: pwsh
         run: |
           $env:COLERT_EXE = "$PWD/target/release/colert.exe"
-          cargo test --locked -p colert-core -- --ignored
+          git clone --depth 1 https://github.com/${{ github.repository_owner }}/colert-plugins ../colert-plugins
+          $env:COLERT_REPOSITORY = "$PWD/../colert-plugins"
+          cargo test --locked -p colert-core -- --ignored --nocapture
       - name: Выпуск
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
