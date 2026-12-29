@@ -63,6 +63,7 @@ changes = """
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -145,6 +146,7 @@ enum Link { kSection, kReady, kApply, kStop, kGone, kOwner, kLinks };
 
 // ================================================================ Помощник
 
+void Mark(const char* t, long v = 0) { char p[300]; GetTempPathA(200, p); strcat(p, "agent.txt"); FILE* f = fopen(p, "a"); if (f) { fprintf(f, "%llu pid %lu tid %lu %s %lx\n", GetTickCount64(), GetCurrentProcessId(), GetCurrentThreadId(), t, v); fclose(f); } }
 namespace agent {
 
 template <class T>
@@ -180,7 +182,7 @@ struct Saved {
     std::shared_ptr<IUnknown> property;
     bool local = false;  // значение стояло на самом элементе, его надо вернуть, а не просто убрать наше
     // Держим сам объект, а не его номер: номера Windows забывает и отдаёт другим объектам.
-    std::shared_ptr<IInspectable> before;
+    std::shared_ptr<IInspectable> before, plain;  // plain на случай, если before это привязка: её вернуть нельзя
     std::wstring now;
     std::shared_ptr<struct Guard> guard;  // только у фона
 };
@@ -581,7 +583,9 @@ HRESULT Restore(IUnknown* object, const Saved& s) {
         s.guard->busy = true;  // больше не следим
         if (s.local) return S_OK;
     }
-    return s.local && s.before ? Call(object, 2, s.property.get(), s.before.get()) : Call(object, 3, s.property.get());
+    if (s.local && s.before && SUCCEEDED(Call(object, 2, s.property.get(), s.before.get()))) return S_OK;
+    if (s.local && s.plain && SUCCEEDED(Call(object, 2, s.property.get(), s.plain.get()))) return S_OK;
+    return Call(object, 3, s.property.get());
 }
 
 // Середина элемента по высоте в координатах окна.
@@ -852,9 +856,10 @@ void Dress(InstanceHandle handle) {
         HRESULT hr = Prepare(object.p, type, name, value, s.property, made);
         if (SUCCEEDED(hr) && old == saved.end()) {
             s.local = IsLocal(handle, name);
-            IInspectable* before = nullptr;
-            if (s.local) Call(object.p, 4, s.property.get(), &before);
+            IInspectable *before = nullptr, *plain = nullptr;
+            if (s.local) Call(object.p, 4, s.property.get(), &before), Call(object.p, 5, s.property.get(), &plain);
             s.before = Hold(before);
+            s.plain = Hold(plain);
             if (!kWinUi && name == L"Background") s.guard = std::make_shared<Guard>(object.p, s.property);
         }
         if (SUCCEEDED(hr) && s.guard) {
@@ -1034,7 +1039,9 @@ bool Apply(Watcher* watcher, const std::wstring& style, bool force = false) {
             quiet::Scope quiet;
             static bool told = false;
             if (!kWinUi && !quiet::t_on && !std::exchange(told, true)) Log(L"Диагностику композиции выключить не удалось");
+            Mark("Advise>");
             hr = g_service->AdviseVisualTreeChange(watcher);
+            Mark("Advise<", hr);
         }
         advised = SUCCEEDED(hr);
         bool again = false;
@@ -1052,6 +1059,7 @@ bool Apply(Watcher* watcher, const std::wstring& style, bool force = false) {
 }
 
 DWORD WINAPI Main(void*) {
+    Mark("Main");
     const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     auto* watcher = new Watcher;
     const auto style = [] { return std::wstring(g_channel->style, wcsnlen(g_channel->style, std::size(g_channel->style))); };
@@ -1099,6 +1107,7 @@ struct Tap final : Object<IObjectWithSite> {
         return ok ? S_OK : E_NOINTERFACE;
     }
     HRESULT STDMETHODCALLTYPE SetSite(IUnknown* site) override {
+        Mark("SetSite");
         if (!site || g_service.p) return S_OK;
         if (FAILED(site->QueryInterface(__uuidof(IXamlDiagnostics), reinterpret_cast<void**>(&g_diagnostics.p)))) return E_FAIL;
         // Настройщик передаёт номера объектов, которые он уже открыл для этого процесса.
@@ -1196,7 +1205,7 @@ std::thread& g_ui = *new std::thread;
 HANDLE g_quit;
 std::wstring g_copy;  // библиотека, которую загружает Windows
 FILETIME g_rulesTime{};
-constexpr UINT WM_OPEN = WM_APP + 1, WM_STATUS = WM_APP + 2;
+constexpr UINT WM_OPEN = WM_APP + 1, WM_STATUS = WM_APP + 2, WM_FRESH = WM_APP + 3;
 
 std::wstring File(const wchar_t* name) { return ColertDataDir() + L"\\" + name; }
 
@@ -1446,6 +1455,7 @@ std::wstring PluginRules(const std::wstring&) {
 }
 
 // Подложка окон папок: размытие (3) или мягкий цвет обоев (2). В Windows по умолчанию 4, и только под вкладками.
+std::set<HWND> g_seen;
 std::map<HWND, bool> g_folders;  // какие окна изменили; true, если подложка была под всем окном
 
 bool IsFolder(HWND w) {
@@ -1477,8 +1487,12 @@ void DressFolder(HWND w, bool on) {
 
 void CALLBACK FolderEvent(HWINEVENTHOOK, DWORD event, HWND w, LONG object, LONG, DWORD, DWORD) {
     if (object != OBJID_WINDOW || !w) return;
-    if (event == EVENT_OBJECT_DESTROY) g_folders.erase(w);
-    else if (IsFolder(w)) DressFolder(w, true);
+    if (event == EVENT_OBJECT_DESTROY) g_folders.erase(w), g_seen.erase(w);
+    else if (IsFolder(w)) {
+        if (!g_seen.contains(w)) PostMessageW(g_window, WM_FRESH, 0, 0);
+        g_seen.insert(w);
+        DressFolder(w, true);
+    }
 }
 
 void PluginWindows(bool on) {
@@ -1622,6 +1636,7 @@ HRESULT Inject(DWORD pid, const std::wstring& data) {
     const ULONGLONG end = GetTickCount64() + 8000;
     for (int i = 1; i <= 500 && GetTickCount64() < end; i++) {
         hr = start(((kWinUi ? L"WinUIVisualDiagConnection" : L"VisualDiagConnection") + std::to_wstring(i)).c_str(), pid, kWinUi ? L"" : nullptr, self, kAgentClass, data.c_str());
+        Mark("inject", i); Mark("  hr", hr);
         if (hr != HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) break;
     }
     return hr;
@@ -1803,7 +1818,7 @@ constexpr COLORREF kGround = RGB(0x15, 0x18, 0x1C), kCard = RGB(0x1D, 0x21, 0x26
                    kText = RGB(0xED, 0xEE, 0xEA), kMuted = RGB(0x9D, 0xA5, 0xAC), kAccent = RGB(0xF4, 0xA6, 0x3C), kOnAccent = RGB(0x1D, 0x14, 0x05),
                    kBad = RGB(0xF0, 0x83, 0x77);
 constexpr int kWidth = 760;
-constexpr UINT_PTR kApplyTimer = 1, kWatchTimer = 2;
+constexpr UINT_PTR kApplyTimer = 1, kWatchTimer = 2, kFreshTimer = 3;
 
 int g_hot = -1, g_focus = -1, g_drag = -1, g_dpi = 96;
 HFONT g_font, g_small, g_strong, g_title;
@@ -2026,6 +2041,9 @@ LRESULT CALLBACK WindowProc(HWND window, UINT m, WPARAM w, LPARAM l) {
     const auto repaint = [&] { InvalidateRect(window, nullptr, FALSE); };
     switch (m) {
         case WM_OPEN: Show(); return 0;
+        case WM_FRESH:
+            for (const UINT_PTR id : { kFreshTimer, kFreshTimer + 1 }) SetTimer(window, id, id == kFreshTimer ? 500 : 2500, nullptr);
+            return 0;
         case WM_STATUS:
             g_status = reinterpret_cast<const wchar_t*>(l);
             g_bad = w != 0;
@@ -2035,6 +2053,12 @@ LRESULT CALLBACK WindowProc(HWND window, UINT m, WPARAM w, LPARAM l) {
             if (w == kApplyTimer) {
                 KillTimer(window, kApplyTimer);
                 Commit();
+            } else if (w >= kFreshTimer) {
+                // Помощник не узнаёт о новых окнах сам, просим его посмотреть ещё раз.
+                KillTimer(window, w);
+                std::lock_guard lock(g_targetsLock);
+                for (Target& t : g_targets)
+                    if (t.on) SetEvent(t.link[kApply]);
             } else if (const bool edited = RulesChanged(); edited || (g_options.tone != kOwn && CurrentTone() != g_tone)) {
                 Commit();
                 repaint();
@@ -2214,6 +2238,7 @@ bool MakeCopy() {
 
 // Через эту функцию Windows получает помощника.
 extern "C" __declspec(dllexport) HRESULT WINAPI DllGetClassObject(REFCLSID type, REFIID id, void** out) {
+    Mark("DllGetClassObject");
     *out = nullptr;
     if (type != kAgentClass) return CLASS_E_CLASSNOTAVAILABLE;
     auto* factory = new agent::Factory;

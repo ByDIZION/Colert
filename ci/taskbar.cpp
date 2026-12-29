@@ -72,6 +72,7 @@ changes = """
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -189,7 +190,7 @@ struct Saved {
     std::shared_ptr<IUnknown> property;
     bool local = false;  // значение стояло на самом элементе, его надо вернуть, а не просто убрать наше
     // Держим сам объект, а не его номер: номера Windows забывает и отдаёт другим объектам.
-    std::shared_ptr<IInspectable> before;
+    std::shared_ptr<IInspectable> before, plain;  // plain на случай, если before это привязка: её вернуть нельзя
     std::wstring now;
     std::shared_ptr<struct Guard> guard;  // только у фона
 };
@@ -590,7 +591,9 @@ HRESULT Restore(IUnknown* object, const Saved& s) {
         s.guard->busy = true;  // больше не следим
         if (s.local) return S_OK;
     }
-    return s.local && s.before ? Call(object, 2, s.property.get(), s.before.get()) : Call(object, 3, s.property.get());
+    if (s.local && s.before && SUCCEEDED(Call(object, 2, s.property.get(), s.before.get()))) return S_OK;
+    if (s.local && s.plain && SUCCEEDED(Call(object, 2, s.property.get(), s.plain.get()))) return S_OK;
+    return Call(object, 3, s.property.get());
 }
 
 // Середина элемента по высоте в координатах окна.
@@ -861,9 +864,10 @@ void Dress(InstanceHandle handle) {
         HRESULT hr = Prepare(object.p, type, name, value, s.property, made);
         if (SUCCEEDED(hr) && old == saved.end()) {
             s.local = IsLocal(handle, name);
-            IInspectable* before = nullptr;
-            if (s.local) Call(object.p, 4, s.property.get(), &before);
+            IInspectable *before = nullptr, *plain = nullptr;
+            if (s.local) Call(object.p, 4, s.property.get(), &before), Call(object.p, 5, s.property.get(), &plain);
             s.before = Hold(before);
+            s.plain = Hold(plain);
             if (!kWinUi && name == L"Background") s.guard = std::make_shared<Guard>(object.p, s.property);
         }
         if (SUCCEEDED(hr) && s.guard) {
@@ -1205,7 +1209,7 @@ std::thread& g_ui = *new std::thread;
 HANDLE g_quit;
 std::wstring g_copy;  // библиотека, которую загружает Windows
 FILETIME g_rulesTime{};
-constexpr UINT WM_OPEN = WM_APP + 1, WM_STATUS = WM_APP + 2;
+constexpr UINT WM_OPEN = WM_APP + 1, WM_STATUS = WM_APP + 2, WM_FRESH = WM_APP + 3;
 
 std::wstring File(const wchar_t* name) { return ColertDataDir() + L"\\" + name; }
 
@@ -1777,7 +1781,7 @@ constexpr COLORREF kGround = RGB(0x15, 0x18, 0x1C), kCard = RGB(0x1D, 0x21, 0x26
                    kText = RGB(0xED, 0xEE, 0xEA), kMuted = RGB(0x9D, 0xA5, 0xAC), kAccent = RGB(0xF4, 0xA6, 0x3C), kOnAccent = RGB(0x1D, 0x14, 0x05),
                    kBad = RGB(0xF0, 0x83, 0x77);
 constexpr int kWidth = 760;
-constexpr UINT_PTR kApplyTimer = 1, kWatchTimer = 2;
+constexpr UINT_PTR kApplyTimer = 1, kWatchTimer = 2, kFreshTimer = 3;
 
 int g_hot = -1, g_focus = -1, g_drag = -1, g_dpi = 96;
 HFONT g_font, g_small, g_strong, g_title;
@@ -2000,6 +2004,9 @@ LRESULT CALLBACK WindowProc(HWND window, UINT m, WPARAM w, LPARAM l) {
     const auto repaint = [&] { InvalidateRect(window, nullptr, FALSE); };
     switch (m) {
         case WM_OPEN: Show(); return 0;
+        case WM_FRESH:
+            for (const UINT_PTR id : { kFreshTimer, kFreshTimer + 1 }) SetTimer(window, id, id == kFreshTimer ? 500 : 2500, nullptr);
+            return 0;
         case WM_STATUS:
             g_status = reinterpret_cast<const wchar_t*>(l);
             g_bad = w != 0;
@@ -2009,6 +2016,12 @@ LRESULT CALLBACK WindowProc(HWND window, UINT m, WPARAM w, LPARAM l) {
             if (w == kApplyTimer) {
                 KillTimer(window, kApplyTimer);
                 Commit();
+            } else if (w >= kFreshTimer) {
+                // Помощник не узнаёт о новых окнах сам, просим его посмотреть ещё раз.
+                KillTimer(window, w);
+                std::lock_guard lock(g_targetsLock);
+                for (Target& t : g_targets)
+                    if (t.on) SetEvent(t.link[kApply]);
             } else if (const bool edited = RulesChanged(); edited || (g_options.tone != kOwn && CurrentTone() != g_tone)) {
                 Commit();
                 repaint();
