@@ -54,6 +54,15 @@ impl Compiler {
         Self { root: home.join("compiler"), install: Mutex::new(()) }
     }
 
+    /// Освобождает место. При следующей установке компилятор скачается снова.
+    pub fn remove(&self) -> Result<()> {
+        let _guard = self.install.lock().unwrap_or_else(|e| e.into_inner());
+        if self.root.exists() {
+            fs::remove_dir_all(&self.root).context("Компилятор сейчас занят. Дождитесь конца установки")?;
+        }
+        Ok(())
+    }
+
     fn zig(&self) -> PathBuf {
         let name = if cfg!(windows) { "zig.exe" } else { "zig" };
         self.root.join(format!("zig-{VERSION}")).join(name)
@@ -76,6 +85,13 @@ impl Compiler {
             }
             unpack(&bytes, &temp, progress).context("Не удалось распаковать компилятор")?;
             fs::rename(&temp, zig.parent().unwrap())?;
+            // Компилятор прежней версии больше не нужен.
+            for entry in fs::read_dir(&self.root)?.flatten() {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if name.starts_with("zig-") && entry.path() != zig.parent().unwrap() {
+                    let _ = fs::remove_dir_all(entry.path());
+                }
+            }
         }
         let include = self.root.join("include");
         fs::create_dir_all(&include)?;

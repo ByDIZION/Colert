@@ -1,11 +1,13 @@
 //! Окно Colert.
 
 use crate::dev::Dev;
+use crate::i18n::{self, t};
+use crate::photos::Photos;
 use crate::host::{Host, Message};
 use crate::theme::{self, palette, strong};
 use colert_core::catalog::Catalog;
 use colert_core::source::{Kind, Mod};
-use colert_core::store::{Installed, Source};
+use colert_core::store::{Installed, Look, Source};
 use colert_core::supervisor::Status;
 use colert_core::Result;
 use eframe::egui::{self, Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, TextureHandle};
@@ -21,12 +23,14 @@ enum Page {
     Installed,
     Dev,
     Settings,
+    About,
 }
 
 enum Dialog {
     Link { text: String, loading: bool },
     Confirm { code: Box<Mod>, source: Source },
-    Remove { id: String, name: String, with_data: bool },
+    Remove { id: String, name: String },
+    RemoveCompiler,
     RemoveDraft(String),
 }
 
@@ -52,6 +56,12 @@ struct Item {
     homepage: String,
 }
 
+const GITHUB: &str = "https://github.com/ByDIZION/Colert";
+const DISCORD: &str = "https://discord.gg/6fXSvrYB5m";
+// Большие буквы не встречаются в настоящих id, поэтому путаницы не будет.
+const LOGO: &str = "COLERT";
+const COMPILER: &str = "COMPILER";
+
 struct Icon {
     texture: TextureHandle,
     /// Средний цвет значка, им окрашиваем обложку.
@@ -73,7 +83,8 @@ pub struct App {
     /// Моды, с которыми идёт работа, и что именно происходит.
     pub busy: HashMap<String, String>,
     pub dev: Dev,
-    developer: bool,
+    workshop: bool,
+    photos: Photos,
     dialog: Option<Dialog>,
     toast: Option<(String, bool, Instant)>,
     #[cfg_attr(not(win), allow(dead_code))]
@@ -85,7 +96,13 @@ impl App {
         theme::install(&cc.egui_ctx);
         host.set_window(Some(cc.egui_ctx.clone()));
         let (tx, rx) = std::sync::mpsc::channel();
-        let developer = host.store().settings().developer;
+        let (workshop, language, look) = {
+            let store = host.store();
+            let s = store.settings();
+            (s.workshop, s.language.clone(), s.look)
+        };
+        i18n::set(&language);
+        theme::set_look(&cc.egui_ctx, look);
         #[cfg(win)]
         let autostart = crate::win::autostart();
         #[cfg(not(win))]
@@ -104,12 +121,16 @@ impl App {
             icons: HashMap::new(),
             busy: HashMap::new(),
             dev: Dev::default(),
-            developer,
+            workshop,
+            photos: Photos::default(),
             dialog: None,
             toast: None,
             autostart,
         };
         app.refresh_installed(&cc.egui_ctx);
+        if !app.installed.is_empty() {
+            app.page = Page::Installed;
+        }
         app.reload_catalog(&cc.egui_ctx);
         app
     }
@@ -145,8 +166,8 @@ impl App {
         }
     }
 
-    pub fn say(&mut self, text: impl Into<String>, good: bool) {
-        self.toast = Some((text.into(), good, Instant::now()));
+    pub fn say(&mut self, text: impl AsRef<str>, good: bool) {
+        self.toast = Some((t(text.as_ref()), good, Instant::now()));
     }
 
     fn receive(&mut self, ctx: &egui::Context) {
@@ -158,7 +179,7 @@ impl App {
                     if let Some(catalog) = cached {
                         self.set_catalog(ctx, kind, catalog);
                     }
-                    let text = if shown { format!("Нет связи, показан сохранённый список. {why}") } else { why };
+                    let text = if shown { t(&format!("Нет связи, показан сохранённый список. {why}")) } else { why };
                     self.notices.insert(kind, text);
                 }
                 Message::CatalogsLoaded => self.loading = false,
@@ -167,6 +188,7 @@ impl App {
                         self.icons.insert(id, t);
                     }
                 }
+                Message::Photo { id, file, result } => self.photos.received(ctx, &id, &file, result),
                 Message::Candidate(code, source) => {
                     // Пользователь мог уже закрыть окно со ссылкой: тогда он передумал.
                     let cancelled = matches!(source, Source::Link(_)) && !matches!(self.dialog, Some(Dialog::Link { .. }));
@@ -202,6 +224,7 @@ impl App {
     fn set_catalog(&mut self, ctx: &egui::Context, kind: Kind, catalog: Catalog) {
         let catalog = Arc::new(catalog);
         self.catalogs.insert(kind, catalog.clone());
+        self.photos.clear();
         self.work(ctx, move |_, tx| {
             for e in &catalog.index.items {
                 if let Some(png) = catalog.fetch_icon(e) {
@@ -238,7 +261,7 @@ impl App {
         let stop = id.to_owned();
         self.mod_job(ctx, id, move |host, _| {
             host.supervisor.stop(&stop);
-            Ok("Остановлено".into())
+            Ok(t("Остановлено").into())
         });
     }
 
@@ -274,16 +297,17 @@ impl App {
             }
             Action::Launch(id) => {
                 let Some(m) = self.installed.iter().find(|p| p.header.id == id).cloned() else { return };
-                self.mod_job(ctx, &id, move |host, _| host.start(&m).map(|()| format!("{}: работает", m.header.name)));
+                self.mod_job(ctx, &id, move |host, _| host.start(&m).map(|()| t(&format!("{}: работает", m.header.name))));
             }
             Action::Stop(id) => self.stop_mod(ctx, &id),
             Action::Enable(id, on) => {
-                if let Err(e) = self.host.store().set_enabled(&id, on) {
-                    self.toast = Some((format!("{e:#}"), false, Instant::now()));
+                let saved = self.host.store().set_enabled(&id, on);
+                if let Err(e) = saved {
+                    self.say(format!("{e:#}"), false);
                 }
                 self.refresh_installed(ctx);
             }
-            Action::AskRemove(id, name) => self.dialog = Some(Dialog::Remove { id, name, with_data: false }),
+            Action::AskRemove(id, name) => self.dialog = Some(Dialog::Remove { id, name }),
         }
     }
 }
@@ -312,12 +336,14 @@ impl eframe::App for App {
                     Page::Shelf(_) | Page::Installed => self.library(ui, &mut action),
                     Page::Dev => self.dev_page(ui),
                     Page::Settings => self.settings_page(ui),
+                    Page::About => self.about_page(ui),
                 }
                 if let Some(action) = action {
                     self.perform(ctx, action);
                 }
             });
 
+        self.photos.viewer(ctx);
         self.dialogs(ctx);
         self.file_drop(ctx);
         self.show_toast(ctx);
@@ -339,37 +365,24 @@ impl App {
         });
         ui.add_space(16.0);
         let updates = self.installed.iter().filter(|i| self.update_for(i).is_some()).count();
-        let mut pages = vec![
-            (Page::Shelf(Kind::Plugin), Kind::Plugin.plural().to_owned()),
-            (Page::Shelf(Kind::Utility), Kind::Utility.plural().to_owned()),
-            (Page::Installed, if updates > 0 { format!("Установленные ({updates})") } else { "Установленные".into() }),
-            (Page::Settings, "Настройки".into()),
-        ];
-        if self.developer {
-            pages.insert(3, (Page::Dev, "Мастерская".into()));
+        let installed = if updates > 0 { t(&format!("Установленные ({updates})")) } else { t("Установленные").to_owned() };
+        self.menu_item(ui, Page::Installed, &installed);
+        divider(ui, 7.0);
+        self.menu_item(ui, Page::Shelf(Kind::Plugin), Kind::Plugin.plural());
+        self.menu_item(ui, Page::Shelf(Kind::Utility), Kind::Utility.plural());
+        if self.workshop {
+            self.menu_item(ui, Page::Dev, "Мастерская");
         }
-        for (page, title) in pages {
-            let on = self.page == page;
-            let text = RichText::new(title).color(if on { p.text } else { p.muted });
-            let button = egui::Button::new(text)
-                .fill(if on { p.raised } else { Color32::TRANSPARENT })
-                .min_size(egui::vec2(ui.available_width(), 36.0));
-            // Кнопки egui центрируют текст, а в меню он нужен слева.
-            if ui.with_layout(Layout::top_down_justified(Align::Min), |ui| ui.add(button)).inner.clicked() {
-                self.dev_save();
-                if !on {
-                    self.selected = None;
-                }
-                self.page = page;
-            }
-        }
+        divider(ui, 7.0);
+        self.menu_item(ui, Page::Settings, "Настройки");
+        self.menu_item(ui, Page::About, "О программе");
         ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
-            ui.label(RichText::new("Или перетащите сюда\nфайл .cpp").small().color(p.muted));
+            ui.label(RichText::new(t("Или перетащите сюда\nфайл .cpp")).small().color(p.muted));
             ui.add_space(2.0);
             let wide = egui::vec2(ui.available_width(), 34.0);
-            if ui.add(egui::Button::new("Выбрать файл").min_size(wide)).clicked() {
+            if ui.add(egui::Button::new(t("Выбрать файл")).min_size(wide)).clicked() {
                 self.work(ui.ctx(), |_, tx| {
-                    let picked = rfd::FileDialog::new().add_filter("Код для Colert", &["cpp"]).pick_file();
+                    let picked = rfd::FileDialog::new().add_filter(t("Код для Colert"), &["cpp"]).pick_file();
                     if let Some(path) = picked {
                         let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
                         let _ = tx.send(Message::Candidate(Mod::open(&path)?.into(), Source::File(name)));
@@ -377,10 +390,27 @@ impl App {
                     Ok(())
                 });
             }
-            if ui.add(egui::Button::new("Добавить по ссылке").min_size(wide)).clicked() {
+            if ui.add(egui::Button::new(t("Добавить по ссылке")).min_size(wide)).clicked() {
                 self.dialog = Some(Dialog::Link { text: String::new(), loading: false });
             }
         });
+    }
+
+    fn menu_item(&mut self, ui: &mut egui::Ui, page: Page, title: &str) {
+        let p = palette(ui.ctx());
+        let on = self.page == page;
+        let text = RichText::new(t(title)).color(if on { p.text } else { p.muted });
+        let button = egui::Button::new(text)
+            .fill(if on { p.raised } else { Color32::TRANSPARENT })
+            .min_size(egui::vec2(ui.available_width(), 36.0));
+        // Кнопки egui центрируют текст, а в меню он нужен слева.
+        if ui.with_layout(Layout::top_down_justified(Align::Min), |ui| ui.add(button)).inner.clicked() {
+            self.dev_save();
+            if !on {
+                self.selected = None;
+            }
+            self.page = page;
+        }
     }
 
     /// Список слева, страница выбранного справа.
@@ -389,7 +419,8 @@ impl App {
         let items = self.items();
         let chosen = items.iter().find(|i| Some(&i.id) == self.selected.as_ref()).or(items.first());
         egui::SidePanel::left("list")
-            .exact_width(286.0)
+            // В узком окне место нужнее странице и её снимкам.
+            .exact_width((ui.available_width() * 0.32).clamp(236.0, 300.0))
             .resizable(false)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(p.ground).inner_margin(Margin { left: 16, right: 10, top: 18, bottom: 0 }))
@@ -414,21 +445,21 @@ impl App {
         let p = palette(ui.ctx());
         ui.horizontal(|ui| {
             let search = egui::TextEdit::singleline(&mut self.query)
-                .hint_text(RichText::new("Найти").color(p.muted))
+                .hint_text(RichText::new(t("Найти")).color(p.muted))
                 .margin(Margin::symmetric(12, 8))
                 .desired_width(ui.available_width() - if matches!(self.page, Page::Shelf(_)) { 136.0 } else { 24.0 });
             ui.add(search);
             if matches!(self.page, Page::Shelf(_)) {
                 if self.loading {
                     ui.spinner();
-                } else if ui.button("Обновить").clicked() {
+                } else if ui.button(t("Обновить")).clicked() {
                     self.reload_catalog(ui.ctx());
                 }
             }
         });
         if let Page::Shelf(kind) = self.page {
             if let Some(why) = self.notices.get(&kind) {
-                ui.label(RichText::new(why).small().color(p.muted));
+                ui.label(RichText::new(t(why)).small().color(p.muted));
             }
         }
         ui.add_space(4.0);
@@ -460,28 +491,28 @@ impl App {
     /// Короткое состояние для списка.
     fn state(&self, id: &str, p: theme::Palette) -> (Option<String>, Color32) {
         if self.busy.contains_key(id) {
-            return (Some("Устанавливается".into()), p.accent);
+            return (Some(t("Устанавливается").into()), p.accent);
         }
         let Some(installed) = self.installed.iter().find(|i| i.header.id == id) else { return (None, p.muted) };
         if self.update_for(installed).is_some() {
-            return (Some("Есть обновление".into()), p.accent);
+            return (Some(t("Есть обновление").into()), p.accent);
         }
         match self.host.supervisor.status(id) {
-            Status::Running => (Some("Работает".into()), p.good),
-            Status::Stopped => (Some("Остановлено".into()), p.muted),
-            Status::Failed(_) => (Some("Ошибка".into()), p.bad),
+            Status::Running => (Some(t("Работает").into()), p.good),
+            Status::Stopped => (Some(t("Остановлено").into()), p.muted),
+            Status::Failed(_) => (Some(t("Ошибка").into()), p.bad),
         }
     }
 
     fn nothing(&mut self, ui: &mut egui::Ui) {
         let p = palette(ui.ctx());
         let text = match self.page {
-            _ if self.loading => "Загружаю список",
-            _ if !self.query.trim().is_empty() => "Ничего не нашлось. Попробуйте другое слово.",
-            Page::Shelf(kind) if !self.catalogs.contains_key(&kind) => "Список не загрузился. Нажмите «Обновить».",
-            Page::Shelf(Kind::Plugin) => "Плагинов пока нет.",
-            Page::Shelf(Kind::Utility) => "Утилит пока нет. Они появятся здесь, когда их выложат.",
-            _ => "Здесь появится всё, что вы установите.",
+            _ if self.loading => t("Загружаю список"),
+            _ if !self.query.trim().is_empty() => t("Ничего не нашлось. Попробуйте другое слово."),
+            Page::Shelf(kind) if !self.catalogs.contains_key(&kind) => t("Список не загрузился. Нажмите «Обновить»."),
+            Page::Shelf(Kind::Plugin) => t("Плагинов пока нет."),
+            Page::Shelf(Kind::Utility) => t("Утилит пока нет. Они появятся здесь, когда их выложат."),
+            _ => t("Здесь появится всё, что вы установите."),
         };
         ui.centered_and_justified(|ui| ui.label(RichText::new(text).color(p.muted)));
     }
@@ -496,79 +527,176 @@ impl App {
             let icon = egui::Rect::from_min_size(cover.left_bottom() + egui::vec2(28.0, -58.0), egui::Vec2::splat(92.0));
             ui.painter().rect_filled(icon.expand(5.0), 25, p.card);
             self.icon(&mut ui.new_child(egui::UiBuilder::new().max_rect(icon)), &item.id, &item.name, 92.0);
+            let photos = self.catalog_entry(&item.id).map(|(catalog, entry)| (catalog.clone(), entry.clone()));
+            let photos = photos.filter(|(_, entry)| !entry.photos.is_empty());
+            let room = ui.available_width() - 56.0;
+            // Снимки справа видны всегда: от ширины окна зависит только их размер.
+            let side = if photos.is_some() { (room * 0.36).clamp(200.0, 460.0) } else { 0.0 };
+            let text = (room - side - if photos.is_some() { 28.0 } else { 0.0 }).min(720.0);
             egui::Frame::new().inner_margin(Margin { left: 28, right: 28, top: 38, bottom: 28 }).show(ui, |ui| {
-                ui.heading(&item.name);
-                ui.label(RichText::new(&item.summary).color(p.muted));
-                ui.add_space(8.0);
-                ui.horizontal(|ui| self.controls(ui, &item.id, action));
-                ui.add_space(12.0);
-                ui.set_max_width(ui.available_width().min(620.0));
-                if !item.description.is_empty() {
-                    ui.label(&item.description);
-                    ui.add_space(12.0);
-                }
-                let mut rows = vec![
-                    ("Автор", item.author.clone()),
-                    ("Версия", item.version.clone()),
-                    ("Лицензия", item.license.clone()),
-                ];
-                if self.page == Page::Installed {
-                    rows.insert(0, ("Тип", item.kind.title().into()));
-                }
-                if let Some(installed) = self.installed.iter().find(|i| i.header.id == item.id) {
-                    rows.push(("Откуда", match &installed.record.source {
-                        Source::Catalog => "Каталог Colert".to_owned(),
-                        Source::Link(url) => url.clone(),
-                        Source::File(name) => format!("Файл {name}"),
-                        Source::Draft => "Ваша мастерская".to_owned(),
-                    }));
-                }
-                facts(ui, &rows);
-                if !item.homepage.is_empty() && ui.link(RichText::new("Страница проекта").color(p.text).underline()).clicked() {
-                    let _ = open::that_detached(&item.homepage);
-                }
+                ui.horizontal_top(|ui| {
+                    ui.spacing_mut().item_spacing.x = 28.0;
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        ui.set_width(text);
+                        self.about_item(ui, item, action);
+                    });
+                    if let Some((catalog, entry)) = photos {
+                        ui.vertical(|ui| {
+                            ui.set_width(side);
+                            let missing = self.photos.column(ui, &entry, side);
+                            for photo in missing {
+                                let (catalog, entry) = (catalog.clone(), entry.clone());
+                                self.work(ui.ctx(), move |host, tx| {
+                                    let result = catalog.fetch_photo(&entry, &photo, &host.home.join("cache"));
+                                    let _ = tx.send(Message::Photo { id: entry.id, file: photo.file, result });
+                                    Ok(())
+                                });
+                            }
+                        });
+                    }
+                });
             });
         });
     }
 
+    fn catalog_entry(&self, id: &str) -> Option<(&Arc<Catalog>, &colert_core::catalog::Entry)> {
+        self.catalogs.values().find_map(|c| Some((c, c.find(id)?)))
+    }
+
+    fn about_item(&mut self, ui: &mut egui::Ui, item: &Item, action: &mut Option<Action>) {
+        let p = palette(ui.ctx());
+        ui.heading(&item.name);
+        ui.label(RichText::new(&item.summary).color(p.muted));
+        ui.add_space(8.0);
+        ui.horizontal_wrapped(|ui| self.controls(ui, &item.id, action));
+        ui.add_space(12.0);
+        if !item.description.is_empty() {
+            ui.label(&item.description);
+            ui.add_space(12.0);
+        }
+        let mut rows = vec![
+            (t("Автор"), item.author.clone()),
+            (t("Версия"), item.version.clone()),
+            (t("Лицензия"), item.license.clone()),
+        ];
+        if self.page == Page::Installed {
+            rows.insert(0, (t("Тип"), t(item.kind.title())));
+        }
+        if let Some(installed) = self.installed.iter().find(|i| i.header.id == item.id) {
+            rows.push((t("Откуда"), match &installed.record.source {
+                Source::Catalog => t("Каталог Colert").to_owned(),
+                Source::Link(url) => url.clone(),
+                Source::File(name) => t(&format!("Файл {name}")),
+                Source::Draft => t("Ваша мастерская").to_owned(),
+            }));
+        }
+        facts(ui, &rows);
+        if !item.homepage.is_empty() {
+            link(ui, "Страница проекта", &item.homepage);
+        }
+    }
+
     fn settings_page(&mut self, ui: &mut egui::Ui) {
         let p = palette(ui.ctx());
-        ui.heading("Настройки");
+        ui.heading(t("Настройки"));
         ui.add_space(10.0);
         scroll(ui, |ui| {
             ui.set_max_width(620.0);
+            let hint = |ui: &mut egui::Ui, text: &str| {
+                ui.label(RichText::new(t(text)).small().color(p.muted));
+                ui.add_space(18.0);
+            };
+            let title = |ui: &mut egui::Ui, text: &str| ui.label(RichText::new(t(text)).font(strong(15.0)));
+
+            title(ui, "Язык");
+            let mut language = if i18n::english() { "en" } else { "ru" };
+            if choice(ui, &mut language, &[("ru", "Русский"), ("en", "English")]) {
+                i18n::set(language);
+                self.save(|s| s.language = language.to_owned());
+            }
+            hint(ui, "Описания плагинов и утилит остаются на языке автора.");
+
+            title(ui, "Тема");
+            let mut look = self.host.store().settings().look;
+            let looks = [(Look::Light, "Светлая"), (Look::Dark, "Тёмная"), (Look::Auto, "Авто")];
+            if choice(ui, &mut look, &looks) {
+                theme::set_look(ui.ctx(), look);
+                self.save(|s| s.look = look);
+            }
+            hint(ui, "Авто: как в Windows.");
+
             #[cfg(win)]
             {
+                title(ui, "Запуск");
                 let mut on = self.autostart;
-                if ui.checkbox(&mut on, "Запускать Colert вместе с Windows").changed() {
+                if check(ui, &mut on, "Запускать Colert вместе с Windows") {
                     match crate::win::set_autostart(on) {
                         Ok(()) => self.autostart = on,
                         Err(e) => self.say(e, false),
                     }
                 }
-                let hint = "Окно при этом не открывается, плагины включаются сами. \
-                            Если закрыть окно, Colert останется в трее.";
-                ui.label(RichText::new(hint).small().color(p.muted));
-                ui.add_space(16.0);
+                hint(ui, "Окно при этом не открывается, плагины включаются сами. Если закрыть окно, Colert останется в трее.");
             }
-            let mut on = self.developer;
-            if ui.checkbox(&mut on, "Режим разработчика").changed() {
-                let saved = self.host.store().change(|s| s.developer = on);
-                match saved {
-                    Ok(()) => self.developer = on,
-                    Err(e) => self.say(format!("{e:#}"), false),
+
+            title(ui, "Для разработчиков");
+            let mut on = self.workshop;
+            if check(ui, &mut on, "Показывать мастерскую") {
+                self.workshop = on;
+                self.save(|s| s.workshop = on);
+            }
+            hint(ui, "Мастерская это редактор кода и консоль, чтобы писать свои плагины и утилиты.");
+
+            title(ui, "Файлы");
+            ui.horizontal(|ui| {
+                if ui.button(t("Открыть папку Colert")).clicked() {
+                    let _ = open::that_detached(&self.host.home);
                 }
-            }
-            let hint = "Добавляет страницу «Мастерская»: редактор кода и консоль, чтобы писать свои плагины и утилиты.";
-            ui.label(RichText::new(hint).small().color(p.muted));
-            ui.add_space(16.0);
-            ui.label(RichText::new("Файлы").font(strong(15.0)));
-            if ui.button("Открыть папку Colert").clicked() {
-                let _ = open::that_detached(&self.host.home);
-            }
-            ui.add_space(16.0);
-            let version = format!("Colert {}. Лицензия GPL-3.0.", env!("CARGO_PKG_VERSION"));
-            ui.label(RichText::new(version).small().color(p.muted));
+                if ui.button(t("Удалить компилятор")).clicked() {
+                    self.dialog = Some(Dialog::RemoveCompiler);
+                }
+            });
+            hint(ui, "Компилятор собирает плагины и утилиты при установке. Он занимает больше 300 МБ.");
+        });
+    }
+
+    fn save(&mut self, edit: impl FnOnce(&mut colert_core::store::Settings)) {
+        let saved = self.host.store().change(edit);
+        if let Err(e) = saved {
+            self.say(format!("{e:#}"), false);
+        }
+    }
+
+    fn about_page(&mut self, ui: &mut egui::Ui) {
+        let p = palette(ui.ctx());
+        let logo = self.icons.entry(LOGO.into()).or_insert_with(|| {
+            texture(ui.ctx(), LOGO, include_bytes!("../../../assets/colert.png")).expect("logo")
+        });
+        let logo = logo.texture.id();
+        scroll(ui, |ui| {
+            ui.set_max_width(620.0);
+            ui.horizontal(|ui| {
+                ui.add(egui::Image::new((logo, egui::Vec2::splat(76.0))));
+                ui.add_space(8.0);
+                ui.vertical(|ui| {
+                    ui.add_space(12.0);
+                    ui.heading("Colert");
+                    ui.label(RichText::new(t(&format!("Версия {}", env!("CARGO_PKG_VERSION")))).color(p.muted));
+                });
+            });
+            ui.add_space(14.0);
+            ui.label(t("Одно приложение, в которое добавляются плагины и утилиты для Windows. Плагины дополняют саму систему, утилиты это отдельные инструменты. Всё хранится как открытый код: Colert скачивает его, собирает и запускает."));
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                if primary(ui, "GitHub").on_hover_text(GITHUB).clicked() {
+                    let _ = open::that_detached(GITHUB);
+                }
+                if ui.button("Discord").on_hover_text(DISCORD).clicked() {
+                    let _ = open::that_detached(DISCORD);
+                }
+            });
+            ui.add_space(12.0);
+            facts(ui, &[(t("Автор"), "ByDIZION".to_owned()), (t("Лицензия"), "GPL-3.0-or-later".to_owned())]);
         });
     }
 }
@@ -603,37 +731,37 @@ impl App {
         let p = palette(ui.ctx());
         if let Some(text) = self.busy.get(id) {
             ui.spinner();
-            ui.label(RichText::new(text).color(p.muted));
+            ui.label(RichText::new(t(text)).color(p.muted));
             return;
         }
         let Some(plugin) = self.installed.iter().find(|i| i.header.id == id).cloned() else {
-            if primary(ui, "Установить").clicked() {
+            if primary(ui, t("Установить")).clicked() {
                 *action = Some(Action::Install(id.into()));
             }
             return;
         };
         if let Some(version) = self.update_for(&plugin) {
-            if primary(ui, &format!("Обновить до {version}")).clicked() {
+            if primary(ui, &t(&format!("Обновить до {version}"))).clicked() {
                 *action = Some(Action::Install(id.into()));
             }
         }
         let status = self.host.supervisor.status(id);
         if status == Status::Running {
-            if ui.button("Остановить").clicked() {
+            if ui.button(t("Остановить")).clicked() {
                 *action = Some(Action::Stop(id.into()));
             }
-        } else if ui.button("Запустить").clicked() {
+        } else if ui.button(t("Запустить")).clicked() {
             *action = Some(Action::Launch(id.into()));
         }
-        if ui.button("Удалить").clicked() {
+        if ui.button(t("Удалить")).clicked() {
             *action = Some(Action::AskRemove(id.into(), plugin.header.name.clone()));
         }
         let mut on = plugin.record.enabled;
-        if ui.checkbox(&mut on, "Включать вместе с Colert").changed() {
+        if check(ui, &mut on, "Включать вместе с Colert") {
             *action = Some(Action::Enable(id.into(), on));
         }
         if let Status::Failed(why) = status {
-            ui.label(RichText::new("Ошибка").color(p.bad)).on_hover_text(why);
+            ui.label(RichText::new(t("Ошибка")).color(p.bad)).on_hover_text(t(&why));
         }
     }
 
@@ -648,10 +776,10 @@ impl App {
             ui.set_width(460.0);
             match &mut dialog {
                 Dialog::Link { text, loading } => {
-                    ui.label(RichText::new("Добавить по ссылке").font(strong(18.0)));
-                    ui.label("Подойдёт прямая ссылка на файл .cpp, в том числе со страницы файла на GitHub.");
+                    ui.label(RichText::new(t("Добавить по ссылке")).font(strong(18.0)));
+                    ui.label(t("Подойдёт прямая ссылка на файл .cpp, в том числе со страницы файла на GitHub."));
                     let field = egui::TextEdit::singleline(text)
-                        .hint_text(RichText::new("https://github.com/автор/репозиторий/blob/main/main.cpp").color(p.muted))
+                        .hint_text(RichText::new(t("https://github.com/автор/репозиторий/blob/main/main.cpp")).color(p.muted))
                         .margin(Margin::symmetric(12, 8))
                         .desired_width(f32::INFINITY);
                     let field = ui.add_enabled(!*loading, field);
@@ -663,7 +791,7 @@ impl App {
                     buttons(ui, &mut keep, |ui| {
                         if *loading {
                             ui.spinner();
-                        } else if primary(ui, "Продолжить").clicked() || enter {
+                        } else if primary(ui, t("Продолжить")).clicked() || enter {
                             *loading = true;
                             let link = text.trim().to_owned();
                             self.work(ui.ctx(), move |_, tx| {
@@ -680,37 +808,37 @@ impl App {
                     let known = self.catalogs.values().any(|c| c.vouches_for(code));
                     let old = self.installed.iter().find(|i| i.header.id == m.id).cloned();
                     let title = match &old {
-                        Some(_) => format!("Заменить {}?", m.name),
-                        None => format!("Установить {}?", m.name),
+                        Some(_) => t(&format!("Заменить {}?", m.name)),
+                        None => t(&format!("Установить {}?", m.name)),
                     };
                     ui.label(RichText::new(title).font(strong(18.0)));
                     ui.label(&m.summary);
                     let mut rows = vec![
-                        ("Тип", m.kind.title().to_owned()),
-                        ("Автор", m.author.clone()),
-                        ("Версия", m.version.to_string()),
-                        ("Код", file_size(code.text.len() as u64)),
+                        (t("Тип"), m.kind.title().to_owned()),
+                        (t("Автор"), m.author.clone()),
+                        (t("Версия"), m.version.to_string()),
+                        (t("Код"), file_size(code.text.len() as u64)),
                         match &*source {
-                            Source::Link(url) => ("Ссылка", url.clone()),
-                            Source::File(name) => ("Файл", name.clone()),
-                            _ => ("Источник", "Colert".into()),
+                            Source::Link(url) => (t("Ссылка"), url.clone()),
+                            Source::File(name) => (t("Файл"), name.clone()),
+                            _ => (t("Источник"), "Colert".into()),
                         },
                     ];
                     if let Some(old) = &old {
-                        rows.push(("Сейчас стоит", format!("{}, {}", old.header.version, old.header.author)));
+                        rows.push((t("Сейчас стоит"), format!("{}, {}", old.header.version, old.header.author)));
                     }
                     facts(ui, &rows);
                     ui.add_space(4.0);
                     if known {
-                        ui.label(RichText::new("Этот код есть в каталоге Colert, он не изменён.").color(p.good));
+                        ui.label(RichText::new(t("Этот код есть в каталоге Colert, он не изменён.")).color(p.good));
                     } else {
-                        let warning = "Этого кода нет в каталоге, его никто не проверял. Он получит такой же \
-                                       доступ к компьютеру, как любая программа. Ставьте его, только если доверяете автору.";
+                        let warning = t("Этого кода нет в каталоге, его никто не проверял. Он получит такой же \
+                                       доступ к компьютеру, как любая программа. Ставьте его, только если доверяете автору.");
                         ui.label(RichText::new(warning).color(p.bad));
                     }
                     ui.add_space(6.0);
                     buttons(ui, &mut keep, |ui| {
-                        if primary(ui, if old.is_some() { "Заменить" } else { "Установить" }).clicked() {
+                        if primary(ui, if old.is_some() { t("Заменить") } else { t("Установить") }).clicked() {
                             let (code, source, id) = (code.clone(), source.clone(), m.id.clone());
                             self.mod_job(ui.ctx(), &id, move |host, progress| {
                                 host.install(&code, source, None, false, progress)
@@ -720,7 +848,7 @@ impl App {
                             self.query.clear();
                             return false;
                         }
-                        if ui.button("Показать код").clicked() {
+                        if ui.button(t("Показать код")).clicked() {
                             // Как .txt: чтобы открылся текстовый редактор, а не среда разработки.
                             let path = self.host.home.join("staging").join(format!("{}.txt", m.id));
                             if std::fs::write(&path, code.text.as_bytes()).is_ok() {
@@ -730,17 +858,32 @@ impl App {
                         true
                     });
                 }
-                Dialog::Remove { id, name, with_data } => {
-                    ui.label(RichText::new(format!("Удалить {name}?")).font(strong(18.0)));
-                    ui.checkbox(with_data, "Удалить и данные, которые он сохранил в Colert");
+                Dialog::Remove { id, name } => {
+                    ui.label(RichText::new(t(&format!("Удалить {name}?"))).font(strong(18.0)));
+                    ui.label(t("С компьютера сотрётся всё: код, настройки и сохранённые данные."));
                     ui.add_space(6.0);
                     buttons(ui, &mut keep, |ui| {
-                        if ui.button(RichText::new("Удалить").color(p.bad)).clicked() {
-                            let (id, name, with_data) = (id.clone(), name.clone(), *with_data);
+                        if ui.button(RichText::new(t("Удалить")).color(p.bad)).clicked() {
+                            let (id, name) = (id.clone(), name.clone());
                             self.mod_job(ui.ctx(), &id.clone(), move |host, _| {
                                 host.supervisor.stop(&id);
-                                host.store().remove(&id, with_data)?;
-                                Ok(format!("{name} удалён"))
+                                host.store().remove(&id)?;
+                                Ok(t(&format!("{name}: удалено")))
+                            });
+                            return false;
+                        }
+                        true
+                    });
+                }
+                Dialog::RemoveCompiler => {
+                    ui.label(RichText::new(t("Удалить компилятор?")).font(strong(18.0)));
+                    ui.label(t("Установленное продолжит работать. При следующей установке или обновлении компилятор скачается снова (97 МБ)."));
+                    ui.add_space(6.0);
+                    buttons(ui, &mut keep, |ui| {
+                        if ui.button(RichText::new(t("Удалить")).color(p.bad)).clicked() {
+                            self.mod_job(ui.ctx(), COMPILER, |host, _| {
+                                host.remove_compiler()?;
+                                Ok(t("Компилятор удалён").into())
                             });
                             return false;
                         }
@@ -748,11 +891,11 @@ impl App {
                     });
                 }
                 Dialog::RemoveDraft(name) => {
-                    ui.label(RichText::new(format!("Удалить {name}.cpp?")).font(strong(18.0)));
-                    ui.label("Файл с кодом исчезнет насовсем. Если вы его уже собрали, программа останется в «Установленных».");
+                    ui.label(RichText::new(t(&format!("Удалить {name}.cpp?"))).font(strong(18.0)));
+                    ui.label(t("Файл с кодом исчезнет насовсем. Если вы его уже собрали, программа останется в «Установленных»."));
                     ui.add_space(6.0);
                     buttons(ui, &mut keep, |ui| {
-                        if ui.button(RichText::new("Удалить").color(p.bad)).clicked() {
+                        if ui.button(RichText::new(t("Удалить")).color(p.bad)).clicked() {
                             match self.host.drafts.delete(name) {
                                 Ok(()) => self.dev_deleted(name),
                                 Err(e) => self.say(format!("{e:#}"), false),
@@ -777,11 +920,11 @@ impl App {
             .frame(egui::Frame::window(&ctx.style()).inner_margin(22))
             .show(ctx, |ui| {
                 ui.set_width(420.0);
-                ui.label(RichText::new("Что создаём?").font(strong(18.0)));
-                ui.radio_value(&mut kind, Kind::Plugin, "Плагин: дополняет Windows, работает в фоне");
-                ui.radio_value(&mut kind, Kind::Utility, "Утилита: инструмент со своим окном");
+                ui.label(RichText::new(t("Что создаём?")).font(strong(18.0)));
+                ui.radio_value(&mut kind, Kind::Plugin, t("Плагин: дополняет Windows, работает в фоне"));
+                ui.radio_value(&mut kind, Kind::Utility, t("Утилита: инструмент со своим окном"));
                 let field = egui::TextEdit::singleline(&mut name)
-                    .hint_text(RichText::new("Имя латиницей, например my-clock").color(p.muted))
+                    .hint_text(RichText::new(t("Имя латиницей, например my-clock")).color(p.muted))
                     .margin(Margin::symmetric(12, 8))
                     .desired_width(f32::INFINITY);
                 let field = ui.add(field);
@@ -791,8 +934,8 @@ impl App {
                 let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 ui.add_space(6.0);
                 buttons(ui, &mut keep, |ui| {
-                    if primary(ui, "Создать").clicked() || enter {
-                        match self.host.drafts.create(name.trim(), kind) {
+                    if primary(ui, t("Создать")).clicked() || enter {
+                        match self.host.drafts.create(name.trim(), kind, i18n::english()) {
                             Ok(()) => {
                                 self.dev_open(name.trim());
                                 return false;
@@ -816,7 +959,7 @@ impl App {
             let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("drop")));
             painter.rect_filled(screen, 0, p.ground.gamma_multiply(0.92));
             painter.rect_stroke(screen.shrink(16.0), 14, Stroke::new(2.0_f32, p.accent), egui::StrokeKind::Inside);
-            painter.text(screen.center(), egui::Align2::CENTER_CENTER, "Отпустите файл, чтобы установить", strong(22.0), p.text);
+            painter.text(screen.center(), egui::Align2::CENTER_CENTER, t("Отпустите файл, чтобы установить"), strong(22.0), p.text);
         }
         match &dropped[..] {
             [] => {}
@@ -905,27 +1048,90 @@ fn paint_cover(ui: &egui::Ui, rect: egui::Rect, color: Color32, ground: Color32)
     ui.painter().add(mesh);
 }
 
-pub fn primary(ui: &mut egui::Ui, text: &str) -> egui::Response {
+pub fn primary(ui: &mut egui::Ui, text: impl Into<String>) -> egui::Response {
     let p = palette(ui.ctx());
     ui.add(egui::Button::new(RichText::new(text).color(p.on_accent)).fill(p.accent))
+}
+
+fn link(ui: &mut egui::Ui, text: &str, url: &str) {
+    let color = palette(ui.ctx()).text;
+    if ui.link(RichText::new(t(text)).color(color).underline()).on_hover_text(url).clicked() {
+        let _ = open::that_detached(url);
+    }
+}
+
+fn divider(ui: &mut egui::Ui, space: f32) {
+    let line = palette(ui.ctx()).line;
+    ui.add_space(space);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), Sense::hover());
+    ui.painter().rect_filled(rect, 0, line);
+    ui.add_space(space);
+}
+
+/// Галочка с заметной рамкой: у стандартной она сливается с фоном. Возвращает true после щелчка.
+fn check(ui: &mut egui::Ui, on: &mut bool, text: &str) -> bool {
+    let p = palette(ui.ctx());
+    let text = t(text);
+    let galley = ui.painter().layout_no_wrap(text.clone(), egui::TextStyle::Body.resolve(ui.style()), p.text);
+    let size = egui::vec2(28.0 + galley.size().x, ui.spacing().interact_size.y);
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+    let side = egui::Rect::from_center_size(rect.left_center() + egui::vec2(9.0, 0.0), egui::Vec2::splat(18.0));
+    let line = if response.has_focus() {
+        p.text
+    } else if *on {
+        p.accent
+    } else {
+        p.muted
+    };
+    ui.painter().rect(side, 5, if *on { p.accent } else { p.card }, Stroke::new(1.0_f32, line), egui::StrokeKind::Inside);
+    if *on {
+        let at = |x: f32, y: f32| side.min + egui::vec2(x, y);
+        ui.painter().line(vec![at(4.5, 9.5), at(7.8, 12.8), at(13.5, 5.8)], Stroke::new(2.0_f32, p.on_accent));
+    }
+    let text_at = egui::pos2(rect.left() + 28.0, rect.center().y - galley.size().y / 2.0);
+    ui.painter().galley(text_at, galley, p.text);
+    if response.clicked() {
+        *on = !*on;
+    }
+    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, *on, &text));
+    response.clicked()
+}
+
+/// Ряд кнопок, из которых выбрана одна. Возвращает true, если выбор изменился.
+fn choice<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T, &str)]) -> bool {
+    let p = palette(ui.ctx());
+    let before = *value;
+    ui.horizontal(|ui| {
+        for (option, title) in options {
+            let on = *value == *option;
+            let button = egui::Button::new(t(title))
+                .fill(if on { p.raised } else { Color32::TRANSPARENT })
+                .stroke(Stroke::new(1.0_f32, if on { p.accent } else { p.line }))
+                .min_size(egui::vec2(96.0, 0.0));
+            if ui.add(button).clicked() {
+                *value = *option;
+            }
+        }
+    });
+    before != *value
 }
 
 /// Кнопки внизу окна: главная справа, рядом «Отмена». `main` возвращает false, если окно пора закрыть.
 fn buttons(ui: &mut egui::Ui, keep: &mut bool, main: impl FnOnce(&mut egui::Ui) -> bool) {
     ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
         *keep &= main(ui);
-        if ui.button("Отмена").clicked() {
+        if ui.button(t("Отмена")).clicked() {
             *keep = false;
         }
     });
 }
 
-fn facts(ui: &mut egui::Ui, rows: &[(&str, String)]) {
+fn facts(ui: &mut egui::Ui, rows: &[(String, String)]) {
     let p = palette(ui.ctx());
     egui::Grid::new("facts").num_columns(2).spacing([24.0, 6.0]).min_row_height(20.0).show(ui, |ui| {
         for (name, value) in rows {
-            ui.label(RichText::new(*name).color(p.muted));
-            ui.add(egui::Label::new(value).truncate().selectable(true));
+            ui.label(RichText::new(t(name)).color(p.muted));
+            ui.add(egui::Label::new(t(value)).truncate().selectable(true));
             ui.end_row();
         }
     });
@@ -939,9 +1145,9 @@ fn scroll(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui)) {
 
 fn file_size(size: u64) -> String {
     if size < 1 << 20 {
-        return format!("{} КБ", size.div_ceil(1024));
+        return t(&format!("{} КБ", size.div_ceil(1024)));
     }
-    format!("{:.1} МБ", size as f64 / 1_048_576.0).replace('.', ",")
+    t(&format!("{:.1} МБ", size as f64 / 1_048_576.0)).replace('.', ",")
 }
 
 fn texture(ctx: &egui::Context, id: &str, png: &[u8]) -> Option<Icon> {

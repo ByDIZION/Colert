@@ -1,5 +1,6 @@
 //! То, чего нет в кроссплатформенных библиотеках: трей, автозапуск, один экземпляр, загрузка модов.
 
+use crate::i18n::t;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::OnceLock;
@@ -125,9 +126,9 @@ unsafe fn show_menu(window: HWND) {
     if menu.is_null() {
         return;
     }
-    AppendMenuW(menu, MF_STRING, CMD_OPEN, wide("Открыть Colert").as_ptr());
+    AppendMenuW(menu, MF_STRING, CMD_OPEN, wide(&t("Открыть Colert")).as_ptr());
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
-    AppendMenuW(menu, MF_STRING, CMD_QUIT, wide("Выход").as_ptr());
+    AppendMenuW(menu, MF_STRING, CMD_QUIT, wide(&t("Выход")).as_ptr());
     let mut at = POINT { x: 0, y: 0 };
     GetCursorPos(&mut at);
     // Без этого меню не закроется по щелчку мимо него.
@@ -206,18 +207,18 @@ pub fn run_mod(dll: &std::path::Path) -> i32 {
     unsafe {
         let library = LoadLibraryW(path.as_ptr());
         if library.is_null() {
-            eprintln!("Не удалось загрузить код (ошибка {}). Возможно, файл заблокировал антивирус", GetLastError());
+            eprintln!("{}", t(&format!("Не удалось загрузить код (ошибка {}). Возможно, файл заблокировал антивирус", GetLastError())));
             return 2;
         }
         let find = |name: &[u8]| GetProcAddress(library, name.as_ptr());
         let (Some(init), Some(uninit)) = (find(b"ColertStart\0"), find(b"ColertStop\0")) else {
-            eprintln!("В коде нет функций ColertStart и ColertStop");
+            eprintln!("{}", t(&format!("В коде нет функций ColertStart и ColertStop")));
             return 2;
         };
         let init: unsafe extern "C" fn() -> c_int = std::mem::transmute(init);
         let uninit: unsafe extern "C" fn() = std::mem::transmute(uninit);
         if init() == 0 {
-            eprintln!("Запуск отменён: ColertStart вернула FALSE");
+            eprintln!("{}", t(&format!("Запуск отменён: ColertStart вернула FALSE")));
             return 2;
         }
         // Канал закроется, когда Colert останавливает мод или завершился сам.

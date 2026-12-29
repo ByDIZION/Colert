@@ -25,6 +25,7 @@ pub enum Message {
     CatalogFailed { kind: Kind, why: String, cached: Option<Catalog> },
     CatalogsLoaded,
     Icon(String, Vec<u8>),
+    Photo { id: String, file: String, result: Result<Vec<u8>> },
     /// Код проверен, ждём решения пользователя.
     Candidate(Box<Mod>, Source),
     Progress { id: String, text: String },
@@ -137,6 +138,25 @@ impl Host {
             });
         }
         let _ = tx.send(Message::CatalogsLoaded);
+        self.sweep_cache();
+    }
+
+    /// Удаляет сохранённые снимки, которых больше нет в каталоге.
+    fn sweep_cache(&self) {
+        let lists: Vec<String> = Kind::ALL
+            .iter()
+            .filter_map(|k| std::fs::read_to_string(self.home.join(format!("{}.json", k.repository()))).ok())
+            .collect();
+        for entry in std::fs::read_dir(self.home.join("cache")).into_iter().flatten().flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if !lists.iter().any(|l| l.contains(&name)) {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
+
+    pub fn remove_compiler(&self) -> Result<()> {
+        self.compiler.remove()
     }
 
     /// Компилирует и ставит мод. Прежняя версия работает, пока новая не собралась.

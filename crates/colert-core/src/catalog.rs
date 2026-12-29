@@ -24,6 +24,15 @@ pub struct Entry {
     pub sha256: String,
     #[serde(default)]
     pub icon: bool,
+    #[serde(default)]
+    pub photos: Vec<Photo>,
+}
+
+/// Снимок экрана для страницы. Лежит в папке `photos` рядом с кодом.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Photo {
+    pub file: String,
+    pub sha256: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -108,12 +117,36 @@ impl Catalog {
     pub fn fetch_icon(&self, entry: &Entry) -> Option<Vec<u8>> {
         entry.icon.then(|| self.base.read(&format!("{}/icon.png", entry.id), 1 << 20).ok()).flatten()
     }
+
+    /// Снимок из папки `cache`, а если его там нет, то из каталога.
+    pub fn fetch_photo(&self, entry: &Entry, photo: &Photo, cache: &Path) -> Result<Vec<u8>> {
+        let saved = cache.join(&photo.sha256);
+        if let Ok(bytes) = fs::read(&saved) {
+            if crate::sha256(&bytes) == photo.sha256 {
+                return Ok(bytes);
+            }
+        }
+        let bytes = self.base.read(&format!("{}/photos/{}", entry.id, photo.file), 8 << 20)?;
+        ensure!(crate::sha256(&bytes) == photo.sha256, "Снимок отличается от того, что указан в каталоге");
+        let _ = fs::create_dir_all(cache).and_then(|()| fs::write(saved, &bytes));
+        Ok(bytes)
+    }
+}
+
+impl Photo {
+    /// Имя уходит в адрес, а хеш в имя файла, поэтому ничего лишнего.
+    fn is_valid(&self) -> bool {
+        let name = self.file.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+        name && !self.file.starts_with('.')
+            && self.sha256.len() == 64
+            && self.sha256.bytes().all(|b| b.is_ascii_hexdigit())
+    }
 }
 
 fn parse_index(bytes: &[u8], kind: Kind) -> Result<Index> {
     let index: Index = serde_json::from_slice(bytes).context("Каталог повреждён")?;
     ensure!(index.format == 1, "Каталог в новом формате. Обновите Colert");
-    ensure!(index.items.iter().all(|e| valid_id(&e.id) && e.kind == kind), "Каталог повреждён");
+    ensure!(index.items.iter().all(|e| valid_id(&e.id) && e.kind == kind && e.photos.iter().all(Photo::is_valid)), "Каталог повреждён");
     Ok(index)
 }
 

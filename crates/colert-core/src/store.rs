@@ -1,6 +1,6 @@
 //! Установленные моды и настройки на диске.
 
-use crate::source::{valid_id, Header, Mod};
+use crate::source::{valid_id, Header, Kind, Mod};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -23,11 +23,30 @@ pub struct Record {
     pub source: Source,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub enum Look {
+    /// Как в Windows.
+    #[default]
+    Auto,
+    Light,
+    Dark,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    pub developer: bool,
+    /// Показывать мастерскую.
+    pub workshop: bool,
+    /// `ru`, `en` или пусто: как в системе.
+    pub language: String,
+    pub look: Look,
     pub mods: BTreeMap<String, Record>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self { workshop: true, language: String::new(), look: Look::Auto, mods: BTreeMap::new() }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -58,7 +77,10 @@ impl Store {
         let path = store.settings_path();
         if let Ok(text) = fs::read_to_string(&path) {
             match serde_json::from_str(&text) {
-                Ok(settings) => store.settings = settings,
+                Ok(settings) => {
+                    store.settings = settings;
+                    store.sweep();
+                }
                 // Не теряем испорченный файл: вдруг его ещё можно спасти.
                 Err(_) => drop(fs::rename(&path, path.with_extension("broken.json"))),
             }
@@ -81,6 +103,18 @@ impl Store {
                 let _ = fs::remove_dir_all(entry.path());
             } else {
                 let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+
+    /// Убирает папки, которые остались от удалённых программ.
+    fn sweep(&self) {
+        for place in ["installed", "data"] {
+            for entry in fs::read_dir(self.home.join(place)).into_iter().flatten().flatten() {
+                let known = entry.file_name().to_str().is_some_and(|id| self.settings.mods.contains_key(id));
+                if !known && entry.file_type().is_ok_and(|t| t.is_dir()) {
+                    let _ = fs::remove_dir_all(entry.path());
+                }
             }
         }
     }
@@ -147,7 +181,11 @@ impl Store {
             fs::rename(&live, &old).context("Файлы заняты. Остановите программу и попробуйте снова")?;
         }
         let previous = self.settings.mods.get(id).cloned();
-        let record = Record { enabled: previous.as_ref().is_none_or(|r| r.enabled), source };
+        let record = Record {
+            // Плагин нужен всё время, а утилиту открывают, когда она понадобилась.
+            enabled: previous.as_ref().map_or(m.header.kind == Kind::Plugin, |r| r.enabled),
+            source,
+        };
         let done = fs::rename(staged, &live)
             .map_err(anyhow::Error::from)
             .and_then(|()| self.change(|s| drop(s.mods.insert(id.clone(), record))));
@@ -175,16 +213,24 @@ impl Store {
         })
     }
 
-    /// Удаляет мод. Его данные остаются, если не попросить иначе.
-    pub fn remove(&mut self, id: &str, with_data: bool) -> Result<()> {
+    /// Удаляет всё, что относится к программе: код, настройки и данные.
+    pub fn remove(&mut self, id: &str) -> Result<()> {
         ensure!(valid_id(id), "Недопустимый id");
-        let live = self.mod_dir(id);
-        if live.exists() {
-            fs::remove_dir_all(&live).context("Файлы заняты. Остановите программу и попробуйте снова")?;
-        }
-        if with_data && self.data_dir(id).exists() {
-            fs::remove_dir_all(self.data_dir(id))?;
+        for dir in [self.mod_dir(id), self.data_dir(id)] {
+            remove_stubborn(&dir).context("Файлы заняты. Остановите программу и попробуйте снова")?;
         }
         self.change(|s| drop(s.mods.remove(id)))
     }
+}
+
+/// Windows отпускает файлы закрытой программы не сразу, а антивирус любит их придержать.
+fn remove_stubborn(dir: &Path) -> std::io::Result<()> {
+    for attempt in 0.. {
+        match fs::remove_dir_all(dir) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(_) if attempt < 20 => std::thread::sleep(std::time::Duration::from_millis(250)),
+            done => return done,
+        }
+    }
+    unreachable!()
 }

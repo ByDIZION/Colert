@@ -11,6 +11,8 @@ pub struct Drafts {
 
 const PLUGIN: &str = include_str!("../templates/plugin.cpp");
 const UTILITY: &str = include_str!("../templates/utility.cpp");
+const PLUGIN_EN: &str = include_str!("../templates/plugin.en.cpp");
+const UTILITY_EN: &str = include_str!("../templates/utility.en.cpp");
 
 impl Drafts {
     pub fn new(home: &Path) -> Self {
@@ -42,13 +44,15 @@ impl Drafts {
         fs::rename(temp, self.path(name)).with_context(|| format!("Не удалось сохранить {name}.cpp"))
     }
 
-    pub fn create(&self, id: &str, kind: Kind) -> Result<()> {
+    pub fn create(&self, id: &str, kind: Kind, english: bool) -> Result<()> {
         ensure!(valid_id(id), "Для имени файла подойдут a-z, 0-9 и дефис, от 2 до 64 символов");
         ensure!(!self.path(id).exists(), "Файл с таким именем уже есть");
         fs::create_dir_all(&self.dir)?;
-        let template = match kind {
-            Kind::Plugin => PLUGIN,
-            Kind::Utility => UTILITY,
+        let template = match (kind, english) {
+            (Kind::Plugin, false) => PLUGIN,
+            (Kind::Utility, false) => UTILITY,
+            (Kind::Plugin, true) => PLUGIN_EN,
+            (Kind::Utility, true) => UTILITY_EN,
         };
         self.write(id, &template.replace("MOD_ID", id))
     }

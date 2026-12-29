@@ -1,5 +1,6 @@
 //! Режим разработчика: список черновиков, редактор и консоль.
 
+use crate::i18n::t;
 use crate::theme::{palette, strong};
 use crate::ui::{primary, App};
 use colert_core::compiler::CodeError;
@@ -39,18 +40,18 @@ impl App {
         let p = palette(ui.ctx());
         self.dev.drafts = self.host.drafts.list();
         ui.horizontal(|ui| {
-            ui.heading("Мастерская");
+            ui.heading(t("Мастерская"));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(28.0);
-                if primary(ui, "Создать").clicked() {
+                if primary(ui, t("Создать")).clicked() {
                     self.dev.new = Some((String::new(), Kind::Plugin));
                 }
             });
         });
         ui.add_space(4.0);
         if self.dev.drafts.is_empty() {
-            let text = "Здесь можно написать свой плагин или утилиту на C++. \
-                        Они работают только у вас, пока вы сами не поделитесь файлом.";
+            let text = t("Здесь можно написать свой плагин или утилиту на C++. \
+                        Они работают только у вас, пока вы сами не поделитесь файлом.");
             ui.label(RichText::new(text).color(p.muted));
             return;
         }
@@ -120,39 +121,39 @@ impl App {
                 self.dev_open(&draft);
             }
             let save = egui::KeyboardShortcut::new(egui::Modifiers::NONE, egui::Key::F5);
-            let run = ui.add_enabled(!busy, egui::Button::new(RichText::new("Собрать и запустить").color(p.on_accent)).fill(p.accent));
+            let run = ui.add_enabled(!busy, egui::Button::new(RichText::new(t("Собрать и запустить")).color(p.on_accent)).fill(p.accent));
             if run.on_hover_text("F5").clicked() || (!busy && ui.input_mut(|i| i.consume_shortcut(&save))) {
                 self.dev_build(ui.ctx());
             }
-            if status == Some(Status::Running) && ui.add_enabled(!busy, egui::Button::new("Остановить")).clicked() {
+            if status == Some(Status::Running) && ui.add_enabled(!busy, egui::Button::new(t("Остановить"))).clicked() {
                 if let Some(id) = id.clone() {
                     self.stop_mod(ui.ctx(), &id);
                 }
             }
-            ui.menu_button("Файл", |ui| {
-                if ui.button("Открыть в другом редакторе").clicked() {
+            ui.menu_button(t("Файл"), |ui| {
+                if ui.button(t("Открыть в другом редакторе")).clicked() {
                     self.dev_save();
                     let _ = open::that_detached(self.host.drafts.path(&name));
                 }
-                if ui.button("Перечитать с диска").clicked() {
+                if ui.button(t("Перечитать с диска")).clicked() {
                     self.dev_save();
                     self.dev_open(&name);
                 }
-                if ui.button("Показать папку").clicked() {
+                if ui.button(t("Показать папку")).clicked() {
                     let _ = open::that_detached(self.host.home.join("drafts"));
                 }
-                if ui.button(RichText::new("Удалить файл").color(p.bad)).clicked() {
+                if ui.button(RichText::new(t("Удалить файл")).color(p.bad)).clicked() {
                     self.ask_delete_draft(&name);
                 }
             });
             if let Some(text) = id.as_ref().and_then(|id| self.busy.get(id)) {
                 ui.spinner();
-                ui.label(RichText::new(text).small().color(p.muted));
+                ui.label(RichText::new(t(text)).small().color(p.muted));
             } else {
                 match status {
-                    Some(Status::Running) => ui.label(RichText::new("Работает").small().color(p.good)),
-                    Some(Status::Failed(_)) => ui.label(RichText::new("Ошибка").small().color(p.bad)),
-                    _ => ui.label(RichText::new("Не запущен").small().color(p.muted)),
+                    Some(Status::Running) => ui.label(RichText::new(t("Работает")).small().color(p.good)),
+                    Some(Status::Failed(_)) => ui.label(RichText::new(t("Ошибка")).small().color(p.bad)),
+                    _ => ui.label(RichText::new(t("Не запущен")).small().color(p.muted)),
                 };
             }
         });
@@ -163,8 +164,8 @@ impl App {
         let Some(open) = &mut self.dev.open else { return };
         if open.text.len() > MAX_EDIT {
             ui.allocate_ui(egui::vec2(ui.available_width() - 28.0, height), |ui| {
-                let text = "Файл слишком большой для встроенного редактора. Откройте его через «Файл» в другом редакторе, \
-                            а собирайте здесь.";
+                let text = t("Файл слишком большой для встроенного редактора. Откройте его через «Файл» в другом редакторе, \
+                            а собирайте здесь.");
                 ui.label(RichText::new(text).color(p.muted));
                 ui.set_min_height(height);
             });
@@ -213,14 +214,14 @@ impl App {
             open.read_at = Some(Instant::now());
             open.output = open.id.as_ref().map(|id| tail(&host.log_path(id))).unwrap_or_default();
         }
-        ui.label(RichText::new("Консоль").font(strong(14.0)));
+        ui.label(RichText::new(t("Консоль")).font(strong(14.0)));
         egui::Frame::new().inner_margin(Margin { right: 28, bottom: 14, ..Margin::ZERO }).show(ui, |ui| {
             egui::Frame::new().fill(p.side).stroke(Stroke::new(1.0_f32, p.line)).corner_radius(8).inner_margin(10).show(ui, |ui| {
                 egui::ScrollArea::both().id_salt("console").max_height(height - 54.0).auto_shrink(false).stick_to_bottom(true).show(
                     ui,
                     |ui| {
                         if open.build.is_empty() && open.output.is_empty() {
-                            let hint = "Здесь появятся ошибки сборки и строки из ColertLog.";
+                            let hint = t("Здесь появятся ошибки сборки и строки из ColertLog.");
                             ui.label(RichText::new(hint).small().color(p.muted));
                         }
                         for (text, color) in [(&open.build, p.muted), (&open.output, p.text)] {
@@ -249,11 +250,11 @@ impl App {
         });
         let m = match read {
             Ok(m) => m,
-            Err(e) => return self.dev_report(&name, format!("error: {e:#}")),
+            Err(e) => return self.dev_report(&name, format!("error: {}", t(&format!("{e:#}")))),
         };
         let id = m.header.id.clone();
         if let Some(other) = self.installed.iter().find(|i| i.header.id == id && i.record.source != Source::Draft) {
-            let text = format!("error: id {id} уже занят: установлено «{}». Выберите другой", other.header.name);
+            let text = t(&format!("error: id {id} уже занят: установлено «{}». Выберите другой", other.header.name));
             return self.dev_report(&name, text);
         }
         if let Some(open) = &mut self.dev.open {
@@ -278,7 +279,7 @@ impl App {
             Err(e) => {
                 open.build = match e.downcast_ref::<CodeError>() {
                     Some(CodeError(log)) => log.replace("main.cpp:", &format!("{}.cpp:", open.name)),
-                    None => format!("error: {e:#}"),
+                    None => format!("error: {}", t(&format!("{e:#}"))),
                 };
                 self.dev_visible()
             }

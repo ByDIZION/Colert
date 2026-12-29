@@ -64,8 +64,11 @@ fn installs_updates_and_removes() {
 
     let mut store = Store::open(home.path()).unwrap();
     assert_eq!(store.list().len(), 1);
-    store.remove("demo", false).unwrap();
-    assert!(store.list().is_empty() && store.data_dir("demo").exists());
+    store.remove("demo").unwrap();
+    assert!(store.list().is_empty() && !store.data_dir("demo").exists(), "не осталось ничего");
+    fs::create_dir_all(store.data_dir("old")).unwrap();
+    let store = Store::open(home.path()).unwrap();
+    assert!(!store.data_dir("old").exists(), "остатки убираются при запуске");
 }
 
 #[test]
@@ -86,7 +89,8 @@ fn catalog_searches_checks_hash_and_survives_offline() {
     fs::write(&file, m.text.as_bytes()).unwrap();
     let json = serde_json::json!({"format": 1, "items": [{
         "id": "demo", "name": "Battery Live", "version": "1.0.0", "kind": "plugin", "summary": "Заряд мышей",
-        "author": "dizion", "license": "MIT", "tags": ["батарея"], "sha256": m.sha256}]});
+        "author": "dizion", "license": "MIT", "tags": ["батарея"], "sha256": m.sha256,
+        "photos": [{"file": "1.png", "sha256": colert_core::sha256(b"photo")}]}]});
     fs::write(dir.path().join("index.json"), json.to_string()).unwrap();
     let cache = dir.path().join("cache.json");
     let base = Base::Dir(dir.path().into());
@@ -97,6 +101,14 @@ fn catalog_searches_checks_hash_and_survives_offline() {
     }
     let entry = catalog.find("demo").unwrap();
     assert!(catalog.vouches_for(&catalog.fetch(entry).unwrap()));
+    fs::create_dir(dir.path().join("demo/photos")).unwrap();
+    let (photo, shots) = (dir.path().join("demo/photos/1.png"), dir.path().join("cache"));
+    fs::write(&photo, "fake").unwrap();
+    assert!(catalog.fetch_photo(entry, &entry.photos[0], &shots).is_err());
+    fs::write(&photo, "photo").unwrap();
+    assert_eq!(catalog.fetch_photo(entry, &entry.photos[0], &shots).unwrap(), b"photo");
+    fs::remove_file(&photo).unwrap();
+    assert!(catalog.fetch_photo(entry, &entry.photos[0], &shots).is_ok(), "второй раз берём с диска");
     fs::write(&file, text("demo", "1.0.0") + "// подмена").unwrap();
     assert!(catalog.fetch(entry).is_err());
     fs::remove_file(dir.path().join("index.json")).unwrap();
@@ -124,14 +136,19 @@ fn compiles_templates_and_catalog() {
     let compiler = Compiler::new(&home);
     let drafts = Drafts::new(&home.join(format!("d{}", std::process::id())));
     let out = tempfile::tempdir().unwrap();
-    for (id, kind) in [("my-plugin", Kind::Plugin), ("my-utility", Kind::Utility)] {
-        drafts.create(id, kind).unwrap();
+    for (id, kind, en) in [
+        ("my-plugin", Kind::Plugin, false),
+        ("my-utility", Kind::Utility, false),
+        ("en-plugin", Kind::Plugin, true),
+        ("en-utility", Kind::Utility, true),
+    ] {
+        drafts.create(id, kind, en).unwrap();
         let m = Mod::open(&drafts.path(id)).unwrap();
         assert_eq!((m.header.id.as_str(), m.header.kind), (id, kind));
         let log = compiler.build(&m, &out.path().join(id), &|s| println!("{s}")).unwrap();
         assert_eq!(log, "", "шаблон собирается без предупреждений");
     }
-    assert!(drafts.create("my-plugin", Kind::Plugin).is_err());
+    assert!(drafts.create("my-plugin", Kind::Plugin, false).is_err());
 
     let broken = text("demo", "1").replace("return TRUE", "return oops");
     let error = compiler.build(&Mod::from_bytes(broken.as_bytes()).unwrap(), &out.path().join("bad"), &|_| {}).unwrap_err();

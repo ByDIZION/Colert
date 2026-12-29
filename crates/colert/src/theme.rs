@@ -1,6 +1,7 @@
 //! Цвета и шрифты.
 
-use eframe::egui::{self, Color32, FontFamily, FontId, Stroke, TextStyle, Theme};
+use eframe::egui::{self, Color32, FontFamily, FontId, Stroke, TextStyle, SystemTheme, Theme, ThemePreference};
+use colert_core::store::Look;
 
 #[derive(Clone, Copy)]
 pub struct Palette {
@@ -54,6 +55,16 @@ pub fn palette(ctx: &egui::Context) -> Palette {
         Theme::Dark => DARK,
         Theme::Light => LIGHT,
     }
+}
+
+pub fn set_look(ctx: &egui::Context, look: Look) {
+    let (theme, title) = match look {
+        Look::Auto => (ThemePreference::System, SystemTheme::SystemDefault),
+        Look::Light => (ThemePreference::Light, SystemTheme::Light),
+        Look::Dark => (ThemePreference::Dark, SystemTheme::Dark),
+    };
+    ctx.set_theme(theme);
+    ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(title));
 }
 
 /// Полужирный шрифт для заголовков.

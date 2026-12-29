@@ -3,6 +3,8 @@
 
 mod dev;
 mod host;
+mod i18n;
+mod photos;
 mod theme;
 mod ui;
 #[cfg(win)]
@@ -18,6 +20,7 @@ fn main() {
     let args: Vec<_> = std::env::args_os().collect();
     if let [_, flag, dll] = &args[..] {
         if flag == host::MOD_FLAG {
+            i18n::from_parent();
             std::process::exit(run_mod(dll.as_ref()));
         }
     }
@@ -28,6 +31,7 @@ fn main() {
         return;
     }
 
+    i18n::set("");
     let host = match Host::new() {
         Ok(host) => Arc::new(host),
         Err(e) => {
@@ -35,6 +39,7 @@ fn main() {
             return;
         }
     };
+    i18n::set(&host.store().settings().language);
     host.start_enabled();
 
     #[cfg(win)]
@@ -84,7 +89,7 @@ fn run_mod(dll: &std::path::Path) -> i32 {
 /// Моды собраны для Windows. В других системах процесс только изображает работу, чтобы проверить интерфейс.
 #[cfg(not(win))]
 fn run_mod(dll: &std::path::Path) -> i32 {
-    eprintln!("{}: работает только в Windows", dll.display());
+    eprintln!("{}: {}", dll.display(), i18n::t("работает только в Windows"));
     let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
     0
 }
@@ -110,7 +115,7 @@ fn open_window(host: &Arc<Host>, renderer: eframe::Renderer) -> Result<(), Strin
             .with_title(TITLE)
             .with_icon(icon)
             .with_inner_size([1100.0, 700.0])
-            .with_min_inner_size([860.0, 520.0])
+            .with_min_inner_size([940.0, 600.0])
             .with_drag_and_drop(true),
         centered: true,
         ..Default::default()
@@ -122,6 +127,7 @@ fn open_window(host: &Arc<Host>, renderer: eframe::Renderer) -> Result<(), Strin
 }
 
 fn fail(text: &str) {
+    let text = i18n::t(text);
     eprintln!("{text}");
     rfd::MessageDialog::new().set_title(TITLE).set_description(text).set_level(rfd::MessageLevel::Error).show();
 }
