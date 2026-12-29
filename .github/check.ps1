@@ -34,7 +34,7 @@ $env:COLERT_HOME = "$env:RUNNER_TEMP\colert-home"
 $app = Start-Process $exe -PassThru
 Start-Sleep 12
 $w = [Ui]::FindWindow([NullString]::Value, "Colert"); [Ui]::SetForegroundWindow($w) | Out-Null
-[Ui]::Click($w, 90, 248); [Ui]::Click($w, 1030, 40); [System.Windows.Forms.SendKeys]::SendWait("my-test{ENTER}")
+[Ui]::Click($w, 90, 248); [Ui]::Click($w, 1110, 40); [System.Windows.Forms.SendKeys]::SendWait("my-test{ENTER}")
 Start-Sleep 25
 $made = Test-Path "$env:COLERT_HOME\drafts\my-test.cpp"
 $text = "Мастерская: файл создан $made, Colert работает $(-not $app.HasExited)"
