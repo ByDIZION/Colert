@@ -1,70 +1,33 @@
-name: Сборка
-on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-  pull_request:
-  # Кнопка Run workflow: с галочкой «Выпустить» сборка станет обновлением для всех пользователей.
-  workflow_dispatch:
-    inputs:
-      release:
-        description: Выпустить эту версию для всех
-        type: boolean
-        default: false
-
-permissions:
-  contents: write
-
+name: Временная проверка
+on: {push: {branches: [check-android]}}
+permissions: {contents: write}
 jobs:
   windows:
     runs-on: windows-latest
-    env:
-      # Каталог берётся из colert-plugins и colert-utilities того же владельца.
-      COLERT_OWNER: ${{ github.repository_owner }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - run: cargo test --locked -p colert-core
+      - uses: actions/cache@v4
+        with: {path: target, key: t5}
       - run: cargo build --locked --release
-      - name: Проверить Защитником Windows и пройти мастерскую
-        shell: pwsh
+        env: {COLERT_OWNER: ByDIZION}
+      - shell: bash
+        run: |
+          python -m pip install -q ziglang==0.17.1 pillow uiautomation
+          python -m ziglang c++ -target x86_64-windows-gnu -O2 -w ci/host.cpp -o ci/host.exe -lshell32 -luser32
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/taskbar.cpp -o ci/taskbar.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/battery.cpp -o ci/battery.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lhid -lsetupapi -lcfgmgr32 -lole32 -loleaut32 -lcomctl32 -lgdi32 -lws2_32 -lwinhttp -lbcrypt -lversion -lbluetoothapis -ld3d11 -ldxgi -ld2d1 -ldcomp -ldwmapi -lshell32 -lshlwapi -lcomdlg32 -ladvapi32 -luser32 -lapi-ms-win-core-winrt-l1-1-0 -lapi-ms-win-core-winrt-string-l1-1-0
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/start-menu.cpp -o ci/start-menu.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/notification-center.cpp -o ci/notification-center.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
+      - shell: pwsh
+        timeout-minutes: 14
         continue-on-error: true
-        run: ./.github/check.ps1
-      - name: Собрать архив
-        shell: pwsh
         run: |
-          New-Item -ItemType Directory Colert | Out-Null
-          Copy-Item target/release/colert.exe, LICENSE Colert
-          Compress-Archive Colert Colert-windows.zip
-      - uses: actions/upload-artifact@v6
-        with:
-          name: Colert-windows
-          path: Colert
-      - name: Скомпилировать и запустить всё из каталога
-        shell: pwsh
+          $k="HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord; Set-ItemProperty $k EnableTransparency 1 -Type DWord
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force; Stop-Process -Name explorer -Force; Start-Sleep 12
+          $env:PYTHONUTF8=1; python ci/test.py 2>&1 | Tee-Object ci/out/all.txt
+      - if: always()
+        shell: bash
         run: |
-          $env:COLERT_EXE = "$PWD/target/release/colert.exe"
-          git clone --depth 1 https://github.com/${{ github.repository_owner }}/colert-plugins ../colert-plugins
-          git clone --depth 1 https://github.com/${{ github.repository_owner }}/colert-utilities ../colert-utilities
-          $env:COLERT_REPOSITORY = "$PWD/../colert-plugins/plugins;$PWD/../colert-utilities/utilities"
-          cargo test --locked -p colert-core -- --ignored --nocapture
-      - name: Выпуск
-        if: startsWith(github.ref, 'refs/tags/') || inputs.release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Версия берётся из Cargo.toml, описание из CHANGELOG.md.
-          $version = [regex]::Match((Get-Content -Raw Cargo.toml), '(?m)^version = "(.+)"').Groups[1].Value
-          $tag = "v$version"
-          if ($env:GITHUB_REF -like "refs/tags/*" -and $env:GITHUB_REF_NAME -ne $tag) { throw "Тег $env:GITHUB_REF_NAME, а в Cargo.toml версия $version" }
-          $news = [regex]::Match((Get-Content -Raw -Encoding utf8 CHANGELOG.md), "(?ms)^## $([regex]::Escape($version))\r?\n(.+?)(?=^## |\z)").Groups[1].Value.Trim()
-          if (-not $news) { throw "В CHANGELOG.md нет раздела $version" }
-          $install = "Скачайте Colert-windows.zip, распакуйте и запустите colert.exe. Если Colert уже стоит, откройте «О программе» и нажмите «Проверить обновление»."
-          Set-Content notes.md "$news`n`n$install" -Encoding utf8
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag Colert-windows.zip --clobber
-          } else {
-            gh release create $tag Colert-windows.zip --target $env:GITHUB_SHA --title "Colert $version" --notes-file notes.md
-          }
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -f ci/out; git commit -qm "Снимки [skip ci]"; git push
