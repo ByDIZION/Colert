@@ -1,25 +1,49 @@
 notif exit 0 0.5
 start exit 0 0.4
-folders exit 0 1.4
+folders exit 0 1.6
 taskbar exit 0 0.4
-12/29/2026 10:38:03 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
-Faulting module name: Windows.UI.Xaml.dll, version: 10.0.26100.34029, time stamp: 0xd30e4356
-Exception code: 0xc
-12/29/2026 10:37:53 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
-Faulting module name: Windows.UI.Xaml.dll, version: 10.0.26100.34029, time stamp: 0xd30e4356
-Exception code: 0xc
-12/29/2026 10:37:50 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
-Faulting module name: Windows.UI.Xaml.dll, version: 10.0.26100.34029, time stamp: 0xd30e4356
-Exception code: 0xc
-12/29/2026 10:37:47 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
-Faulting module name: Windows.UI.Xaml.dll, version: 10.0.26100.34029, time stamp: 0xd30e4356
-Exception code: 0xc
-12/29/2026 10:37:44 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
-Faulting module name: Windows.UI.Xaml.dll, version: 10.0.26100.34029, time stamp: 0xd30e4356
-Exception code: 0xc
-12/29/2026 10:37:41 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
-Faulting module name: Windows.UI.Xaml.dll, version: 10.0.26100.34029, time stamp: 0xd30e4356
-Exception code: 0xc
+12/29/2026 10:50:07 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
+Faulting module name: ColertStartMenuStyler-9452.dll, version: 0.0.0.0, time stamp: 0x8b386f29
+Exception code: 0xc000001d
+Fault offset: 0x0000000000013684
+Faulting process id: 0x148C
+Faulting application start time: 0x1DD97E6F2F4A742
+Faulting application path: C:\Windows\SystemApps\Microsoft.Windows.StartMe
+12/29/2026 10:50:02 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
+Faulting module name: ColertStartMenuStyler-9452.dll, version: 0.0.0.0, time stamp: 0x8b386f29
+Exception code: 0xc000001d
+Fault offset: 0x0000000000013684
+Faulting process id: 0x1A5C
+Faulting application start time: 0x1DD97E6F0373760
+Faulting application path: C:\Windows\SystemApps\Microsoft.Windows.StartMe
+12/29/2026 10:49:59 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
+Faulting module name: ColertStartMenuStyler-9452.dll, version: 0.0.0.0, time stamp: 0x8b386f29
+Exception code: 0xc000001d
+Fault offset: 0x0000000000013684
+Faulting process id: 0x2560
+Faulting application start time: 0x1DD97E6EE85B252
+Faulting application path: C:\Windows\SystemApps\Microsoft.Windows.StartMe
+12/29/2026 10:49:56 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
+Faulting module name: ColertStartMenuStyler-9452.dll, version: 0.0.0.0, time stamp: 0x8b386f29
+Exception code: 0xc000001d
+Fault offset: 0x0000000000013684
+Faulting process id: 0x1DD4
+Faulting application start time: 0x1DD97E6ECE7B864
+Faulting application path: C:\Windows\SystemApps\Microsoft.Windows.StartMe
+12/29/2026 10:49:54 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
+Faulting module name: ColertStartMenuStyler-9452.dll, version: 0.0.0.0, time stamp: 0x8b386f29
+Exception code: 0xc000001d
+Fault offset: 0x0000000000013684
+Faulting process id: 0x7E0
+Faulting application start time: 0x1DD97E6EB3791F2
+Faulting application path: C:\Windows\SystemApps\Microsoft.Windows.StartMen
+12/29/2026 10:49:51 PM Faulting application name: StartMenuExperienceHost.exe, version: 10.0.26100.33296, time stamp: 0x345c7fd2
+Faulting module name: ColertStartMenuStyler-9452.dll, version: 0.0.0.0, time stamp: 0x8b386f29
+Exception code: 0xc000001d
+Fault offset: 0x0000000000013684
+Faulting process id: 0x1F28
+Faulting application start time: 0x1DD97E6E983F519
+Faulting application path: C:\Windows\SystemApps\Microsoft.Windows.StartMe
 
 C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\AppxBlockMap.xml 404 []
 C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\AppxManifest.xml 8098 []
@@ -29,24 +53,24 @@ C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\St
 C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe 224240 []
 C:\Windows\System32\StartTileData.dll 5667720 []
 C:\Windows\System32\Startupscan.dll 53248 []
-2616 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
-2616 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
-2616 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
-2616 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
-2616 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
-2616 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
-2616 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
-2616 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
-8404 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
-8404 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
-8404 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
-8404 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
-8404 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
-8404 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
-8404 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
-8404 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
-8404 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Phone.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
-8656 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
-8656 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
-8656 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+5188 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+5188 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+5188 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+5188 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
+5188 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
+5188 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
+5188 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+5188 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+6944 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+6944 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+6944 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+7348 C:\Windows\System32\Windows.UI.Xaml.dll 10.0.26100.32860 (WinBuild.160101.0800)
+7348 C:\Windows\SystemApps\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 2.9.2601.04001
+7348 C:\Windows\SYSTEM32\Windows.UI.Xaml.Controls.dll 10.0.10011.16384 (WinBuild.160101.0800)
+7348 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.dll 10.0.27106.2622 (WinBuild.160101.0800)
+7348 C:\Windows\SYSTEM32\Microsoft.Internal.FrameworkUdk.System.dll 10.0.26100.33648 (WinBuild.160101.0800)
+7348 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.Internal.FrameworkUdk.CBS.dll 10.0.27106.2622 (WinBuild.160101.0800)
+7348 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7348 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Controls.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
+7348 C:\Windows\SystemApps\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\Microsoft.UI.Xaml.Phone.dll 3.1.6.2508 (B516C49C2F54(ContainerAdministrator)-1ed9c07d0c5a852bf07e45366c5facb10806bf57)
 
