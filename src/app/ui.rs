@@ -750,6 +750,12 @@ impl App {
                 *action = Some(Action::Install(id.into()));
             }
         }
+        // Поставили файлом или по ссылке, а потом то же самое появилось в каталоге: без этого обновлений не было бы.
+        let own = plugin.record.source != Source::Catalog;
+        let hint = "Сейчас стоит копия из файла или по ссылке, она не обновляется. Настройки сохранятся";
+        if own && self.catalog_entry(id).is_some() && ui.button(t("Взять из каталога")).on_hover_text(t(hint)).clicked() {
+            *action = Some(Action::Install(id.into()));
+        }
         let status = self.host.supervisor.status(id);
         if status == Status::Running {
             let title = if item.kind == Kind::Plugin { "Настроить" } else { "Показать окно" };

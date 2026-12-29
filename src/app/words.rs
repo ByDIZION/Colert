@@ -7,6 +7,8 @@ const WORDS: &[(&str, &str)] = &[
     ("Дополняет Windows, работает в фоне", "Adds to Windows, runs in the background"),
     ("Ваши файлы", "Your files"),
     ("Настроить", "Set up"),
+    ("Взять из каталога", "Use the catalog version"),
+    ("Сейчас стоит копия из файла или по ссылке, она не обновляется. Настройки сохранятся", "The installed copy came from a file or a link and does not update. Your settings are kept"),
     ("Показать окно", "Show window"),
     ("Изменения", "Changes"),
     ("Изменения: {}", "Changes: {}"),
