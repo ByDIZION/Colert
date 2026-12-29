@@ -1,0 +1,376 @@
+Стиль включён
+StartMenuExperienceHost.exe: Элементов 337, изменено 8, ошибок 0, код 00000000
+SearchHost.exe: Элементов 57, изменено 15, ошибок 0, код 00000000
+SearchHost.exe: ~1C72C17C668 0 Windows.UI.Xaml.Window#Search
+SearchHost.exe: ~1C72CA97588 1C72C17C668 Windows.UI.Xaml.PopupRoot# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF34218 1C72C17C668 Windows.UI.Xaml.FullWindowMediaRoot# at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353AC438 1C72C17C668 Windows.UI.Xaml.Internal.RootScrollViewer# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W 800 H 798 va 3 ha 3
+SearchHost.exe: ~1C7351F1628 1C7353AC438 Windows.UI.Xaml.Controls.ScrollContentPresenter# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0C88 1C7351F1628 Windows.UI.Xaml.Controls.Border# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W 800 H 798 va 3 ha 3
+SearchHost.exe: ~1C72C12E540 1C72CDA0C88 Cortana.UI.Views.TaskbarSearchPage# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72C15A508 1C72C12E540 Windows.UI.Xaml.Controls.Grid#RootGrid at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73517C848 1C72C15A508 Windows.UI.Xaml.Controls.Grid#OuterBorderGrid at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35D88 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarMargin at 12.0,786.0 size 776.0x12.0 vis 0 m 0,0,0,0 W -nan(ind) H 12 va 3 ha 3
+SearchHost.exe: ~1C7351FDD88 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualPrevTabStop at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C72CF35608 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarSearchBackground at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC7620 1C72C15A508 Cortana.UI.Views.RichSearchBoxControl#SearchBoxControl at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FE2C8 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualNextTabStop at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C735207388 1C72C15A508 Windows.UI.Xaml.Controls.Grid#QueryFormulationRoot at 12.0,87.0 size 776.0x699.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218F28 1C72C15A508 Windows.UI.Xaml.Controls.Grid#HCOuterBorderGrid at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351741A8 1C73517C848 Windows.UI.Xaml.Controls.Grid#BorderGrid at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC69B8 1C72CCC7620 Windows.UI.Xaml.Controls.Grid#RootGrid at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352079D0 1C735207388 Cortana.UI.Views.QueryFormulationControl#QueryFormulation at 12.0,87.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0148 1C735218F28 Windows.UI.Xaml.Controls.Border#HCBorder at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35068 1C7351741A8 Windows.UI.Xaml.Controls.Border#AppBorder at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36148 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentAppBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36508 1C7351741A8 Windows.UI.Xaml.Controls.Border#LayerBorder at 13.0,13.0 size 774.0x772.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35BA8 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentLayerBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF357E8 1C7351741A8 Windows.UI.Xaml.Controls.Border#dropshadow at 12.0,12.0 size 776.0x774.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352F7610 1C72CCC69B8 Cortana.UI.Views.CortanaRichSearchBox#SearchTextBox at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FDAE8 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#SearchGlyphContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 16,12,0,12 W 16 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C73523B7A8 1C72CCC69B8 Windows.UI.Xaml.Controls.FontIcon#SearchBoxOnTaskbarSearchGlyph at 36.0,45.0 size 0.0x0.0 vis 1 m 16,8,12,8 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72C1F9E60 1C72CCC69B8 Microsoft.UI.Xaml.Controls.AnimatedIcon#SearchIconPlayer at 52.0,53.0 size 16.0x16.0 vis 0 m 16,8,12,8 W 16 H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FE028 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#ClearButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,-2,0 W -nan(ind) H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C735206F48 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#GleamContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W 0 H 32 va 3 ha 3
+SearchHost.exe: ~1C735206B08 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamContainer at 764.0,45.0 size 0.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C7352068E8 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SubmitButtonContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735207C08 1C7352079D0 Windows.UI.Xaml.Controls.Grid# at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217C08 1C7352F7610 Windows.UI.Xaml.Controls.Grid# at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218AE8 1C72C1F9E60 Windows.UI.Xaml.Controls.Grid# at 52.0,53.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FED48 1C735206F48 Windows.UI.Xaml.Controls.Button#GleamButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H 40 va 1 ha 0
+SearchHost.exe: ~1C7352166C8 1C735206B08 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamImageContainer at 764.0,45.0 size 0.0x0.0 vis 1 m 1,3,3,3 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FEAA8 1C7352068E8 Windows.UI.Xaml.Controls.Button#SubmitButton at 36.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W 40 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C7352077C8 1C735207C08 Windows.UI.Xaml.Controls.Grid#QueryFormulationCUIAppView at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353A75E0 1C735207C08 Cortana.UI.Views.HostedWebView2Control#QueryFormulationHostedWebView2 at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7359FA328 1C735217C08 Windows.UI.Xaml.Controls.Border#BorderElement at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735186EB8 1C735217C08 Windows.UI.Xaml.Controls.ScrollViewer#ContentElement at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72CCE33F8 1C735217C08 Windows.UI.Xaml.Controls.TextBlock#PlaceholderTextContentPresenter at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7350FF448 1C735218AE8 Windows.UI.Xaml.Shapes.Path# at 52.0,53.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73537EA18 1C7352166C8 Windows.UI.Xaml.Controls.Image#SearchBoxOnTaskbarGleamImage at 764.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H 26 va 3 ha 3
+SearchHost.exe: ~1C735219588 1C7353A75E0 Windows.UI.Xaml.Controls.Grid#WebViewGrid at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0508 1C735186EB8 Windows.UI.Xaml.Controls.Border#Root at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EDD28 1C72CDA0508 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351F2D28 1C7381EDD28 Windows.UI.Xaml.Controls.ScrollContentPresenter#ScrollContentPresenter at 80.0,51.0 size 668.0x19.0 vis 0 m 44,0,16,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EF488 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217388 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735219368 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CAAFBA8 1C7381EDD28 Windows.UI.Xaml.Controls.Border#ScrollBarSeparator at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73523B3C8 1C7351F2D28 Windows.UI.Xaml.Internal.TextBoxView# at 80.0,51.0 size 668.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735177398 1C735217388 Windows.UI.Xaml.Controls.Primitives.ScrollBar#VerticalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C73518A688 1C735219368 Windows.UI.Xaml.Controls.Primitives.ScrollBar#HorizontalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: Элементов 57, изменено 15, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 8, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 335, изменено 8, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 8, ошибок 0, код 00000000
+SearchHost.exe: Элементов 57, изменено 10, ошибок 0, код 00000000
+SearchHost.exe: ~1C72C17C668 0 Windows.UI.Xaml.Window#Search
+SearchHost.exe: ~1C72CA97588 1C72C17C668 Windows.UI.Xaml.PopupRoot# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF34218 1C72C17C668 Windows.UI.Xaml.FullWindowMediaRoot# at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353AC438 1C72C17C668 Windows.UI.Xaml.Internal.RootScrollViewer# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W 800 H 798 va 3 ha 3
+SearchHost.exe: ~1C7351F1628 1C7353AC438 Windows.UI.Xaml.Controls.ScrollContentPresenter# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0C88 1C7351F1628 Windows.UI.Xaml.Controls.Border# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W 800 H 798 va 3 ha 3
+SearchHost.exe: ~1C72C12E540 1C72CDA0C88 Cortana.UI.Views.TaskbarSearchPage# at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72C15A508 1C72C12E540 Windows.UI.Xaml.Controls.Grid#RootGrid at 0.0,0.0 size 800.0x798.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73517C848 1C72C15A508 Windows.UI.Xaml.Controls.Grid#OuterBorderGrid at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35D88 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarMargin at 12.0,786.0 size 776.0x12.0 vis 0 m 0,0,0,0 W -nan(ind) H 12 va 3 ha 3
+SearchHost.exe: ~1C7351FDD88 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualPrevTabStop at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C72CF35608 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarSearchBackground at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC7620 1C72C15A508 Cortana.UI.Views.RichSearchBoxControl#SearchBoxControl at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FE2C8 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualNextTabStop at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C735207388 1C72C15A508 Windows.UI.Xaml.Controls.Grid#QueryFormulationRoot at 12.0,87.0 size 776.0x699.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218F28 1C72C15A508 Windows.UI.Xaml.Controls.Grid#HCOuterBorderGrid at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351741A8 1C73517C848 Windows.UI.Xaml.Controls.Grid#BorderGrid at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC69B8 1C72CCC7620 Windows.UI.Xaml.Controls.Grid#RootGrid at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352079D0 1C735207388 Cortana.UI.Views.QueryFormulationControl#QueryFormulation at 12.0,87.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0148 1C735218F28 Windows.UI.Xaml.Controls.Border#HCBorder at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35068 1C7351741A8 Windows.UI.Xaml.Controls.Border#AppBorder at 12.0,12.0 size 776.0x774.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36148 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentAppBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36508 1C7351741A8 Windows.UI.Xaml.Controls.Border#LayerBorder at 13.0,13.0 size 774.0x772.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35BA8 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentLayerBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF357E8 1C7351741A8 Windows.UI.Xaml.Controls.Border#dropshadow at 12.0,12.0 size 776.0x774.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352F7610 1C72CCC69B8 Cortana.UI.Views.CortanaRichSearchBox#SearchTextBox at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FDAE8 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#SearchGlyphContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 16,12,0,12 W 16 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C73523B7A8 1C72CCC69B8 Windows.UI.Xaml.Controls.FontIcon#SearchBoxOnTaskbarSearchGlyph at 36.0,45.0 size 0.0x0.0 vis 1 m 16,8,12,8 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72C1F9E60 1C72CCC69B8 Microsoft.UI.Xaml.Controls.AnimatedIcon#SearchIconPlayer at 52.0,53.0 size 16.0x16.0 vis 0 m 16,8,12,8 W 16 H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FE028 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#ClearButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,-2,0 W -nan(ind) H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C735206F48 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#GleamContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W 0 H 32 va 3 ha 3
+SearchHost.exe: ~1C735206B08 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamContainer at 764.0,45.0 size 0.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C7352068E8 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SubmitButtonContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735207C08 1C7352079D0 Windows.UI.Xaml.Controls.Grid# at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217C08 1C7352F7610 Windows.UI.Xaml.Controls.Grid# at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218AE8 1C72C1F9E60 Windows.UI.Xaml.Controls.Grid# at 52.0,53.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FED48 1C735206F48 Windows.UI.Xaml.Controls.Button#GleamButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H 40 va 1 ha 0
+SearchHost.exe: ~1C7352166C8 1C735206B08 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamImageContainer at 764.0,45.0 size 0.0x0.0 vis 1 m 1,3,3,3 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FEAA8 1C7352068E8 Windows.UI.Xaml.Controls.Button#SubmitButton at 36.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W 40 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C7352077C8 1C735207C08 Windows.UI.Xaml.Controls.Grid#QueryFormulationCUIAppView at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353A75E0 1C735207C08 Cortana.UI.Views.HostedWebView2Control#QueryFormulationHostedWebView2 at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7359FA328 1C735217C08 Windows.UI.Xaml.Controls.Border#BorderElement at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735186EB8 1C735217C08 Windows.UI.Xaml.Controls.ScrollViewer#ContentElement at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72CCE33F8 1C735217C08 Windows.UI.Xaml.Controls.TextBlock#PlaceholderTextContentPresenter at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7350FF448 1C735218AE8 Windows.UI.Xaml.Shapes.Path# at 52.0,53.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73537EA18 1C7352166C8 Windows.UI.Xaml.Controls.Image#SearchBoxOnTaskbarGleamImage at 764.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H 26 va 3 ha 3
+SearchHost.exe: ~1C735219588 1C7353A75E0 Windows.UI.Xaml.Controls.Grid#WebViewGrid at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0508 1C735186EB8 Windows.UI.Xaml.Controls.Border#Root at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EDD28 1C72CDA0508 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351F2D28 1C7381EDD28 Windows.UI.Xaml.Controls.ScrollContentPresenter#ScrollContentPresenter at 80.0,51.0 size 668.0x19.0 vis 0 m 44,0,16,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EF488 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217388 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735219368 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CAAFBA8 1C7381EDD28 Windows.UI.Xaml.Controls.Border#ScrollBarSeparator at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73523B3C8 1C7351F2D28 Windows.UI.Xaml.Internal.TextBoxView# at 80.0,51.0 size 668.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735177398 1C735217388 Windows.UI.Xaml.Controls.Primitives.ScrollBar#VerticalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C73518A688 1C735219368 Windows.UI.Xaml.Controls.Primitives.ScrollBar#HorizontalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: Элементов 57, изменено 17, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 9, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 467, изменено 9, ошибок 0, код 00000000
+SearchHost.exe: Элементов 58, изменено 0, ошибок 0, код 00000000
+SearchHost.exe: ~1C72C17C668 0 Windows.UI.Xaml.Window#Search
+SearchHost.exe: ~1C72CA97588 1C72C17C668 Windows.UI.Xaml.PopupRoot# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF34218 1C72C17C668 Windows.UI.Xaml.FullWindowMediaRoot# at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353AC438 1C72C17C668 Windows.UI.Xaml.Internal.RootScrollViewer# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C7351F1628 1C7353AC438 Windows.UI.Xaml.Controls.ScrollContentPresenter# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0C88 1C7351F1628 Windows.UI.Xaml.Controls.Border# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C72C12E540 1C72CDA0C88 Cortana.UI.Views.TaskbarSearchPage# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72C15A508 1C72C12E540 Windows.UI.Xaml.Controls.Grid#RootGrid at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73517C848 1C72C15A508 Windows.UI.Xaml.Controls.Grid#OuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35D88 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarMargin at 12.0,738.0 size 776.0x12.0 vis 0 m 0,0,0,0 W -nan(ind) H 12 va 3 ha 3
+SearchHost.exe: ~1C7351FDD88 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualPrevTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C72CF35608 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarSearchBackground at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC7620 1C72C15A508 Cortana.UI.Views.RichSearchBoxControl#SearchBoxControl at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FE2C8 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualNextTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C735207388 1C72C15A508 Windows.UI.Xaml.Controls.Grid#QueryFormulationRoot at 12.0,87.0 size 776.0x651.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218F28 1C72C15A508 Windows.UI.Xaml.Controls.Grid#HCOuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351741A8 1C73517C848 Windows.UI.Xaml.Controls.Grid#BorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC69B8 1C72CCC7620 Windows.UI.Xaml.Controls.Grid#RootGrid at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352079D0 1C735207388 Cortana.UI.Views.QueryFormulationControl#QueryFormulation at 12.0,87.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0148 1C735218F28 Windows.UI.Xaml.Controls.Border#HCBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35068 1C7351741A8 Windows.UI.Xaml.Controls.Border#AppBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36148 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentAppBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36508 1C7351741A8 Windows.UI.Xaml.Controls.Border#LayerBorder at 13.0,13.0 size 774.0x772.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35BA8 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentLayerBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF357E8 1C7351741A8 Windows.UI.Xaml.Controls.Border#dropshadow at 12.0,12.0 size 776.0x774.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352F7610 1C72CCC69B8 Cortana.UI.Views.CortanaRichSearchBox#SearchTextBox at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FDAE8 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#SearchGlyphContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 16,12,0,12 W 16 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C73523B7A8 1C72CCC69B8 Windows.UI.Xaml.Controls.FontIcon#SearchBoxOnTaskbarSearchGlyph at 36.0,45.0 size 0.0x0.0 vis 1 m 16,8,12,8 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72C1F9E60 1C72CCC69B8 Microsoft.UI.Xaml.Controls.AnimatedIcon#SearchIconPlayer at 52.0,53.0 size 16.0x16.0 vis 0 m 16,8,12,8 W 16 H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FE028 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#ClearButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,-2,0 W -nan(ind) H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C735206F48 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#GleamContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W 0 H 32 va 3 ha 3
+SearchHost.exe: ~1C735206B08 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamContainer at 764.0,45.0 size 0.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C7352068E8 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SubmitButtonContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735207C08 1C7352079D0 Windows.UI.Xaml.Controls.Grid# at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217C08 1C7352F7610 Windows.UI.Xaml.Controls.Grid# at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218AE8 1C72C1F9E60 Windows.UI.Xaml.Controls.Grid# at 52.0,53.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FED48 1C735206F48 Windows.UI.Xaml.Controls.Button#GleamButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H 40 va 1 ha 0
+SearchHost.exe: ~1C7352166C8 1C735206B08 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamImageContainer at 764.0,45.0 size 0.0x0.0 vis 1 m 1,3,3,3 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FEAA8 1C7352068E8 Windows.UI.Xaml.Controls.Button#SubmitButton at 36.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W 40 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C7352077C8 1C735207C08 Windows.UI.Xaml.Controls.Grid#QueryFormulationCUIAppView at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353A75E0 1C735207C08 Cortana.UI.Views.HostedWebView2Control#QueryFormulationHostedWebView2 at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7359FA328 1C735217C08 Windows.UI.Xaml.Controls.Border#BorderElement at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735186EB8 1C735217C08 Windows.UI.Xaml.Controls.ScrollViewer#ContentElement at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72CCE33F8 1C735217C08 Windows.UI.Xaml.Controls.TextBlock#PlaceholderTextContentPresenter at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7350FF448 1C735218AE8 Windows.UI.Xaml.Shapes.Path# at 52.0,53.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73537EA18 1C7352166C8 Windows.UI.Xaml.Controls.Image#SearchBoxOnTaskbarGleamImage at 764.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H 26 va 3 ha 3
+SearchHost.exe: ~1C735219588 1C7353A75E0 Windows.UI.Xaml.Controls.Grid#WebViewGrid at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0508 1C735186EB8 Windows.UI.Xaml.Controls.Border#Root at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EDD28 1C72CDA0508 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351F2D28 1C7381EDD28 Windows.UI.Xaml.Controls.ScrollContentPresenter#ScrollContentPresenter at 80.0,51.0 size 668.0x19.0 vis 0 m 44,0,16,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EF488 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217388 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735219368 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CAAFBA8 1C7381EDD28 Windows.UI.Xaml.Controls.Border#ScrollBarSeparator at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73523B3C8 1C7351F2D28 Windows.UI.Xaml.Internal.TextBoxView# at 80.0,51.0 size 668.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735177398 1C735217388 Windows.UI.Xaml.Controls.Primitives.ScrollBar#VerticalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C73518A688 1C735219368 Windows.UI.Xaml.Controls.Primitives.ScrollBar#HorizontalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381FE998 1C73523B3C8 Windows.UI.Xaml.Shapes.Rectangle# at 80.0,51.0 size 1.0x19.0 vis 1 m 0,0,0,0 W 1 H 19 va 0 ha 0
+SearchHost.exe: Элементов 58, изменено 17, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 9, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 9, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 332, изменено 9, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 467, изменено 9, ошибок 0, код 00000000
+SearchHost.exe: Элементов 58, изменено 0, ошибок 0, код 00000000
+SearchHost.exe: ~1C72C17C668 0 Windows.UI.Xaml.Window#Search
+SearchHost.exe: ~1C72CA97588 1C72C17C668 Windows.UI.Xaml.PopupRoot# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF34218 1C72C17C668 Windows.UI.Xaml.FullWindowMediaRoot# at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353AC438 1C72C17C668 Windows.UI.Xaml.Internal.RootScrollViewer# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C7351F1628 1C7353AC438 Windows.UI.Xaml.Controls.ScrollContentPresenter# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0C88 1C7351F1628 Windows.UI.Xaml.Controls.Border# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C72C12E540 1C72CDA0C88 Cortana.UI.Views.TaskbarSearchPage# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72C15A508 1C72C12E540 Windows.UI.Xaml.Controls.Grid#RootGrid at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73517C848 1C72C15A508 Windows.UI.Xaml.Controls.Grid#OuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35D88 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarMargin at 12.0,738.0 size 776.0x12.0 vis 0 m 0,0,0,0 W -nan(ind) H 12 va 3 ha 3
+SearchHost.exe: ~1C7351FDD88 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualPrevTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C72CF35608 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarSearchBackground at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC7620 1C72C15A508 Cortana.UI.Views.RichSearchBoxControl#SearchBoxControl at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FE2C8 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualNextTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C735207388 1C72C15A508 Windows.UI.Xaml.Controls.Grid#QueryFormulationRoot at 12.0,87.0 size 776.0x651.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218F28 1C72C15A508 Windows.UI.Xaml.Controls.Grid#HCOuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351741A8 1C73517C848 Windows.UI.Xaml.Controls.Grid#BorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC69B8 1C72CCC7620 Windows.UI.Xaml.Controls.Grid#RootGrid at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352079D0 1C735207388 Cortana.UI.Views.QueryFormulationControl#QueryFormulation at 12.0,87.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0148 1C735218F28 Windows.UI.Xaml.Controls.Border#HCBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35068 1C7351741A8 Windows.UI.Xaml.Controls.Border#AppBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36148 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentAppBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36508 1C7351741A8 Windows.UI.Xaml.Controls.Border#LayerBorder at 13.0,13.0 size 774.0x772.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35BA8 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentLayerBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF357E8 1C7351741A8 Windows.UI.Xaml.Controls.Border#dropshadow at 12.0,12.0 size 776.0x774.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352F7610 1C72CCC69B8 Cortana.UI.Views.CortanaRichSearchBox#SearchTextBox at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FDAE8 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#SearchGlyphContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 16,12,0,12 W 16 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C73523B7A8 1C72CCC69B8 Windows.UI.Xaml.Controls.FontIcon#SearchBoxOnTaskbarSearchGlyph at 36.0,45.0 size 0.0x0.0 vis 1 m 16,8,12,8 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72C1F9E60 1C72CCC69B8 Microsoft.UI.Xaml.Controls.AnimatedIcon#SearchIconPlayer at 52.0,53.0 size 16.0x16.0 vis 0 m 16,8,12,8 W 16 H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FE028 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#ClearButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,-2,0 W -nan(ind) H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C735206F48 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#GleamContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W 0 H 32 va 3 ha 3
+SearchHost.exe: ~1C735206B08 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamContainer at 764.0,45.0 size 0.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C7352068E8 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SubmitButtonContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735207C08 1C7352079D0 Windows.UI.Xaml.Controls.Grid# at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217C08 1C7352F7610 Windows.UI.Xaml.Controls.Grid# at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218AE8 1C72C1F9E60 Windows.UI.Xaml.Controls.Grid# at 52.0,53.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FED48 1C735206F48 Windows.UI.Xaml.Controls.Button#GleamButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H 40 va 1 ha 0
+SearchHost.exe: ~1C7352166C8 1C735206B08 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamImageContainer at 764.0,45.0 size 0.0x0.0 vis 1 m 1,3,3,3 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FEAA8 1C7352068E8 Windows.UI.Xaml.Controls.Button#SubmitButton at 36.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W 40 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C7352077C8 1C735207C08 Windows.UI.Xaml.Controls.Grid#QueryFormulationCUIAppView at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353A75E0 1C735207C08 Cortana.UI.Views.HostedWebView2Control#QueryFormulationHostedWebView2 at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7359FA328 1C735217C08 Windows.UI.Xaml.Controls.Border#BorderElement at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735186EB8 1C735217C08 Windows.UI.Xaml.Controls.ScrollViewer#ContentElement at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72CCE33F8 1C735217C08 Windows.UI.Xaml.Controls.TextBlock#PlaceholderTextContentPresenter at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7350FF448 1C735218AE8 Windows.UI.Xaml.Shapes.Path# at 52.0,53.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73537EA18 1C7352166C8 Windows.UI.Xaml.Controls.Image#SearchBoxOnTaskbarGleamImage at 764.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H 26 va 3 ha 3
+SearchHost.exe: ~1C735219588 1C7353A75E0 Windows.UI.Xaml.Controls.Grid#WebViewGrid at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0508 1C735186EB8 Windows.UI.Xaml.Controls.Border#Root at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EDD28 1C72CDA0508 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351F2D28 1C7381EDD28 Windows.UI.Xaml.Controls.ScrollContentPresenter#ScrollContentPresenter at 80.0,51.0 size 668.0x19.0 vis 0 m 44,0,16,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EF488 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217388 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735219368 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CAAFBA8 1C7381EDD28 Windows.UI.Xaml.Controls.Border#ScrollBarSeparator at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73523B3C8 1C7351F2D28 Windows.UI.Xaml.Internal.TextBoxView# at 80.0,51.0 size 668.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735177398 1C735217388 Windows.UI.Xaml.Controls.Primitives.ScrollBar#VerticalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C73518A688 1C735219368 Windows.UI.Xaml.Controls.Primitives.ScrollBar#HorizontalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381FE998 1C73523B3C8 Windows.UI.Xaml.Shapes.Rectangle# at 80.0,51.0 size 1.0x19.0 vis 1 m 0,0,0,0 W 1 H 19 va 0 ha 0
+SearchHost.exe: Элементов 58, изменено 17, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 9, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 9, ошибок 0, код 00000000
+SearchHost.exe: Элементов 58, изменено 0, ошибок 0, код 00000000
+SearchHost.exe: ~1C72C17C668 0 Windows.UI.Xaml.Window#Search
+SearchHost.exe: ~1C72CA97588 1C72C17C668 Windows.UI.Xaml.PopupRoot# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF34218 1C72C17C668 Windows.UI.Xaml.FullWindowMediaRoot# at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353AC438 1C72C17C668 Windows.UI.Xaml.Internal.RootScrollViewer# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C7351F1628 1C7353AC438 Windows.UI.Xaml.Controls.ScrollContentPresenter# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0C88 1C7351F1628 Windows.UI.Xaml.Controls.Border# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C72C12E540 1C72CDA0C88 Cortana.UI.Views.TaskbarSearchPage# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72C15A508 1C72C12E540 Windows.UI.Xaml.Controls.Grid#RootGrid at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73517C848 1C72C15A508 Windows.UI.Xaml.Controls.Grid#OuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35D88 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarMargin at 12.0,738.0 size 776.0x12.0 vis 0 m 0,0,0,0 W -nan(ind) H 12 va 3 ha 3
+SearchHost.exe: ~1C7351FDD88 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualPrevTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C72CF35608 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarSearchBackground at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC7620 1C72C15A508 Cortana.UI.Views.RichSearchBoxControl#SearchBoxControl at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FE2C8 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualNextTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C735207388 1C72C15A508 Windows.UI.Xaml.Controls.Grid#QueryFormulationRoot at 12.0,87.0 size 776.0x651.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218F28 1C72C15A508 Windows.UI.Xaml.Controls.Grid#HCOuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351741A8 1C73517C848 Windows.UI.Xaml.Controls.Grid#BorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC69B8 1C72CCC7620 Windows.UI.Xaml.Controls.Grid#RootGrid at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352079D0 1C735207388 Cortana.UI.Views.QueryFormulationControl#QueryFormulation at 12.0,87.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0148 1C735218F28 Windows.UI.Xaml.Controls.Border#HCBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35068 1C7351741A8 Windows.UI.Xaml.Controls.Border#AppBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36148 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentAppBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36508 1C7351741A8 Windows.UI.Xaml.Controls.Border#LayerBorder at 13.0,13.0 size 774.0x772.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35BA8 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentLayerBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF357E8 1C7351741A8 Windows.UI.Xaml.Controls.Border#dropshadow at 12.0,12.0 size 776.0x774.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352F7610 1C72CCC69B8 Cortana.UI.Views.CortanaRichSearchBox#SearchTextBox at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FDAE8 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#SearchGlyphContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 16,12,0,12 W 16 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C73523B7A8 1C72CCC69B8 Windows.UI.Xaml.Controls.FontIcon#SearchBoxOnTaskbarSearchGlyph at 36.0,45.0 size 0.0x0.0 vis 1 m 16,8,12,8 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72C1F9E60 1C72CCC69B8 Microsoft.UI.Xaml.Controls.AnimatedIcon#SearchIconPlayer at 52.0,53.0 size 16.0x16.0 vis 0 m 16,8,12,8 W 16 H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FE028 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#ClearButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,-2,0 W -nan(ind) H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C735206F48 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#GleamContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W 0 H 32 va 3 ha 3
+SearchHost.exe: ~1C735206B08 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamContainer at 764.0,45.0 size 0.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C7352068E8 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SubmitButtonContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735207C08 1C7352079D0 Windows.UI.Xaml.Controls.Grid# at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217C08 1C7352F7610 Windows.UI.Xaml.Controls.Grid# at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218AE8 1C72C1F9E60 Windows.UI.Xaml.Controls.Grid# at 52.0,53.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FED48 1C735206F48 Windows.UI.Xaml.Controls.Button#GleamButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H 40 va 1 ha 0
+SearchHost.exe: ~1C7352166C8 1C735206B08 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamImageContainer at 764.0,45.0 size 0.0x0.0 vis 1 m 1,3,3,3 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FEAA8 1C7352068E8 Windows.UI.Xaml.Controls.Button#SubmitButton at 36.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W 40 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C7352077C8 1C735207C08 Windows.UI.Xaml.Controls.Grid#QueryFormulationCUIAppView at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353A75E0 1C735207C08 Cortana.UI.Views.HostedWebView2Control#QueryFormulationHostedWebView2 at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7359FA328 1C735217C08 Windows.UI.Xaml.Controls.Border#BorderElement at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735186EB8 1C735217C08 Windows.UI.Xaml.Controls.ScrollViewer#ContentElement at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72CCE33F8 1C735217C08 Windows.UI.Xaml.Controls.TextBlock#PlaceholderTextContentPresenter at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7350FF448 1C735218AE8 Windows.UI.Xaml.Shapes.Path# at 52.0,53.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73537EA18 1C7352166C8 Windows.UI.Xaml.Controls.Image#SearchBoxOnTaskbarGleamImage at 764.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H 26 va 3 ha 3
+SearchHost.exe: ~1C735219588 1C7353A75E0 Windows.UI.Xaml.Controls.Grid#WebViewGrid at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0508 1C735186EB8 Windows.UI.Xaml.Controls.Border#Root at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EDD28 1C72CDA0508 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351F2D28 1C7381EDD28 Windows.UI.Xaml.Controls.ScrollContentPresenter#ScrollContentPresenter at 80.0,51.0 size 668.0x19.0 vis 0 m 44,0,16,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EF488 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217388 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735219368 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CAAFBA8 1C7381EDD28 Windows.UI.Xaml.Controls.Border#ScrollBarSeparator at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73523B3C8 1C7351F2D28 Windows.UI.Xaml.Internal.TextBoxView# at 80.0,51.0 size 668.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735177398 1C735217388 Windows.UI.Xaml.Controls.Primitives.ScrollBar#VerticalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C73518A688 1C735219368 Windows.UI.Xaml.Controls.Primitives.ScrollBar#HorizontalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381FE998 1C73523B3C8 Windows.UI.Xaml.Shapes.Rectangle# at 80.0,51.0 size 1.0x19.0 vis 1 m 0,0,0,0 W 1 H 19 va 0 ha 0
+SearchHost.exe: Элементов 58, изменено 17, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 9, ошибок 0, код 00000000
+SearchHost.exe: Элементов 58, изменено 0, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 331, изменено 9, ошибок 0, код 00000000
+SearchHost.exe: ~1C72C17C668 0 Windows.UI.Xaml.Window#Search
+SearchHost.exe: ~1C72CA97588 1C72C17C668 Windows.UI.Xaml.PopupRoot# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF34218 1C72C17C668 Windows.UI.Xaml.FullWindowMediaRoot# at 0.0,0.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353AC438 1C72C17C668 Windows.UI.Xaml.Internal.RootScrollViewer# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C7351F1628 1C7353AC438 Windows.UI.Xaml.Controls.ScrollContentPresenter# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0C88 1C7351F1628 Windows.UI.Xaml.Controls.Border# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W 800 H 750 va 3 ha 3
+SearchHost.exe: ~1C72C12E540 1C72CDA0C88 Cortana.UI.Views.TaskbarSearchPage# at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72C15A508 1C72C12E540 Windows.UI.Xaml.Controls.Grid#RootGrid at 0.0,0.0 size 800.0x750.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73517C848 1C72C15A508 Windows.UI.Xaml.Controls.Grid#OuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35D88 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarMargin at 12.0,738.0 size 776.0x12.0 vis 0 m 0,0,0,0 W -nan(ind) H 12 va 3 ha 3
+SearchHost.exe: ~1C7351FDD88 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualPrevTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C72CF35608 1C72C15A508 Windows.UI.Xaml.Controls.Border#TaskbarSearchBackground at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC7620 1C72C15A508 Cortana.UI.Views.RichSearchBoxControl#SearchBoxControl at 36.0,45.0 size 728.0x32.0 vis 0 m 24,33,24,10 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FE2C8 1C72C15A508 Windows.UI.Xaml.Controls.Button#StartMenuVirtualNextTabStop at 12.0,50.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 1 ha 0
+SearchHost.exe: ~1C735207388 1C72C15A508 Windows.UI.Xaml.Controls.Grid#QueryFormulationRoot at 12.0,87.0 size 776.0x651.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218F28 1C72C15A508 Windows.UI.Xaml.Controls.Grid#HCOuterBorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351741A8 1C73517C848 Windows.UI.Xaml.Controls.Grid#BorderGrid at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CCC69B8 1C72CCC7620 Windows.UI.Xaml.Controls.Grid#RootGrid at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352079D0 1C735207388 Cortana.UI.Views.QueryFormulationControl#QueryFormulation at 12.0,87.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0148 1C735218F28 Windows.UI.Xaml.Controls.Border#HCBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35068 1C7351741A8 Windows.UI.Xaml.Controls.Border#AppBorder at 12.0,12.0 size 776.0x726.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36148 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentAppBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF36508 1C7351741A8 Windows.UI.Xaml.Controls.Border#LayerBorder at 13.0,13.0 size 774.0x772.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF35BA8 1C7351741A8 Windows.UI.Xaml.Controls.Border#AccentLayerBorder at 12.0,12.0 size 0.0x0.0 vis 1 m 1,1,1,1 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CF357E8 1C7351741A8 Windows.UI.Xaml.Controls.Border#dropshadow at 12.0,12.0 size 776.0x774.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7352F7610 1C72CCC69B8 Cortana.UI.Views.CortanaRichSearchBox#SearchTextBox at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FDAE8 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#SearchGlyphContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 16,12,0,12 W 16 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C73523B7A8 1C72CCC69B8 Windows.UI.Xaml.Controls.FontIcon#SearchBoxOnTaskbarSearchGlyph at 36.0,45.0 size 0.0x0.0 vis 1 m 16,8,12,8 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72C1F9E60 1C72CCC69B8 Microsoft.UI.Xaml.Controls.AnimatedIcon#SearchIconPlayer at 52.0,53.0 size 16.0x16.0 vis 0 m 16,8,12,8 W 16 H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FE028 1C72CCC69B8 Windows.UI.Xaml.Controls.Button#ClearButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,-2,0 W -nan(ind) H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C735206F48 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#GleamContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W 0 H 32 va 3 ha 3
+SearchHost.exe: ~1C735206B08 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamContainer at 764.0,45.0 size 0.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C7352068E8 1C72CCC69B8 Windows.UI.Xaml.Controls.Grid#SubmitButtonContainer at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735207C08 1C7352079D0 Windows.UI.Xaml.Controls.Grid# at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217C08 1C7352F7610 Windows.UI.Xaml.Controls.Grid# at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735218AE8 1C72C1F9E60 Windows.UI.Xaml.Controls.Grid# at 52.0,53.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351FED48 1C735206F48 Windows.UI.Xaml.Controls.Button#GleamButton at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H 40 va 1 ha 0
+SearchHost.exe: ~1C7352166C8 1C735206B08 Windows.UI.Xaml.Controls.Grid#SearchBoxOnTaskbarGleamImageContainer at 764.0,45.0 size 0.0x0.0 vis 1 m 1,3,3,3 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7351FEAA8 1C7352068E8 Windows.UI.Xaml.Controls.Button#SubmitButton at 36.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W 40 H -nan(ind) va 3 ha 0
+SearchHost.exe: ~1C7352077C8 1C735207C08 Windows.UI.Xaml.Controls.Grid#QueryFormulationCUIAppView at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7353A75E0 1C735207C08 Cortana.UI.Views.HostedWebView2Control#QueryFormulationHostedWebView2 at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7359FA328 1C735217C08 Windows.UI.Xaml.Controls.Border#BorderElement at 36.0,45.0 size 728.0x32.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735186EB8 1C735217C08 Windows.UI.Xaml.Controls.ScrollViewer#ContentElement at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C72CCE33F8 1C735217C08 Windows.UI.Xaml.Controls.TextBlock#PlaceholderTextContentPresenter at 36.0,45.0 size 0.0x0.0 vis 1 m 0,0,0,1 W -nan(ind) H -nan(ind) va 1 ha 3
+SearchHost.exe: ~1C7350FF448 1C735218AE8 Windows.UI.Xaml.Shapes.Path# at 52.0,53.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73537EA18 1C7352166C8 Windows.UI.Xaml.Controls.Image#SearchBoxOnTaskbarGleamImage at 764.0,45.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H 26 va 3 ha 3
+SearchHost.exe: ~1C735219588 1C7353A75E0 Windows.UI.Xaml.Controls.Grid#WebViewGrid at 12.0,87.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CDA0508 1C735186EB8 Windows.UI.Xaml.Controls.Border#Root at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EDD28 1C72CDA0508 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7351F2D28 1C7381EDD28 Windows.UI.Xaml.Controls.ScrollContentPresenter#ScrollContentPresenter at 80.0,51.0 size 668.0x19.0 vis 0 m 44,0,16,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381EF488 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 728.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735217388 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735219368 1C7381EDD28 Windows.UI.Xaml.Controls.Grid# at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C72CAAFBA8 1C7381EDD28 Windows.UI.Xaml.Controls.Border#ScrollBarSeparator at 36.0,51.0 size 0.0x0.0 vis 1 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C73523B3C8 1C7351F2D28 Windows.UI.Xaml.Internal.TextBoxView# at 80.0,51.0 size 668.0x19.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C735177398 1C735217388 Windows.UI.Xaml.Controls.Primitives.ScrollBar#VerticalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 2
+SearchHost.exe: ~1C73518A688 1C735219368 Windows.UI.Xaml.Controls.Primitives.ScrollBar#HorizontalScrollBar at 36.0,51.0 size 0.0x0.0 vis 0 m 0,0,0,0 W -nan(ind) H -nan(ind) va 3 ha 3
+SearchHost.exe: ~1C7381FE998 1C73523B3C8 Windows.UI.Xaml.Shapes.Rectangle# at 80.0,51.0 size 1.0x19.0 vis 1 m 0,0,0,0 W 1 H 19 va 0 ha 0
+SearchHost.exe: Элементов 58, изменено 17, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 333, изменено 9, ошибок 0, код 00000000
+SearchHost.exe: Элементов 58, изменено 0, ошибок 0, код 00000000
+SearchHost.exe: Всё как было, помощник выгружен
