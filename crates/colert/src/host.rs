@@ -1,0 +1,185 @@
+//! Всё, что живёт дольше окна: хранилище, запущенные моды, фоновые задачи.
+
+use colert_core::catalog::{Base, Catalog};
+use colert_core::compiler::Compiler;
+use colert_core::drafts::Drafts;
+use colert_core::source::{Kind, Mod};
+use colert_core::store::{Installed, Source, Store};
+use colert_core::supervisor::{Launch, Supervisor};
+use colert_core::{Error, Result};
+use eframe::egui::Context;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::Sender;
+use std::sync::{Arc, Mutex, MutexGuard};
+
+pub const MOD_FLAG: &str = "--run";
+/// Владелец репозиториев каталога на GitHub. Задаётся при сборке.
+const OWNER: &str = match option_env!("COLERT_OWNER") {
+    Some(owner) => owner,
+    None => "",
+};
+
+pub enum Message {
+    Catalog(Kind, Catalog),
+    CatalogFailed { kind: Kind, why: String, cached: Option<Catalog> },
+    CatalogsLoaded,
+    Icon(String, Vec<u8>),
+    /// Код проверен, ждём решения пользователя.
+    Candidate(Box<Mod>, Source),
+    Progress { id: String, text: String },
+    /// Работа над модом закончена.
+    Done { id: String, result: Result<String> },
+    Failed(Error),
+}
+
+type Window = Arc<Mutex<Option<Context>>>;
+
+pub struct Host {
+    pub home: PathBuf,
+    pub supervisor: Supervisor,
+    pub drafts: Drafts,
+    compiler: Compiler,
+    store: Mutex<Store>,
+    window: Window,
+    quit: AtomicBool,
+}
+
+impl Host {
+    pub fn new() -> Result<Self> {
+        let home = home_dir()?;
+        let store = Mutex::new(Store::open(&home)?);
+        let window = Window::default();
+        let for_watch = window.clone();
+        let supervisor = Supervisor::new(move || {
+            if let Some(ctx) = &*for_watch.lock().unwrap() {
+                ctx.request_repaint();
+            }
+        });
+        Ok(Self {
+            supervisor,
+            drafts: Drafts::new(&home),
+            compiler: Compiler::new(&home),
+            store,
+            window,
+            quit: AtomicBool::new(false),
+            home,
+        })
+    }
+
+    pub fn store(&self) -> MutexGuard<'_, Store> {
+        self.store.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    pub fn set_window(&self, ctx: Option<Context>) {
+        *self.window.lock().unwrap() = ctx;
+    }
+
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn window_open(&self) -> bool {
+        self.window.lock().unwrap().is_some()
+    }
+
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn request_quit(&self) {
+        self.quit.store(true, Ordering::SeqCst);
+        if let Some(ctx) = &*self.window.lock().unwrap() {
+            ctx.send_viewport_cmd(eframe::egui::ViewportCommand::Close);
+            ctx.request_repaint();
+        }
+    }
+
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn quitting(&self) -> bool {
+        self.quit.load(Ordering::SeqCst)
+    }
+
+    pub fn log_path(&self, id: &str) -> PathBuf {
+        self.store().data_dir(id).join("output.log")
+    }
+
+    pub fn start(&self, m: &Installed) -> Result<()> {
+        let launch = Launch {
+            id: m.header.id.clone(),
+            program: std::env::current_exe()?,
+            args: vec![MOD_FLAG.into(), m.dll().into()],
+            data: self.store().data_dir(&m.header.id),
+        };
+        self.supervisor.start(launch)
+    }
+
+    pub fn start_enabled(&self) {
+        let mods = self.store().list();
+        for m in mods.iter().filter(|m| m.record.enabled) {
+            let _ = self.start(m); // ошибка видна в списке модов
+        }
+    }
+
+    pub fn load_catalogs(&self, tx: &Sender<Message>) {
+        for kind in Kind::ALL {
+            let cache = self.home.join(format!("{}.json", kind.repository()));
+            // Папка на диске вместо GitHub: чтобы проверить каталог до публикации.
+            let base = match std::env::var_os("COLERT_CATALOG") {
+                Some(dir) => Base::Dir(PathBuf::from(dir).join(kind.repository())),
+                None if OWNER.is_empty() => {
+                    let why = "Эта сборка не знает, чей каталог открывать. Соберите её с переменной COLERT_OWNER.".into();
+                    let _ = tx.send(Message::CatalogFailed { kind, why, cached: None });
+                    continue;
+                }
+                None => Base::github(OWNER, kind),
+            };
+            let _ = tx.send(match Catalog::load(base.clone(), kind, &cache) {
+                Ok(catalog) => Message::Catalog(kind, catalog),
+                Err(e) => {
+                    let cached = Catalog::from_cache(base, kind, &cache);
+                    Message::CatalogFailed { kind, why: format!("{e:#}"), cached }
+                }
+            });
+        }
+        let _ = tx.send(Message::CatalogsLoaded);
+    }
+
+    /// Компилирует и ставит мод. Прежняя версия работает, пока новая не собралась.
+    pub fn install(
+        &self,
+        m: &Mod,
+        source: Source,
+        icon: Option<Vec<u8>>,
+        run: bool,
+        progress: &dyn Fn(&str),
+    ) -> Result<String> {
+        let h = &m.header;
+        let staged = self.store().stage(&h.id)?;
+        let built = self.compiler.build(m, &staged, progress);
+        if let Err(e) = built {
+            let _ = std::fs::remove_dir_all(&staged);
+            return Err(e);
+        }
+        if let Some(png) = icon {
+            std::fs::write(staged.join("icon.png"), png)?;
+        }
+        let updated = self.store().get(&h.id).is_some();
+        self.supervisor.stop(&h.id);
+        let result = self.store().commit(m, &staged, source);
+        // При ошибке на месте осталась прежняя версия, возвращаем её в строй.
+        let current = self.store().get(&h.id);
+        let started = match &current {
+            Some(p) if p.record.enabled || run => self.start(p),
+            _ => Ok(()),
+        };
+        result?;
+        started?;
+        Ok(format!("{} {}: {}", h.name, h.version, if updated { "обновлено" } else { "установлено" }))
+    }
+}
+
+fn home_dir() -> Result<PathBuf> {
+    if let Some(dir) = std::env::var_os("COLERT_HOME") {
+        return Ok(dir.into());
+    }
+    #[cfg(windows)]
+    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+    #[cfg(not(windows))]
+    let base = std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share"));
+    base.map(|b| b.join("Colert")).ok_or_else(|| Error::msg("Не найдена папка пользователя"))
+}

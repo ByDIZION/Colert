@@ -1,0 +1,42 @@
+name: Сборка
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      # Каталог берётся из colert-plugins и colert-utilities того же владельца.
+      COLERT_OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked -p colert-core
+      - run: cargo build --locked --release
+      - name: Собрать архив
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory Colert | Out-Null
+          Copy-Item target/release/colert.exe, LICENSE Colert
+          Compress-Archive Colert Colert-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Colert-windows
+          path: Colert
+      - name: Скомпилировать и запустить пробный плагин
+        shell: pwsh
+        run: |
+          $env:COLERT_EXE = "$PWD/target/release/colert.exe"
+          cargo test --locked -p colert-core -- --ignored
+      - name: Выпуск
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME Colert-windows.zip --generate-notes

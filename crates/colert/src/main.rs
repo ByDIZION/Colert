@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+mod dev;
+mod host;
+mod theme;
+mod ui;
+#[cfg(win)]
+mod win;
+
+use eframe::egui;
+use host::Host;
+use std::sync::Arc;
+
+pub const TITLE: &str = "Colert";
+
+fn main() {
+    let args: Vec<_> = std::env::args_os().collect();
+    if let [_, flag, dll] = &args[..] {
+        if flag == host::MOD_FLAG {
+            std::process::exit(run_mod(dll.as_ref()));
+        }
+    }
+    let background = std::env::args().any(|a| a == "--background");
+
+    #[cfg(win)]
+    if !win::claim_single_instance(!background) {
+        return;
+    }
+
+    let host = match Host::new() {
+        Ok(host) => Arc::new(host),
+        Err(e) => {
+            fail(&format!("{e:#}"));
+            return;
+        }
+    };
+    host.start_enabled();
+
+    #[cfg(win)]
+    {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let tray_host = host.clone();
+        win::start_tray(move |event| {
+            match event {
+                win::TrayEvent::Open if tray_host.window_open() => win::focus_window(TITLE),
+                win::TrayEvent::Quit => {
+                    if tray_host.window_open() {
+                        win::focus_window(TITLE); // свёрнутое окно не обработает просьбу закрыться
+                    }
+                    tray_host.request_quit();
+                    let _ = tx.send(event);
+                }
+                win::TrayEvent::Open => drop(tx.send(event)),
+            }
+        });
+        // Закрытое окно выгружается целиком. Моды и трей продолжают работать.
+        let mut show = !background;
+        while !host.quitting() {
+            if show {
+                run_window(&host);
+                // Щелчки, пришедшие, пока окно было открыто, уже не нужны.
+                while rx.try_recv().is_ok() {}
+                if host.quitting() {
+                    break;
+                }
+            }
+            show = rx.recv() == Ok(win::TrayEvent::Open);
+        }
+    }
+    #[cfg(not(win))]
+    if !background {
+        run_window(&host);
+    }
+
+    host.supervisor.stop_all();
+}
+
+#[cfg(win)]
+fn run_mod(dll: &std::path::Path) -> i32 {
+    win::run_mod(dll)
+}
+
+/// Моды собраны для Windows. В других системах процесс только изображает работу, чтобы проверить интерфейс.
+#[cfg(not(win))]
+fn run_mod(dll: &std::path::Path) -> i32 {
+    eprintln!("{}: работает только в Windows", dll.display());
+    let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+    0
+}
+
+fn run_window(host: &Arc<Host>) {
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/colert.png")).unwrap_or_default();
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title(TITLE)
+            .with_icon(icon)
+            .with_inner_size([1100.0, 700.0])
+            .with_min_inner_size([860.0, 520.0])
+            .with_drag_and_drop(true),
+        centered: true,
+        ..Default::default()
+    };
+    let for_app = host.clone();
+    let result = eframe::run_native(TITLE, options, Box::new(move |cc| Ok(Box::new(ui::App::new(cc, for_app)))));
+    host.set_window(None);
+    if let Err(e) = result {
+        fail(&format!("Не удалось открыть окно: {e}"));
+    }
+}
+
+fn fail(text: &str) {
+    eprintln!("{text}");
+    rfd::MessageDialog::new().set_title(TITLE).set_description(text).set_level(rfd::MessageLevel::Error).show();
+}
