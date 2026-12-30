@@ -335,7 +335,7 @@ LRESULT CALLBACK Proc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
             return 0;
         case WM_TIMER:
             KillTimer(window, 1);
-            Apply(g_colors);
+            if (!g_quitting) Apply(g_colors);
             return 0;
         case WM_ERASEBKGND:
             return 1;
@@ -419,7 +419,7 @@ DWORD WINAPI Work(void* ready) {
         const int w = r.right - r.left, h = r.bottom - r.top;
         SetWindowPos(g_window, nullptr, (screen.rcWork.left + screen.rcWork.right - w) / 2,
                      max<LONG>(screen.rcWork.top, (screen.rcWork.top + screen.rcWork.bottom - h) / 2), w, h, SWP_NOZORDER | SWP_NOACTIVATE);
-        Apply(g_colors);
+        SetTimer(g_window, 1, 10, nullptr);  // цвета сменим, когда окно уже отвечает: о них узнают все окна сразу
     }
     SetEvent(ready);
     MSG message;

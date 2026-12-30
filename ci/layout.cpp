@@ -5359,7 +5359,14 @@ void Draw(HDC dc) {
         const int side = S(18), top = (r.top + r.bottom - side) / 2;
         const bool on = On(i);
         Round(dc, { r.left, top, r.left + side, top + side }, on ? kAccent : kRaised, line(1 + i, on), 4);
-        if (on) Write(dc, L"\x2713", { r.left, top - S(1), r.left + side, top + side - S(1) }, 14, FW_BOLD, kOnAccent, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+        if (on) {
+            const HPEN pen = CreatePen(PS_SOLID, S(2), kOnAccent);
+            const HGDIOBJ old = SelectObject(dc, pen);
+            const POINT mark[] = { { r.left + S(4), top + S(9) }, { r.left + S(8), top + S(13) }, { r.left + S(14), top + S(5) } };
+            Polyline(dc, mark, 3);
+            SelectObject(dc, old);
+            DeleteObject(pen);
+        }
         r.left += S(28);
         Write(dc, English() ? g_options[i].en : g_options[i].ru, r, 14, FW_NORMAL, 1 + i == g_focusZone ? kAccent : kTextColor);
     }
@@ -5368,7 +5375,7 @@ void Draw(HDC dc) {
     RECT r = Zone(kOptionCount + 1);
     Round(dc, r, kRaised, line(kOptionCount + 1));
     r.left += S(12);
-    Write(dc, program.empty() ? std::wstring(T(L"Напечатайте что-нибудь в программе, и её можно будет добавить сюда", L"Type in a program and you can add it here"))
+    Write(dc, program.empty() ? std::wstring(T(L"Напечатайте что-нибудь в программе, чтобы добавить её", L"Type in a program and you can add it here"))
                               : std::wstring(T(L"Не исправлять в ", L"Do not fix in ")) + program, r, 14, FW_NORMAL, program.empty() ? kMuted : kTextColor);
     const auto exceptions = Exceptions();
     for (int i = 0; i < kRows; i++) {

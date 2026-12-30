@@ -131,7 +131,7 @@ fn create_shortcut(link: &Path, exe: &Path) -> Result<(), String> {
 }
 
 /// Стирает всё. `home` это папка с плагинами, их настройками и компилятором.
-pub fn uninstall(home: &Path, args: &[String]) -> i32 {
+pub fn uninstall(home: &Path, args: &[std::ffi::OsString]) -> i32 {
     let has = |flag: &str| args.iter().any(|a| a == flag);
     let (quiet, sure) = (has(QUIET), has(YES) || has(QUIET));
     let say = |text: String, level| {

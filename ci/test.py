@@ -90,7 +90,16 @@ def layout():
     shot('l-win2'); u.ShowWindow(h,0)
     q=subprocess.Popen('notepad'); wait(4); nh=u.GetForegroundWindow(); u.PostMessageW(nh,0x50,0,EN); wait(.5); typ('ghbdtn rfr ltkf hello '); wait(.6); shot('l-notepad'); subprocess.run(['taskkill','/F','/IM','notepad.exe'],capture_output=True)
     p.stdin.write(b'open\n'); p.stdin.flush(); wait(2); click(h,100,502,1); shot('l-win3'); stop(p,'layout')
-one(paper); one(app); 
+def setup():
+    def press(x,y,t=2):
+        q=W.POINT(x,y); u.ClientToScreen(H,ctypes.byref(q)); u.SetForegroundWindow(H); u.SetCursorPos(q.x,q.y); wait(.4); u.mouse_event(2,0,0,0,0); wait(.1); u.mouse_event(4,0,0,0,0); wait(t)
+    L=os.environ['LOCALAPPDATA']; A=os.environ['APPDATA']; R=r'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Colert'
+    spots=[L+r'\Programs\Colert',L+r'\Colert',os.environ['TEMP']+r'\Colert',A+r'\Microsoft\Windows\Start Menu\Programs\Colert.lnk']
+    press(787,407,12); shot('c-installed'); say('установлено',[os.path.exists(x) for x in spots],subprocess.run(['reg','query',R],capture_output=True,text=True).stdout[:900])
+    e=L+r'\Programs\Colert\colert.exe'; u.keybd_event(0x5B,0,0,0); u.keybd_event(0x5B,0,2,0); wait(3); shot('c-start'); key(ESC)
+    t=time.time(); say('удаление',subprocess.run([e,'--uninstall','--quiet']).returncode,round(time.time()-t,1)); wait(8)
+    say('осталось',[os.path.exists(x) for x in spots],subprocess.run(['reg','query',R],capture_output=True,text=True).returncode,pids('colert')); shot('c-gone')
+one(paper); one(app); one(setup); 
 u.ShowWindow(u.FindWindowW(None,'Colert'),0)
 for f in (layout,selection,old,new,menus,folder,cat,filee): one(f)
 crashes()

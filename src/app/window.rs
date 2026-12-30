@@ -20,6 +20,8 @@ const FRAME: Duration = Duration::from_millis(16);
 pub enum Event {
     Repaint(Instant),
     Reader(accesskit_winit::Event),
+    /// Окно уничтожено, можно выходить.
+    Gone,
 }
 
 impl From<accesskit_winit::Event> for Event {
@@ -52,9 +54,6 @@ impl Screen {
         });
         let mut runner = Runner { ctx, proxy, look, make: Some(make), live: None, next: None, last: None, error: None };
         let done = self.events.run_app_on_demand(&mut runner).map_err(|e| e.to_string());
-        if let Some(live) = &mut runner.live {
-            live.app.closing();
-        }
         match runner.error {
             Some(error) => Err(error),
             None => done,
@@ -153,9 +152,20 @@ impl<F: FnOnce(&egui::Context) -> App> Runner<F> {
             live.window.focus_window();
         }
         if live.info.events.contains(&ViewportEvent::Close) {
-            events.exit();
+            self.close(events);
         }
         Ok(())
+    }
+
+    /// Windows уничтожает окно, пока цикл ещё работает, поэтому выходим не сразу, а следующим событием.
+    fn close(&mut self, events: &ActiveEventLoop) {
+        let Some(mut live) = self.live.take() else { return };
+        live.window.set_visible(false);
+        live.app.closing();
+        drop(live);
+        if self.proxy.send_event(Event::Gone).is_err() {
+            events.exit();
+        }
     }
 
     fn plan(&mut self, when: Instant) {
@@ -166,6 +176,7 @@ impl<F: FnOnce(&egui::Context) -> App> Runner<F> {
     fn check(&mut self, events: &ActiveEventLoop, result: Result<(), String>) {
         if let Err(error) = result {
             self.error = Some(error);
+            self.close(events);
             events.exit();
         }
     }
@@ -177,8 +188,9 @@ impl<F: FnOnce(&egui::Context) -> App> ApplicationHandler<Event> for Runner<F> {
         self.check(events, result);
     }
 
-    fn user_event(&mut self, _: &ActiveEventLoop, event: Event) {
+    fn user_event(&mut self, events: &ActiveEventLoop, event: Event) {
         match event {
+            Event::Gone => events.exit(),
             Event::Repaint(when) => self.plan(when),
             Event::Reader(event) => {
                 let Some(live) = &mut self.live else { return };
@@ -199,7 +211,7 @@ impl<F: FnOnce(&egui::Context) -> App> ApplicationHandler<Event> for Runner<F> {
                 let result = self.paint(events);
                 return self.check(events, result);
             }
-            WindowEvent::CloseRequested => return events.exit(),
+            WindowEvent::CloseRequested => return self.close(events),
             _ => {}
         }
         if live.input.on_window_event(&live.window, &event).repaint {

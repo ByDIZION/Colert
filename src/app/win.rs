@@ -8,7 +8,7 @@ use windows_sys::core::PCWSTR;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
 use windows_sys::Win32::System::Registry::*;
-use windows_sys::Win32::System::Threading::{CreateMutexW, OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
+use windows_sys::Win32::System::Threading::{CreateMutexW, GetCurrentThreadId, OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
 use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -50,6 +50,33 @@ pub fn claim_single_instance(show_other: bool) -> bool {
             }
         }
         false
+    }
+}
+
+pub fn thread_id() -> u32 {
+    unsafe { GetCurrentThreadId() }
+}
+
+pub fn wake(thread: u32) {
+    unsafe { PostThreadMessageW(thread, WM_NULL, 0, 0) };
+}
+
+/// Ждёт события и всё это время отвечает Windows: у потока остаются скрытые окна, и если бы они молчали,
+/// другие программы замирали бы на каждом сообщении для всех окон.
+pub fn wait<T>(events: &std::sync::mpsc::Receiver<T>) -> Option<T> {
+    loop {
+        match events.try_recv() {
+            Ok(event) => return Some(event),
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => return None,
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+        }
+        unsafe {
+            let mut message: MSG = std::mem::zeroed();
+            if GetMessageW(&mut message, null_mut(), 0, 0) <= 0 {
+                return None;
+            }
+            DispatchMessageW(&message);
+        }
     }
 }
 

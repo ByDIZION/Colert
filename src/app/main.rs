@@ -82,6 +82,7 @@ fn main() {
     {
         let (tx, rx) = std::sync::mpsc::channel();
         let tray_host = host.clone();
+        let main = win::thread_id();
         win::start_tray(move |event| {
             match event {
                 win::TrayEvent::Open if tray_host.window_open() => win::focus_window(TITLE),
@@ -91,8 +92,12 @@ fn main() {
                     }
                     tray_host.request_quit();
                     let _ = tx.send(event);
+                    win::wake(main);
                 }
-                win::TrayEvent::Open => drop(tx.send(event)),
+                win::TrayEvent::Open => {
+                    let _ = tx.send(event);
+                    win::wake(main);
+                }
             }
         });
         // Закрытое окно выгружается целиком. Моды и трей продолжают работать.
@@ -106,7 +111,7 @@ fn main() {
                     break;
                 }
             }
-            show = rx.recv() == Ok(win::TrayEvent::Open);
+            show = win::wait(&rx) == Some(win::TrayEvent::Open);
         }
     }
     #[cfg(not(win))]
