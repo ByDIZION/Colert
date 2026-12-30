@@ -57,7 +57,40 @@ def other(n,exe,secs):
     p=run(n); wait(12); say('again',p.poll(),pids("'"+exe+"'")); p.kill(); wait(3); say('after kill',pids("'"+exe+"'"))
 def cat(): other('cat','Cat Cursor',14)
 def filee(): other('filee','Filee',60)
+
+class KI(ctypes.Structure): _fields_=[('vk',W.WORD),('scan',W.WORD),('flags',W.DWORD),('time',W.DWORD),('extra',ctypes.c_size_t)]
+def tap(vk,shift=False,t=.03):
+    if shift: u.keybd_event(0xA0,0x2A,0,0)
+    sc=u.MapVirtualKeyW(vk,0); u.keybd_event(vk,sc,0,0); wait(.015); u.keybd_event(vk,sc,2,0)
+    if shift: u.keybd_event(0xA0,0x2A,2,0)
+    wait(t)
+KEYS={' ':0x20,',':0xBC,'.':0xBE,'/':0xBF,';':0xBA,"'":0xDE,'[':0xDB,']':0xDD,'`':0xC0}
+def typ(text,t=.03):
+    for ch in text:
+        if ch=='<': tap(8,t=t); continue
+        if ch=='^': u.keybd_event(0xA0,0x2A,0,0); wait(.03); u.keybd_event(0xA0,0x2A,2,0); wait(.05); u.keybd_event(0xA0,0x2A,0,0); wait(.03); u.keybd_event(0xA0,0x2A,2,0); wait(.6); continue
+        if ch=='?': tap(0xBF,True,t); continue
+        if ch=='!': tap(0x31,True,t); continue
+        tap(KEYS.get(ch) or ord(ch.upper()),ch.isupper(),t)
+def layout():
+    say(subprocess.run(['powershell','-c','Get-WinUserLanguageList | % LanguageTag'],capture_output=True,text=True).stdout)
+    p=run('layout'); wait(3); shot('l-win'); h=win('ColertLayoutSwitcher')
+    e=u.FindWindowExW(h,None,'Edit',None); n=ctypes.create_unicode_buffer(500)
+    tid=u.GetWindowThreadProcessId(h,None); u.GetKeyboardLayout.restype=ctypes.c_void_p
+    def lay(x): u.PostMessageW(e,0x50,0,x); wait(.4)
+    def case(name,text,start,want,t=.03):
+        u.SendMessageW(e,12,0,ctypes.c_wchar_p('')); u.SetForegroundWindow(h); u.SetFocus(e); lay(start); typ(text,t); wait(.5); u.SendMessageW(e,13,500,n); say('OK ' if n.value==want else 'BAD',name,repr(text),repr(n.value),repr(want),hex(u.GetKeyboardLayout(tid) or 0))
+    EN,RU=0x04090409,0x04190419
+    case('ru','ghbdtn ',EN,'привет '); case('en','hello ',RU,'hello '); case('phrase','z gjitk ljvjq ',EN,'я пошел домой '); case('cap','Ghbdtn? rfr ltkf? ',EN,'Привет, как дела, ')
+    case('keep','hello world this is fine ',EN,'hello world this is fine '); case('keepru','ghbdtn vbh ',RU,'привет мир '); case('undo','ghbdtn ^',EN,'ghbdtn '); case('learned','ghbdtn ',EN,'ghbdtn ')
+    case('manual','abc^',EN,'фис'); case('manual2','abc^^',EN,'abc'); case('case','GHbdtn ',RU,'Привет '); case('typo','cltcm ',RU,'здесь '); case('bs','hello <<',RU,'hell'); case('retype','ujhjl <<<<<<',EN,'')
+    typ('ujhjl ') ; wait(.5); u.SendMessageW(e,13,500,n); say('retype',repr(n.value))
+    case('fast','ntrcn gjitk ,scnhj b ,tp jib,jr ',EN,'текст пошел быстро и без ошибок ',0); case('mix','ntrcn windows lkz google ',EN,'текст windows для google ')
+    case('digits','abc123 C3PO qwe1 ',EN,'abc123 C3PO qwe1 ')
+    shot('l-win2'); u.ShowWindow(h,0)
+    q=subprocess.Popen('notepad'); wait(4); nh=u.GetForegroundWindow(); u.PostMessageW(nh,0x50,0,EN); wait(.5); typ('ghbdtn rfr ltkf hello '); wait(.6); shot('l-notepad'); subprocess.run(['taskkill','/F','/IM','notepad.exe'],capture_output=True)
+    p.stdin.write(b'open\n'); p.stdin.flush(); wait(2); click(h,100,502,1); shot('l-win3'); stop(p,'layout')
 one(paper); one(app); 
 u.ShowWindow(u.FindWindowW(None,'Colert'),0)
-for f in (selection,old,new,menus,folder,cat,filee): one(f)
+for f in (layout,selection,old,new,menus,folder,cat,filee): one(f)
 crashes()

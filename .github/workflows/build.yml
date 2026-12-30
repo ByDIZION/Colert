@@ -23,11 +23,13 @@ jobs:
           python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/file-explorer.cpp -o ci/file-explorer.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
           python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/cat.cpp -o ci/cat.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
           python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/filee.cpp -o ci/filee.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/layout.cpp -o ci/layout.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt -lwinmm -ladvapi32
       - shell: pwsh
         timeout-minutes: 22
         continue-on-error: true
         run: |
           $k="HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord; Set-ItemProperty $k EnableTransparency 1 -Type DWord
+          Set-WinUserLanguageList en-US,ru-RU -Force
           Set-DisplayResolution -Width 1920 -Height 1080 -Force; Stop-Process -Name explorer -Force; Start-Sleep 12
           $env:PYTHONUTF8=1; python ci/test.py 2>&1 | Tee-Object ci/out8/all.txt
       - if: always()
