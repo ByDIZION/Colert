@@ -40,12 +40,14 @@ pub struct Settings {
     /// `ru`, `en` или пусто: как в системе.
     pub language: String,
     pub look: Look,
+    /// Предложение установить программу уже показывали.
+    pub install_offered: bool,
     pub mods: BTreeMap<String, Record>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { workshop: true, language: String::new(), look: Look::Auto, mods: BTreeMap::new() }
+        Self { workshop: true, language: String::new(), look: Look::Auto, install_offered: false, mods: BTreeMap::new() }
     }
 }
 
@@ -62,6 +64,12 @@ impl Installed {
     pub fn dll(&self) -> PathBuf {
         self.dir.join("main.dll")
     }
+}
+
+/// Язык из настроек без открытия хранилища.
+pub fn language(home: &Path) -> String {
+    let text = fs::read_to_string(home.join("settings.json")).unwrap_or_default();
+    serde_json::from_str::<Settings>(&text).map(|s| s.language).unwrap_or_default()
 }
 
 pub struct Store {

@@ -1,6 +1,6 @@
 //! Раздел каталога: репозиторий, где у каждого плагина или утилиты своя папка, а в `index.json` список и хеши.
 
-use crate::source::{valid_id, Kind, Mod, MAX_SOURCE};
+use crate::source::{valid_id, Kind, Mod, Translations, Words, MAX_SOURCE};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -32,9 +32,21 @@ pub struct Entry {
     /// История версий, формат в модуле `changes`.
     #[serde(default)]
     pub changes: String,
+    #[serde(default)]
+    pub translations: Translations,
 }
 
 impl Entry {
+    pub fn words(&self, lang: &str) -> Words {
+        let original = Words {
+            name: self.name.clone(),
+            summary: self.summary.clone(),
+            description: self.description.clone(),
+            changes: self.changes.clone(),
+        };
+        Words::pick(original, &self.translations, lang)
+    }
+
     fn file(&self, name: &str) -> String {
         format!("{}/{}/{name}", self.kind.folder(), self.id)
     }
@@ -108,7 +120,8 @@ impl Catalog {
     }
 
     pub fn search(&self, query: &str) -> Vec<&Entry> {
-        let words: Vec<String> = query.to_lowercase().split_whitespace().map(str::to_owned).collect();
+        // Каждое слово пробуем и так, как его набрали бы в другой раскладке: «ифееукн» это battery.
+        let words: Vec<[String; 2]> = query.to_lowercase().split_whitespace().map(|w| [w.to_owned(), other_layout(w)]).collect();
         let mut found: Vec<(u32, &Entry)> = self
             .index
             .items
@@ -207,22 +220,32 @@ fn parse_index(bytes: &[u8], kind: Kind) -> Result<Index> {
 }
 
 /// Каждое слово запроса должно где-то найтись. Совпадение в названии важнее.
-fn score(e: &Entry, words: &[String]) -> Option<u32> {
-    let name = e.name.to_lowercase();
-    let near = format!("{} {} {}", e.summary, e.tags.join(" "), e.id).to_lowercase();
-    let far = format!("{} {}", e.author, e.description).to_lowercase();
-    words.iter().try_fold(0, |sum, w| {
-        let points = if name.starts_with(w.as_str()) {
+fn score(e: &Entry, words: &[[String; 2]]) -> Option<u32> {
+    let all = |get: fn(&Words) -> &str| e.translations.values().map(get).collect::<Vec<_>>().join("\n");
+    let name = format!("{}\n{}", e.name, all(|w| &w.name)).to_lowercase();
+    let near = format!("{} {} {} {}", e.summary, e.tags.join(" "), e.id, all(|w| &w.summary)).to_lowercase();
+    let far = format!("{} {} {}", e.author, e.description, all(|w| &w.description)).to_lowercase();
+    let points = |w: &str| {
+        if name.lines().any(|n| n.starts_with(w)) {
             8
-        } else if name.contains(w.as_str()) {
+        } else if name.contains(w) {
             5
-        } else if near.contains(w.as_str()) {
+        } else if near.contains(w) {
             2
-        } else if far.contains(w.as_str()) {
-            1
         } else {
-            return None;
-        };
-        Some(sum + points)
+            u32::from(far.contains(w))
+        }
+    };
+    words.iter().try_fold(0, |sum, [typed, meant]| match points(typed).max(points(meant)) {
+        0 => None,
+        found => Some(sum + found),
     })
+}
+
+/// То же слово, набранное в другой раскладке: русской вместо английской или наоборот.
+fn other_layout(word: &str) -> String {
+    const LATIN: &str = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
+    const RUSSIAN: &str = "йцукенгшщзхъфывапролджэячсмитьбюё";
+    let swap = |c: char, from: &str, to: &str| from.chars().position(|x| x == c).and_then(|i| to.chars().nth(i));
+    word.chars().map(|c| swap(c, LATIN, RUSSIAN).or_else(|| swap(c, RUSSIAN, LATIN)).unwrap_or(c)).collect()
 }

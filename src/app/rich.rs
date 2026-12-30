@@ -1,7 +1,7 @@
 //! Описание со ссылками: `[текст](https://адрес)`.
 
 use crate::theme::palette;
-use eframe::egui::{self, RichText};
+use egui::{self, RichText};
 
 pub fn show(ui: &mut egui::Ui, text: &str) {
     ui.scope(|ui| {

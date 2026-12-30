@@ -6,7 +6,7 @@ use crate::theme::palette;
 use crate::ui::{facts, primary, scroll, texture, App, Dialog};
 use colert_core::update::Update;
 use colert_core::Result;
-use eframe::egui::{self, Align, Layout, Margin, RichText, Stroke};
+use egui::{self, Align, Layout, Margin, RichText, Stroke};
 
 const GITHUB: &str = "https://github.com/ByDIZION/Colert";
 const DISCORD: &str = "https://discord.gg/6fXSvrYB5m";

@@ -1,6 +1,6 @@
 //! Цвета и шрифты.
 
-use eframe::egui::{self, Color32, FontFamily, FontId, Stroke, TextStyle, SystemTheme, Theme, ThemePreference};
+use egui::{self, Color32, FontFamily, FontId, Stroke, TextStyle, SystemTheme, Theme, ThemePreference};
 use colert_core::store::Look;
 
 #[derive(Clone, Copy)]

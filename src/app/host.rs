@@ -5,10 +5,10 @@ use colert_core::compiler::Compiler;
 use colert_core::drafts::Drafts;
 use colert_core::source::{Kind, Mod};
 use colert_core::store::{Installed, Source, Store};
-use colert_core::supervisor::{Launch, Supervisor};
+use colert_core::supervisor::{Launch, Status, Supervisor};
 use colert_core::update::{Channel, Update};
 use colert_core::{Error, Result};
-use eframe::egui::Context;
+use egui::Context;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
@@ -51,6 +51,8 @@ pub struct Host {
     window: Window,
     quit: AtomicBool,
     restart: AtomicBool,
+    /// Откуда запуститься снова. Пусто: оттуда же.
+    restart_path: Mutex<Option<PathBuf>>,
 }
 
 impl Host {
@@ -72,6 +74,7 @@ impl Host {
             window,
             quit: AtomicBool::new(false),
             restart: AtomicBool::new(false),
+            restart_path: Mutex::default(),
             home,
         })
     }
@@ -93,7 +96,7 @@ impl Host {
     pub fn request_quit(&self) {
         self.quit.store(true, Ordering::SeqCst);
         if let Some(ctx) = &*self.window.lock().unwrap() {
-            ctx.send_viewport_cmd(eframe::egui::ViewportCommand::Close);
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             ctx.request_repaint();
         }
     }
@@ -107,6 +110,26 @@ impl Host {
     pub fn request_restart(&self) {
         self.restart.store(true, Ordering::SeqCst);
         self.request_quit();
+    }
+
+    /// То же, но запускает программу из другого места.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub fn request_restart_from(&self, exe: PathBuf) {
+        *self.restart_path.lock().unwrap() = Some(exe);
+        self.request_restart();
+    }
+
+    pub fn restart_path(&self) -> Option<PathBuf> {
+        self.restart_path.lock().unwrap().clone()
+    }
+
+    /// Перезапускает работающие плагины: новый язык они узнают при запуске.
+    pub fn restart_running(&self) {
+        let mods = self.store().list();
+        for m in mods.iter().filter(|m| self.supervisor.status(&m.header.id) == Status::Running) {
+            self.supervisor.stop(&m.header.id);
+            let _ = self.start(m); // ошибка видна в списке модов
+        }
     }
 
     pub fn restarting(&self) -> bool {
@@ -236,7 +259,7 @@ impl Host {
         };
         result?;
         started?;
-        Ok(format!("{} {}: {}", h.name, h.version, if updated { "обновлено" } else { "установлено" }))
+        Ok(format!("{} {}: {}", h.words(crate::i18n::lang()).name, h.version, if updated { "обновлено" } else { "установлено" }))
     }
 }
 
@@ -252,7 +275,7 @@ fn channel() -> Result<Channel> {
     })
 }
 
-fn home_dir() -> Result<PathBuf> {
+pub fn home_dir() -> Result<PathBuf> {
     if let Some(dir) = std::env::var_os("COLERT_HOME") {
         return Ok(dir.into());
     }

@@ -59,6 +59,16 @@ fn reads_header() {
 }
 
 #[test]
+fn reads_translations() {
+    let code = text("demo", "1.0.0").replacen("*/\n", "*/\n/*colert-en\nname = \"Live battery\"\nsummary = \"Mouse charge\"\n*/\n", 1);
+    let h = Header::parse(&code).unwrap();
+    assert_eq!((h.words("en").summary.as_str(), h.words("en").description.as_str()), ("Mouse charge", "Подробно"));
+    assert_eq!(h.words("ru").name, "Battery Live");
+    assert!(sample("1").header.translations.is_empty());
+    assert!(Header::parse(&code.replace("colert-en", "colert-E")).is_err());
+}
+
+#[test]
 fn installs_updates_and_removes() {
     let home = tempfile::tempdir().unwrap();
     let mut store = Store::open(home.path()).unwrap();
@@ -96,7 +106,7 @@ fn catalog_searches_checks_hash_and_survives_offline() {
     fs::write(&file, m.text.as_bytes()).unwrap();
     let json = serde_json::json!({"format": 2, "items": [{
         "id": "demo", "name": "Battery Live", "version": "1.0.0", "kind": "plugin", "summary": "Заряд мышей",
-        "author": "dizion", "license": "MIT", "tags": ["батарея"], "sha256": m.sha256,
+        "author": "dizion", "license": "MIT", "tags": ["батарея"], "sha256": m.sha256, "translations": {"en": {"summary": "Mouse charge"}},
         "photos": [{"file": "1.png", "sha256": colert_core::sha256(b"photo")}]}]});
     fs::write(dir.path().join("index.json"), json.to_string()).unwrap();
     let cache = dir.path().join("cache.json");

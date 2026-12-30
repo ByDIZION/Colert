@@ -20,6 +20,7 @@ pub enum TrayEvent {
 
 const WM_TRAY: u32 = WM_APP + 1;
 const WM_SHOW: u32 = WM_APP + 2;
+const WM_LEAVE: u32 = WM_APP + 3;
 const CMD_OPEN: usize = 1;
 const CMD_QUIT: usize = 2;
 const TRAY_CLASS: &str = "ColertTray";
@@ -27,7 +28,7 @@ const TRAY_CLASS: &str = "ColertTray";
 static HANDLER: OnceLock<Box<dyn Fn(TrayEvent) + Send + Sync>> = OnceLock::new();
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
 
-fn wide(text: &str) -> Vec<u16> {
+pub fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }
 
@@ -49,6 +50,26 @@ pub fn claim_single_instance(show_other: bool) -> bool {
             }
         }
         false
+    }
+}
+
+/// Просит работающий Colert закрыться и ждёт. false, если он не послушался.
+pub fn close_running() -> bool {
+    unsafe {
+        let window = FindWindowW(wide(TRAY_CLASS).as_ptr(), null());
+        if window.is_null() {
+            return true;
+        }
+        let mut pid = 0;
+        GetWindowThreadProcessId(window, &mut pid);
+        let process = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
+        PostMessageW(window, WM_LEAVE, 0, 0);
+        if process.is_null() {
+            return false;
+        }
+        let closed = WaitForSingleObject(process, 60_000) == WAIT_OBJECT_0;
+        CloseHandle(process);
+        closed
     }
 }
 
@@ -166,6 +187,10 @@ unsafe extern "system" fn tray_proc(window: HWND, message: u32, w: WPARAM, l: LP
             _ => {}
         },
         WM_SHOW => send(TrayEvent::Open),
+        WM_LEAVE => {
+            Shell_NotifyIconW(NIM_DELETE, &icon_data(window));
+            send(TrayEvent::Quit);
+        }
         WM_COMMAND => match w & 0xffff {
             CMD_OPEN => send(TrayEvent::Open),
             CMD_QUIT => {
@@ -192,10 +217,18 @@ pub fn autostart() -> bool {
 }
 
 pub fn set_autostart(on: bool) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    write_autostart(on.then_some(&exe))
+}
+
+pub fn set_autostart_for(exe: &std::path::Path) -> Result<(), String> {
+    write_autostart(Some(exe))
+}
+
+fn write_autostart(exe: Option<&std::path::Path>) -> Result<(), String> {
     let (key, name) = (wide(RUN_KEY), wide("Colert"));
     let code = unsafe {
-        if on {
-            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        if let Some(exe) = exe {
             let command = wide(&format!("\"{}\" --background", exe.display()));
             let size = (command.len() * 2) as u32;
             RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr(), REG_SZ, command.as_ptr().cast(), size)

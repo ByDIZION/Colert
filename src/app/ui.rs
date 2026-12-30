@@ -13,7 +13,7 @@ use colert_core::store::{Installed, Look, Source};
 use colert_core::supervisor::Status;
 use colert_core::update::Update;
 use colert_core::Result;
-use eframe::egui::{self, Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, TextureHandle};
+use egui::{self, Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, TextureHandle};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender};
@@ -34,6 +34,12 @@ pub enum Dialog {
     Confirm { code: Box<Mod>, source: Source },
     Remove { id: String, name: String },
     RemoveCompiler,
+    /// Предложение установить программу.
+    #[cfg(windows)]
+    Setup,
+    /// Удаление самого Colert.
+    #[cfg(windows)]
+    Leave,
     RemoveDraft(String),
     /// История версий: название, список и версия, которая стоит сейчас.
     Changes { name: String, changes: Vec<Change>, current: Option<semver::Version> },
@@ -101,9 +107,9 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext, host: Arc<Host>) -> Self {
-        theme::install(&cc.egui_ctx);
-        host.set_window(Some(cc.egui_ctx.clone()));
+    pub fn new(ctx: &egui::Context, host: Arc<Host>) -> Self {
+        theme::install(ctx);
+        host.set_window(Some(ctx.clone()));
         let (tx, rx) = std::sync::mpsc::channel();
         let (workshop, language, look) = {
             let store = host.store();
@@ -111,7 +117,7 @@ impl App {
             (s.workshop, s.language.clone(), s.look)
         };
         i18n::set(&language);
-        theme::set_look(&cc.egui_ctx, look);
+        theme::set_look(ctx, look);
         #[cfg(win)]
         let autostart = crate::win::autostart();
         #[cfg(not(win))]
@@ -137,11 +143,15 @@ impl App {
             toast: None,
             autostart,
         };
-        app.refresh_installed(&cc.egui_ctx);
+        app.refresh_installed(ctx);
         if !app.installed.is_empty() {
             app.page = Page::Installed;
         }
-        app.reload_catalog(&cc.egui_ctx);
+        app.reload_catalog(ctx);
+        #[cfg(windows)]
+        if !crate::setup::installed() && !app.host.store().settings().install_offered {
+            app.dialog = Some(Dialog::Setup);
+        }
         app
     }
 
@@ -310,14 +320,14 @@ impl App {
             }
             Action::Launch(id) => {
                 let Some(m) = self.installed.iter().find(|p| p.header.id == id).cloned() else { return };
-                self.mod_job(ctx, &id, move |host, _| host.start(&m).map(|()| t(&format!("{}: работает", m.header.name))));
+                self.mod_job(ctx, &id, move |host, _| host.start(&m).map(|()| t(&format!("{}: работает", m.header.words(i18n::lang()).name))));
             }
             Action::Stop(id) => self.stop_mod(ctx, &id),
             Action::Open(id) => self.host.open_window(&id),
             Action::Changes(id, changes) => {
                 let installed = self.installed.iter().find(|i| i.header.id == id).map(|i| i.header.clone());
-                let entry = self.catalog_entry(&id).map(|(_, e)| e.name.clone());
-                let name = entry.or(installed.as_ref().map(|h| h.name.clone())).unwrap_or(id);
+                let entry = self.catalog_entry(&id).map(|(_, e)| e.words(i18n::lang()).name);
+                let name = entry.or(installed.as_ref().map(|h| h.words(i18n::lang()).name)).unwrap_or(id);
                 self.dialog = Some(Dialog::Changes { name, changes, current: installed.map(|h| h.version) });
             }
             Action::Enable(id, on) => {
@@ -332,10 +342,11 @@ impl App {
     }
 }
 
-impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+impl App {
+    pub fn update(&mut self, ctx: &egui::Context) {
         self.receive(ctx);
         let p = palette(ctx);
+        ctx.layer_painter(egui::LayerId::background()).rect_filled(ctx.content_rect(), 0.0, p.side);
 
         egui::SidePanel::left("menu")
             .exact_width(204.0)
@@ -344,8 +355,12 @@ impl eframe::App for App {
             .frame(egui::Frame::new().fill(p.side).inner_margin(Margin::symmetric(12, 18)))
             .show(ctx, |ui| self.menu(ui));
 
+        // Страница лежит на фоне меню островом с круглыми углами.
+        const GAP: f32 = 8.0;
+        let mut island = ctx.available_rect().shrink(GAP);
+        island.min.x -= GAP;
         egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(p.ground).inner_margin(if matches!(self.page, Page::Shelf(_) | Page::Installed) {
+            .frame(egui::Frame::new().fill(p.ground).outer_margin(Margin { left: 0, right: 8, top: 8, bottom: 8 }).inner_margin(if matches!(self.page, Page::Shelf(_) | Page::Installed) {
                 Margin::ZERO
             } else {
                 Margin { left: 28, right: 0, top: 24, bottom: 0 }
@@ -361,6 +376,10 @@ impl eframe::App for App {
                 if let Some(action) = action {
                     self.perform(ctx, action);
                 }
+                // Углы закрываем рамкой цвета меню: обрезать содержимое по кругу egui не умеет.
+                ui.painter()
+                    .with_clip_rect(egui::Rect::EVERYTHING)
+                    .rect_stroke(island, 14.0, egui::Stroke::new(GAP, p.side), egui::StrokeKind::Outside);
             });
 
         self.photos.viewer(ctx);
@@ -369,7 +388,7 @@ impl eframe::App for App {
         self.show_toast(ctx);
     }
 
-    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
+    pub fn closing(&mut self) {
         self.dev_save();
     }
 }
@@ -640,8 +659,12 @@ impl App {
             if choice(ui, &mut language, &[("ru", "Русский"), ("en", "English")]) {
                 i18n::set(language);
                 self.save(|s| s.language = language.to_owned());
+                self.work(ui.ctx(), |host, _| {
+                    host.restart_running();
+                    Ok(())
+                });
             }
-            hint(ui, "Описания плагинов и утилит остаются на языке автора.");
+            hint(ui, "Плагины и утилиты тоже переключатся, если автор их перевёл.");
 
             title(ui, "Тема");
             let mut look = self.host.store().settings().look;
@@ -683,6 +706,20 @@ impl App {
                 }
             });
             hint(ui, "Компилятор собирает плагины и утилиты при установке. Он занимает больше 300 МБ.");
+
+            #[cfg(windows)]
+            {
+                title(ui, "Программа");
+                ui.horizontal(|ui| {
+                    if !crate::setup::installed() && ui.button(t("Установить на компьютер")).clicked() {
+                        self.dialog = Some(Dialog::Setup);
+                    }
+                    if ui.button(t("Удалить Colert")).clicked() {
+                        self.dialog = Some(Dialog::Leave);
+                    }
+                });
+                hint(ui, "При удалении плагины вернут Windows прежний вид, и сотрётся всё: плагины, настройки, данные и компилятор.");
+            }
         });
     }
 
@@ -729,10 +766,10 @@ impl App {
         let id = item.id.as_str();
         // В каталоге история полнее: там уже есть версия, до которой можно обновиться.
         let changes = match self.catalog_entry(id) {
-            Some((_, e)) if e.version.to_string() == item.version || self.installed_from_catalog(id) => &e.changes,
-            _ => &item.changes,
+            Some((_, e)) if e.version.to_string() == item.version || self.installed_from_catalog(id) => e.words(i18n::lang()).changes,
+            _ => item.changes.clone(),
         };
-        let changes = changes::parse(changes);
+        let changes = changes::parse(&changes);
         if let Some(text) = self.busy.get(id) {
             ui.spinner();
             ui.label(RichText::new(t(text)).color(p.muted));
@@ -769,7 +806,7 @@ impl App {
             *action = Some(Action::Launch(id.into()));
         }
         if ui.button(t("Удалить")).clicked() {
-            *action = Some(Action::AskRemove(id.into(), plugin.header.name.clone()));
+            *action = Some(Action::AskRemove(id.into(), item.name.clone()));
         }
         changes_button(ui, id, changes, action);
         let mut on = plugin.record.enabled;
@@ -820,14 +857,15 @@ impl App {
                 }
                 Dialog::Confirm { code, source } => {
                     let m = &code.header;
+                    let words = m.words(i18n::lang());
                     let known = self.catalogs.values().any(|c| c.vouches_for(code));
                     let old = self.installed.iter().find(|i| i.header.id == m.id).cloned();
                     let title = match &old {
-                        Some(_) => t(&format!("Заменить {}?", m.name)),
-                        None => t(&format!("Установить {}?", m.name)),
+                        Some(_) => t(&format!("Заменить {}?", words.name)),
+                        None => t(&format!("Установить {}?", words.name)),
                     };
                     ui.label(RichText::new(title).font(strong(18.0)));
-                    ui.label(&m.summary);
+                    ui.label(&words.summary);
                     let mut rows = vec![
                         (t("Тип"), m.kind.title().to_owned()),
                         (t("Автор"), m.author.clone()),
@@ -900,6 +938,47 @@ impl App {
                                 host.remove_compiler()?;
                                 Ok(t("Компилятор удалён").into())
                             });
+                            return false;
+                        }
+                        true
+                    });
+                }
+                #[cfg(windows)]
+                Dialog::Setup => {
+                    ui.label(RichText::new(t("Установить Colert?")).font(strong(18.0)));
+                    ui.label(t("Сейчас Colert работает прямо из этого файла. После установки он появится в меню «Пуск» и в списке программ Windows, оттуда его можно удалить со всеми следами. Плагины и настройки останутся."));
+                    ui.add_space(6.0);
+                    ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                        if primary(ui, t("Установить")).clicked() {
+                            keep = false;
+                            match crate::setup::install() {
+                                Ok(exe) => {
+                                    self.save(|s| s.install_offered = true);
+                                    self.dev_save();
+                                    self.host.request_restart_from(exe);
+                                }
+                                Err(e) => self.say(e, false),
+                            }
+                        }
+                        if ui.button(t("Не сейчас")).clicked() {
+                            keep = false;
+                            self.save(|s| s.install_offered = true);
+                        }
+                    });
+                }
+                #[cfg(windows)]
+                Dialog::Leave => {
+                    ui.label(RichText::new(t("Удалить Colert?")).font(strong(18.0)));
+                    ui.label(t("Плагины остановятся и вернут Windows прежний вид. Сотрутся все плагины, утилиты, их настройки и данные."));
+                    ui.add_space(6.0);
+                    buttons(ui, &mut keep, |ui| {
+                        if ui.button(RichText::new(t("Удалить")).color(p.bad)).clicked() {
+                            // Отдельная копия дождётся, пока эта всё остановит и закроется.
+                            let exe = std::env::current_exe().unwrap_or_default();
+                            match std::process::Command::new(exe).args([crate::setup::FLAG, crate::setup::YES]).spawn() {
+                                Ok(_) => {}
+                                Err(e) => self.say(format!("Не удалось запустить: {e}"), false),
+                            }
                             return false;
                         }
                         true
@@ -1012,35 +1091,37 @@ impl App {
 }
 
 fn from_catalog(e: &colert_core::catalog::Entry) -> Item {
+    let words = e.words(i18n::lang());
     Item {
         id: e.id.clone(),
-        name: e.name.clone(),
+        name: words.name,
         kind: e.kind,
-        summary: e.summary.clone(),
-        description: e.description.clone(),
+        summary: words.summary,
+        description: words.description,
         author: e.author.clone(),
         version: e.version.to_string(),
         license: e.license.clone(),
         homepage: e.homepage.clone(),
         photos: Vec::new(),
-        changes: e.changes.clone(),
+        changes: words.changes,
     }
 }
 
 fn from_installed(i: &Installed) -> Item {
     let h = &i.header;
+    let words = h.words(i18n::lang());
     Item {
         id: h.id.clone(),
-        name: h.name.clone(),
+        name: words.name,
         kind: h.kind,
-        summary: h.summary.clone(),
-        description: h.description.clone(),
+        summary: words.summary,
+        description: words.description,
         author: h.author.clone(),
         version: h.version.to_string(),
         license: h.license.clone(),
         homepage: h.homepage.clone(),
         photos: h.photos.clone(),
-        changes: h.changes.clone(),
+        changes: words.changes,
     }
 }
 

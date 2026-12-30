@@ -14,6 +14,15 @@ pub fn english() -> bool {
     ENGLISH.load(Ordering::Relaxed)
 }
 
+/// Язык, на котором показываем названия и описания плагинов.
+pub fn lang() -> &'static str {
+    if english() {
+        "en"
+    } else {
+        "ru"
+    }
+}
+
 /// `choice`: `ru`, `en` или пусто, если пользователь ещё не выбирал.
 pub fn set(choice: &str) {
     let english = match choice {
@@ -147,7 +156,7 @@ mod tests {
                 }
                 for text in literals(&std::fs::read_to_string(&path).unwrap()) {
                     let known = WORDS.iter().any(|(russian, _)| *russian == text);
-                    if text != "Русский" && text.chars().any(|c| ('а'..='я').contains(&c)) && !known {
+                    if text != "Русский" && !text.starts_with("йцукен") && text.chars().any(|c| ('а'..='я').contains(&c)) && !known {
                         missing.push(text);
                     }
                 }

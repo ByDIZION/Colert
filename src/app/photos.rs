@@ -4,7 +4,7 @@ use crate::i18n::t;
 use crate::theme::palette;
 use colert_core::catalog::Photo;
 use colert_core::Result;
-use eframe::egui::{self, Color32, Rect, Sense, Stroke, StrokeKind, TextureHandle};
+use egui::{self, Color32, Rect, Sense, Stroke, StrokeKind, TextureHandle};
 use std::time::Duration;
 
 /// Больше трёх миниатюр не помещаются в окно наименьшего размера. Остальные видны при просмотре.
