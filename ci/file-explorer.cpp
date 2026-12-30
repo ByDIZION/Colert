@@ -1,32 +1,67 @@
 /*colert
 id = "file-explorer-styler"
-name = "Windows 11 Стили Меню"
-version = "1.0.0"
+name = "Windows 11 Стили Проводника"
+version = "1.1.0"
 kind = "plugin"
-summary = "Стеклянное или цветное меню «Пуск» и окно поиска, лишние блоки можно скрыть"
+summary = "Стеклянная или цветная шапка у окон папок, лишние кнопки можно скрыть"
 author = "dizion"
 license = "GPL-3.0-or-later"
 homepage = "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/file-explorer-styler/main.cpp"
-tags = ["меню", "пуск", "прозрачность", "стекло", "тема", "оформление", "поиск", "start", "menu", "styler", "glass", "theme"]
+tags = ["проводник", "папки", "прозрачность", "стекло", "тема", "оформление", "explorer", "folder", "styler", "glass", "theme"]
 libs = ["oleaut32", "uuid", "windowscodecs", "comdlg32", "dwmapi", "ntdll"]
 description = """
-Меняет вид меню «Пуск» и окна поиска в Windows 11. Всё применяется сразу, перезагрузка не нужна.
+Меняет вид окон папок в Windows 11: вкладки, строку адреса, кнопки и меню. Всё применяется сразу, перезагрузка не нужна.
 
 • Восемь готовых стилей, каждый можно подправить под себя.
-• «Стекло» и «Сияние» размывают то, что за меню.
+• Прозрачным может быть верх окна или всё окно. Во втором случае заголовки столбцов и полосы прокрутки остаются тёмными: их рисует старая часть Windows.
+• Новый Блокнот получает ту же подложку под вкладками.
 • Цвет может подстраиваться под обои или меняться в течение дня.
-• Можно скрыть «Рекомендуем», панель телефона, имя пользователя и строку поиска.
-• «Свои правила» для тех, кто знает, как устроено меню: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-start-menu-styling-guide).
+• Можно скрыть строку поиска, кнопку «Сведения», линии и значки на вкладках.
+• «Свои правила» для тех, кто знает, как устроен Проводник: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide).
 
 Настройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, всё станет как было.
 
-Нужна Windows 11 версии 22H2 или новее. Не включайте вместе с модом Windows 11 Start Menu Styler: он меняет то же самое.
+Нужна Windows 11 версии 24H2 или новее. Не включайте вместе с модом Windows 11 File Explorer Styler: он меняет то же самое.
 
-Идея и названия элементов взяты у мода [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-file-explorer-styler), его автор m417z. Код написан заново.
+Идея и названия элементов взяты у мода [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler), его автор m417z. Код написан заново.
 """
 changes = """
-1.0.0 (29.12.2026)
+1.1.0 (30.12.2026)
+- Стиль теперь меняет и новый Блокнот Windows 11: прозрачность и вид подложки под вкладками. Это можно выключить.
+- Стиль «Сияние» стал глубже и сочнее.
+- Название, описание и история изменений на английском.
+
+1.0.0 (30.12.2026)
 - Первая версия.
+"""
+*/
+/*colert-en
+name = "Windows 11 File Explorer Styles"
+summary = "A glass or coloured header for folder windows, extra buttons can be hidden"
+description = """
+Changes the look of folder windows in Windows 11: tabs, address bar, buttons and menus. Everything applies at once, no restart needed.
+
+• Eight ready-made styles, each can be adjusted.
+• Either the top of the window or the whole window can be transparent. In the second case column headers and scroll bars stay dark: an old part of Windows draws them.
+• The new Notepad gets the same backdrop behind its tabs.
+• The colour can follow your wallpaper or change through the day.
+• You can hide the search box, the Details button, lines and tab icons.
+• “Custom rules” for those who know how File Explorer is built: element names from [this guide](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide) work.
+
+Settings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.
+
+Needs Windows 11 24H2 or newer. Do not run it together with the Windows 11 File Explorer Styler mod: it changes the same things.
+
+The idea and the element names come from the [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler) mod by m417z. The code is written from scratch.
+"""
+changes = """
+1.1.0 (30.12.2026)
+- The style now covers the new Windows 11 Notepad too: transparency and the backdrop behind the tabs. You can turn this off.
+- The Glow style is deeper and more vivid.
+- Name, description and changes in English.
+
+1.0.0 (30.12.2026)
+- First version.
 """
 */
 
@@ -140,13 +175,12 @@ std::vector<std::wstring> Split(const std::wstring& s, wchar_t by) {
 struct Channel {
     wchar_t style[1 << 16];
     volatile LONG logged;
-    wchar_t log[1 << 22];
+    wchar_t log[1 << 15];
 };
 enum Link { kSection, kReady, kApply, kStop, kGone, kOwner, kLinks };
 
 // ================================================================ Помощник
 
-void Mark(const char* t, long v = 0) { char p[300]; GetTempPathA(200, p); strcat(p, "agent.txt"); FILE* f = fopen(p, "a"); if (f) { fprintf(f, "%llu pid %lu tid %lu %s %lx\n", GetTickCount64(), GetCurrentProcessId(), GetCurrentThreadId(), t, v); fclose(f); } }
 namespace agent {
 
 template <class T>
@@ -426,12 +460,15 @@ HRESULT LoadXaml(const std::wstring& xaml, Ptr<IInspectable>& out) {
     return SUCCEEDED(hr) ? reader->Load(Hstring(xaml).s, &out.p) : hr;
 }
 
-// Короткая запись цвета в разметку: acrylic(#цвет, плотность, #цвет без эффектов), gradient(#цвет, #цвет, …).
+// Короткая запись цвета в разметку: acrylic(#цвет, плотность, #цвет без эффектов), glow(то же), gradient(#цвет, #цвет, …).
 std::wstring Markup(const std::wstring& text) {
     const size_t open = text.find(L'(');
     if (open == std::wstring::npos) return text;
     const std::wstring kind = text.substr(0, open);
     const auto parts = Split(text.substr(open + 1, text.rfind(L')') - open - 1), L',');
+    if (kind == L"glow")  // своя кисть не получилась: берём похожую из Windows
+        return L"<AcrylicBrush TintColor=\"" + parts[0] + L"\" TintOpacity=\"0\" TintLuminosityOpacity=\"" + (parts.size() > 1 ? parts[1] : L"1") + L"\" FallbackColor=\"" +
+               (parts.size() > 2 ? parts[2] : parts[0]) + L"\"/>";
     if (kind == L"acrylic") {
         const std::wstring opacity = parts.size() > 1 ? parts[1] : L"0.5";
         return L"<AcrylicBrush TintColor=\"" + parts[0] + L"\" FallbackColor=\"" + (parts.size() > 2 ? parts[2] : parts[0]) + L"\" TintOpacity=\"" + opacity + L"\"/>";
@@ -478,6 +515,219 @@ HRESULT FromHandle(InstanceHandle handle, Held& out) {
     out = Hold(raw);
     return S_OK;
 }
+
+// Своя кисть «Сияние»: glow(#цвет, сила, #цвет без эффектов). Берёт то, что за окном, размывает и сдвигает яркость к
+// яркости цвета, не трогая разницу между красным, зелёным и синим. Поэтому тёмный фон остаётся сочным, а обычный
+// акрил Windows делает его серо-коричневым. Идея кисти: TranslucentTB и стили Windhawk.
+namespace glow {
+constexpr GUID kFactory = { 0x394f0823, 0x2451, 0x4ed8, { 0xbd, 0x24, 0x48, 0x81, 0x49, 0xb3, 0x42, 0x8d } };
+constexpr GUID kOverrides = { 0xd19127f1, 0x38b4, 0x4ea1, { 0x8f, 0x33, 0x84, 0x96, 0x29, 0xa4, 0xc9, 0xc1 } };
+constexpr GUID kProtected = { 0x1513f3d8, 0x0457, 0x4e1c, { 0xad, 0x77, 0x11, 0xc1, 0xd9, 0x87, 0x97, 0x43 } };
+constexpr GUID kPreview = { 0x08c92b38, 0xec99, 0x4c55, { 0xbc, 0x85, 0xa1, 0xc1, 0x80, 0xb2, 0x76, 0x46 } };
+constexpr GUID kCompositionObject = { 0xbcb4ad45, 0x7609, 0x4550, { 0x93, 0x4f, 0x16, 0x00, 0x2a, 0x68, 0xfd, 0xed } };
+constexpr GUID kCompositor = { 0xb403ca50, 0x7f8c, 0x4e83, { 0x98, 0x5f, 0xcc, 0x45, 0x06, 0x00, 0x36, 0xd8 } };
+constexpr GUID kCompositor2 = { 0x735081dc, 0x5e24, 0x45da, { 0xa3, 0x8f, 0xe3, 0x2c, 0xc3, 0x49, 0xa9, 0xa0 } };
+constexpr GUID kEffectBrush = { 0xbf7f795e, 0x83cc, 0x44bf, { 0xa4, 0x47, 0x3e, 0x3c, 0x07, 0x17, 0x89, 0xec } };
+constexpr GUID kCompositionBrush = { 0xab0d7608, 0x30c0, 0x40e9, { 0xb5, 0x68, 0xb6, 0x0a, 0x6b, 0xd1, 0xfb, 0x46 } };
+constexpr GUID kParameterFactory = { 0xb3d9f276, 0xaba3, 0x4724, { 0xac, 0xf3, 0xd0, 0x39, 0x74, 0x64, 0xdb, 0x1c } };
+constexpr GUID kEffect = { 0xcb51c0ce, 0x8fe6, 0x4636, { 0xb2, 0x02, 0x86, 0x1f, 0xaa, 0x07, 0xd8, 0xf3 } };
+constexpr GUID kEffectSource = { 0x2d8f9ddc, 0x4339, 0x4eb9, { 0x92, 0x16, 0xf9, 0xde, 0xb7, 0x56, 0x58, 0xa2 } };
+constexpr GUID kInterop = { 0x2fc57384, 0xa068, 0x44d7, { 0xa3, 0x31, 0x30, 0x98, 0x2f, 0xcf, 0x71, 0x77 } };
+constexpr GUID kValues = { 0x629bdbc8, 0xd932, 0x4ff4, { 0x96, 0xb9, 0x8d, 0x96, 0xc5, 0xc1, 0xe8, 0x58 } };
+constexpr GUID kValue = { 0x4bd682dd, 0x7554, 0x40e9, { 0x9a, 0x9b, 0x82, 0x65, 0x4e, 0xde, 0x7e, 0x62 } };
+constexpr GUID kBlur = { 0x1feb6d69, 0x2fe6, 0x4ac9, { 0x8c, 0x58, 0x1d, 0x7f, 0x93, 0xe7, 0xa6, 0xa5 } };
+constexpr GUID kColorMatrix = { 0x921f03d6, 0x641c, 0x47df, { 0x85, 0x2d, 0xb4, 0xbb, 0x61, 0x53, 0xae, 0x11 } };
+
+struct IEffect : IInspectable {
+    virtual HRESULT STDMETHODCALLTYPE get_Name(HSTRING* name) = 0;
+    virtual HRESULT STDMETHODCALLTYPE put_Name(HSTRING name) = 0;
+};
+struct IEffectSource : IInspectable {};
+struct IInterop : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE GetEffectId(GUID* id) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetNamedPropertyMapping(LPCWSTR name, UINT* index, int* mapping) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetPropertyCount(UINT* count) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetProperty(UINT index, IUnknown** value) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetSource(UINT index, IUnknown** source) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetSourceCount(UINT* count) = 0;
+};
+
+// Описание одного эффекта Direct2D: номер, свойства по порядку и откуда брать картинку.
+struct Effect final : IEffect, IEffectSource, IInterop {
+    std::atomic<ULONG> refs = 1;
+    const GUID& id;
+    std::wstring name;
+    std::vector<Ptr<IUnknown>> values;
+    Ptr<IUnknown> source;
+
+    Effect(const GUID& id, std::wstring name, size_t count) : id(id), name(std::move(name)), values(count) { g_objects++; }
+    virtual ~Effect() { g_objects--; }
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID want, void** out) override {
+        *out = want == __uuidof(IUnknown) || want == __uuidof(IInspectable) || want == kEffect ? static_cast<IEffect*>(this)
+             : want == kEffectSource ? static_cast<IEffectSource*>(this)
+             : want == kInterop ? static_cast<void*>(static_cast<IInterop*>(this))
+             : nullptr;
+        if (!*out) return E_NOINTERFACE;
+        AddRef();
+        return S_OK;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return ++refs; }
+    ULONG STDMETHODCALLTYPE Release() override {
+        const ULONG left = --refs;
+        if (!left) delete this;
+        return left;
+    }
+    HRESULT STDMETHODCALLTYPE GetIids(ULONG* count, IID** ids) override {
+        *count = 0;
+        *ids = nullptr;
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE GetRuntimeClassName(HSTRING* text) override {
+        *text = nullptr;
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE GetTrustLevel(TrustLevel* level) override {
+        *level = BaseTrust;
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE get_Name(HSTRING* text) override {
+        Hstring copy(name);
+        *text = std::exchange(copy.s, nullptr);
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE put_Name(HSTRING) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE GetEffectId(GUID* out) override {
+        *out = id;
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE GetNamedPropertyMapping(LPCWSTR, UINT*, int*) override { return E_INVALIDARG; }
+    HRESULT STDMETHODCALLTYPE GetPropertyCount(UINT* count) override {
+        *count = static_cast<UINT>(values.size());
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE GetProperty(UINT index, IUnknown** value) override {
+        return index < values.size() && values[index].p ? values[index]->QueryInterface(kValue, reinterpret_cast<void**>(value)) : E_BOUNDS;
+    }
+    HRESULT STDMETHODCALLTYPE GetSource(UINT index, IUnknown** out) override {
+        return index == 0 && source.p ? source->QueryInterface(kEffectSource, reinterpret_cast<void**>(out)) : E_BOUNDS;
+    }
+    HRESULT STDMETHODCALLTYPE GetSourceCount(UINT* count) override {
+        *count = 1;
+        return S_OK;
+    }
+};
+
+struct IOverrides : IInspectable {
+    virtual HRESULT STDMETHODCALLTYPE OnConnected() = 0;
+    virtual HRESULT STDMETHODCALLTYPE OnDisconnected() = 0;
+};
+
+// Наследник XamlCompositionBrushBase: всё, кроме двух событий, делает сама Windows.
+struct Brush final : Object<IOverrides> {
+    Ptr<IInspectable> inner;
+    Ptr<IUnknown> compositor;  // CompositionObject.Compositor
+    float red = 0, green = 0, blue = 0, power = 1;
+
+    ~Brush() override {
+        refs = 1 << 20;  // прощаясь, основа ещё раз обращается к нам
+        inner.Reset();
+    }
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) override {
+        if (id == __uuidof(IUnknown) || id == __uuidof(IInspectable) || id == kOverrides) {
+            *out = this;
+            AddRef();
+            return S_OK;
+        }
+        *out = nullptr;
+        return inner.p ? inner->QueryInterface(id, out) : E_NOINTERFACE;
+    }
+    HRESULT STDMETHODCALLTYPE GetIids(ULONG* count, IID** ids) override { return inner->GetIids(count, ids); }
+    HRESULT STDMETHODCALLTYPE GetRuntimeClassName(HSTRING* name) override { return inner->GetRuntimeClassName(name); }
+    HRESULT STDMETHODCALLTYPE GetTrustLevel(TrustLevel* level) override {
+        *level = BaseTrust;
+        return S_OK;
+    }
+
+    HRESULT Paint(Ptr<IUnknown>& out) {
+        Ptr<IUnknown> values, parameters, parameter, one, two, factory, brush, effects, backdrop, plain;
+        HRESULT hr = Statics(L"Windows.Foundation.PropertyValue", kValues, values);
+        if (SUCCEEDED(hr)) hr = Statics(L"Windows.UI.Composition.CompositionEffectSourceParameter", kParameterFactory, parameters);
+        const Hstring behind(L"behind");
+        if (SUCCEEDED(hr)) hr = Call(parameters.p, 1, behind.s, &parameter.p);
+        if (FAILED(hr)) return hr;
+        const auto number = [&](Ptr<IUnknown>& to, UINT32 v) { return Call(values.p, 6, v, &to.p); };
+        const auto flag = [&](Ptr<IUnknown>& to, BYTE v) { return Call(values.p, 12, v, &to.p); };
+
+        Ptr<Effect> blur, matrix;
+        blur.p = new Effect(kBlur, L"Blur", 3);
+        blur->source.p = std::exchange(parameter.p, nullptr);
+        hr = reinterpret_cast<HRESULT(STDMETHODCALLTYPE*)(void*, FLOAT, IUnknown**)>((*reinterpret_cast<void***>(values.p))[14])(values.p, 30.0f, &blur->values[0].p);
+        if (SUCCEEDED(hr)) hr = number(blur->values[1], 1);  // D2D1_GAUSSIANBLUR_OPTIMIZATION_BALANCED
+        if (SUCCEEDED(hr)) hr = number(blur->values[2], 1);  // D2D1_BORDER_MODE_HARD
+        if (FAILED(hr)) return hr;
+
+        constexpr float r = 0.2126f, g = 0.7152f, b = 0.0722f;
+        const float k = power;
+        const float table[20] = {
+            1 - r * k, -r * k,    -r * k,    0,
+            -g * k,    1 - g * k, -g * k,    0,
+            -b * k,    -b * k,    1 - b * k, 0,
+            0,         0,         0,         1,
+            red * k,   green * k, blue * k,  0,
+        };
+        matrix.p = new Effect(kColorMatrix, L"Color", 3);
+        blur->AddRef();
+        matrix->source.p = static_cast<IEffect*>(blur.p);
+        hr = Call(values.p, 28, static_cast<UINT32>(std::size(table)), &table[0], &matrix->values[0].p);
+        if (SUCCEEDED(hr)) hr = number(matrix->values[1], 1);  // D2D1_COLORMATRIX_ALPHA_MODE_PREMULTIPLIED
+        if (SUCCEEDED(hr)) hr = flag(matrix->values[2], 1);
+        if (SUCCEEDED(hr)) hr = As(compositor.p, kCompositor, one);
+        if (SUCCEEDED(hr)) hr = Call(one.p, 6, static_cast<IUnknown*>(static_cast<IEffect*>(matrix.p)), &factory.p);
+        if (SUCCEEDED(hr)) hr = Call(factory.p, 1, &brush.p);
+        if (SUCCEEDED(hr)) hr = As(brush.p, kEffectBrush, effects);
+        if (SUCCEEDED(hr)) hr = As(compositor.p, kCompositor2, two);
+        if (SUCCEEDED(hr)) hr = Call(two.p, 3, &backdrop.p);
+        if (SUCCEEDED(hr)) hr = As(backdrop.p, kCompositionBrush, plain);
+        if (SUCCEEDED(hr)) hr = Call(effects.p, 2, behind.s, plain.p);
+        return SUCCEEDED(hr) ? As(effects.p, kCompositionBrush, out) : hr;
+    }
+    HRESULT STDMETHODCALLTYPE OnConnected() override {
+        Ptr<IUnknown> own, now, made;
+        HRESULT hr = inner->QueryInterface(kProtected, reinterpret_cast<void**>(&own.p));
+        if (SUCCEEDED(hr) && SUCCEEDED(Call(own.p, 1, &now.p)) && now.p) return S_OK;
+        if (SUCCEEDED(hr)) hr = Paint(made);
+        if (SUCCEEDED(hr)) hr = Call(own.p, 2, made.p);
+        if (FAILED(hr)) Log(L"Сияние не нарисовалось, " + Code(hr));
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnDisconnected() override {
+        Ptr<IUnknown> own;
+        if (SUCCEEDED(inner->QueryInterface(kProtected, reinterpret_cast<void**>(&own.p)))) Call(own.p, 2, static_cast<IUnknown*>(nullptr));
+        return S_OK;
+    }
+};
+
+HRESULT Make(IUnknown* element, const std::vector<std::wstring>& parts, Held& out) {
+    Ptr<IUnknown> preview, target, visual, composed, factory, value;
+    HRESULT hr = Statics(L"Windows.UI.Xaml.Hosting.ElementCompositionPreview", kPreview, preview);
+    if (SUCCEEDED(hr)) hr = As(element, kUIElement, target);
+    if (SUCCEEDED(hr)) hr = Call(preview.p, 1, target.p, &visual.p);
+    if (SUCCEEDED(hr)) hr = As(visual.p, kCompositionObject, composed);
+    if (SUCCEEDED(hr)) hr = Statics(L"Windows.UI.Xaml.Media.XamlCompositionBrushBase", kFactory, factory);
+    if (FAILED(hr)) return hr;
+    const unsigned long color = wcstoul(parts[0].c_str() + (parts[0].starts_with(L"#") ? 1 : 0), nullptr, 16);
+    Ptr<Brush> brush;
+    brush.p = new Brush;
+    brush->red = static_cast<float>((color >> 16) & 255) / 255;
+    brush->green = static_cast<float>((color >> 8) & 255) / 255;
+    brush->blue = static_cast<float>(color & 255) / 255;
+    brush->power = parts.size() > 1 ? std::clamp(static_cast<float>(_wtof(parts[1].c_str())), 0.0f, 1.0f) : 1.0f;
+    hr = Call(composed.p, 1, &brush->compositor.p);
+    if (SUCCEEDED(hr)) hr = Call(factory.p, 1, static_cast<IUnknown*>(brush.p), &brush->inner.p, &value.p);
+    if (SUCCEEDED(hr)) out = Hold(std::exchange(brush.p, nullptr));
+    return hr;
+}
+}  // namespace glow
 
 // Свойство и готовое значение. Просим саму Windows прочитать их как строку стиля: она знает все имена и типы.
 HRESULT Prepare(IUnknown* element, const std::wstring& type, const std::wstring& name, const std::wstring& text, std::shared_ptr<IUnknown>& property, Held& value) {
@@ -877,6 +1127,12 @@ void Dress(InstanceHandle handle) {
         Saved s = old == saved.end() ? Saved{} : old->second;
         Held made;
         HRESULT hr = Prepare(object.p, type, name, value, s.property, made);
+        if (!kWinUi && SUCCEEDED(hr) && value.starts_with(L"glow(")) {
+            const auto parts = Split(value.substr(5, value.rfind(L')') - 5), L',');
+            Held brush;
+            if (const HRESULT own = glow::Make(object.p, parts, brush); SUCCEEDED(own)) made = brush;
+            else Log(L"Сияние не создалось, " + Code(own));
+        }
         if (SUCCEEDED(hr) && old == saved.end()) {
             s.local = IsLocal(handle, name);
             IInspectable *before = nullptr, *plain = nullptr;
@@ -936,37 +1192,6 @@ struct Watcher final : Object<IVisualTreeServiceCallback2> {
             e.given.clear();
         }
         Dress(element.Handle);
-        if (g_force) {
-            wchar_t line[900]; int n = swprintf(line, 900, L"~%llX %llX %ls#%ls", (unsigned long long)element.Handle, (unsigned long long)relation.Parent, element.Type ? element.Type : L"", element.Name ? element.Name : L"");
-            IInspectable* raw = nullptr;
-            if (SUCCEEDED(g_diagnostics->GetIInspectableFromHandle(element.Handle, &raw)) && raw) {
-                if (!kWinUi) {
-                    static const GUID ui = { 0x676d0be9, 0xb65c, 0x41c6, { 0xba, 0x40, 0x58, 0xcf, 0x87, 0xf2, 0x01, 0xc1 } }, fe = { 0xa391d09b, 0x4a99, 0x4b7c, { 0x9d, 0x8d, 0x6f, 0xa5, 0xd0, 0x1f, 0x6f, 0xbf } };
-                    struct P { float x, y; }; struct TH { double l, t, r, b; };
-                    IUnknown *u = nullptr, *g = nullptr, *f = nullptr;
-                    if (SUCCEEDED(raw->QueryInterface(ui, (void**)&u))) {
-                        P size{}; int vis = 0; auto vt = *(void***)u;
-                        ((HRESULT(WINAPI*)(void*, P*))vt[5 + 18])(u, &size); ((HRESULT(WINAPI*)(void*, int*))vt[5 + 16])(u, &vis);
-                        P at{ -1, -1 };
-                        if (SUCCEEDED(((HRESULT(WINAPI*)(void*, void*, IUnknown**))vt[5 + 93])(u, nullptr, &g)) && g) { ((HRESULT(WINAPI*)(void*, P, P*))(*(void***)g)[5 + 2])(g, P{ 0, 0 }, &at); g->Release(); }
-                        n += swprintf(line + n, 900 - n, L" at %.1f,%.1f size %.1fx%.1f vis %d", at.x, at.y, size.x, size.y, vis);
-                        u->Release();
-                    }
-                    if (SUCCEEDED(raw->QueryInterface(fe, (void**)&f))) {
-                        TH m{}; double h = 0, w = 0; int va = 0, ha = 0; auto vt = *(void***)f;
-                        ((HRESULT(WINAPI*)(void*, TH*))vt[5 + 26])(f, &m); ((HRESULT(WINAPI*)(void*, double*))vt[5 + 12])(f, &h); ((HRESULT(WINAPI*)(void*, double*))vt[5 + 10])(f, &w); ((HRESULT(WINAPI*)(void*, int*))vt[5 + 24])(f, &va); ((HRESULT(WINAPI*)(void*, int*))vt[5 + 22])(f, &ha);
-                        n += swprintf(line + n, 900 - n, L" m %.0f,%.0f,%.0f,%.0f W %.0f H %.0f va %d ha %d", m.l, m.t, m.r, m.b, w, h, va, ha);
-                        f->Release();
-                    }
-                } else if (static int told = 0; element.Type && wcscmp(element.Type, L"Microsoft.UI.Xaml.Controls.Border") == 0 && told++ < 1) {
-                    const auto iids = [&](IInspectable* o, const wchar_t* t) { ULONG c = 0; IID* ids = nullptr; if (SUCCEEDED(o->GetIids(&c, &ids))) for (ULONG i = 0; i < c; i++) { wchar_t gtext[64]; StringFromGUID2(ids[i], gtext, 64); Log(std::wstring(t) + gtext); } };
-                    iids(raw, L"BorderIID ");
-                    for (const wchar_t* cls : { L"Microsoft.UI.Xaml.Controls.Border", L"Microsoft.UI.Xaml.Controls.Panel" }) { Ptr<IInspectable> fac; Log(cls + Code(Statics(cls, __uuidof(IInspectable), fac))); if (fac.p) iids(fac.p, L"StaticsIID "); }
-                }
-                raw->Release();
-            }
-            Log(line);
-        }
         return S_OK;  // после ошибки Windows перестала бы сообщать об изменениях
     }
     HRESULT STDMETHODCALLTYPE OnElementStateChanged(InstanceHandle, VisualElementState, LPCWSTR) override { return S_OK; }
@@ -1062,9 +1287,7 @@ bool Apply(Watcher* watcher, const std::wstring& style, bool force = false) {
             quiet::Scope quiet;
             static bool told = false;
             if (!kWinUi && !quiet::t_on && !std::exchange(told, true)) Log(L"Диагностику композиции выключить не удалось");
-            Mark("Advise>");
             hr = g_service->AdviseVisualTreeChange(watcher);
-            Mark("Advise<", hr);
         }
         advised = SUCCEEDED(hr);
         bool again = false;
@@ -1082,7 +1305,6 @@ bool Apply(Watcher* watcher, const std::wstring& style, bool force = false) {
 }
 
 DWORD WINAPI Main(void*) {
-    Mark("Main");
     const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     auto* watcher = new Watcher;
     const auto style = [] { return std::wstring(g_channel->style, wcsnlen(g_channel->style, std::size(g_channel->style))); };
@@ -1130,7 +1352,6 @@ struct Tap final : Object<IObjectWithSite> {
         return ok ? S_OK : E_NOINTERFACE;
     }
     HRESULT STDMETHODCALLTYPE SetSite(IUnknown* site) override {
-        Mark("SetSite");
         if (!site || g_service.p) return S_OK;
         if (FAILED(site->QueryInterface(__uuidof(IXamlDiagnostics), reinterpret_cast<void**>(&g_diagnostics.p)))) return E_FAIL;
         // Настройщик передаёт номера объектов, которые он уже открыл для этого процесса.
@@ -1194,7 +1415,7 @@ struct Options {
     int background = kGlass, tone = kOwn, color = 0x323232, density = 15, radius = 15, border = 0, menus = 1;
     // Дальше у каждого плагина своё, лишнее остаётся нулём.
     int island = 0, side = 0, round = 0, text = 0, noLine = 0, accent = 0, noDate = 0, noChevron = 0, noLanguage = 0, noCorner = 0;
-    int hideA = 0, hideB = 0, hideC = 0, hideD = 0;
+    int hideA = 0, hideB = 0, hideC = 0, hideD = 0, noNotepad = 0;
 };
 
 struct Field {
@@ -1210,6 +1431,7 @@ constexpr Field kFields[] = {
     { L"accent", &Options::accent, 1 },         { L"noDate", &Options::noDate, 1 },       { L"noChevron", &Options::noChevron, 1 },
     { L"noLanguage", &Options::noLanguage, 1 }, { L"noCorner", &Options::noCorner, 1 },   { L"hideA", &Options::hideA, 1 },
     { L"hideB", &Options::hideB, 1 },           { L"hideC", &Options::hideC, 1 },         { L"hideD", &Options::hideD, 1 },
+    { L"noNotepad", &Options::noNotepad, 1 },
 };
 
 struct Preset {
@@ -1342,6 +1564,13 @@ std::wstring Num(double v) {
     return text;
 }
 
+// Включены ли в Windows эффекты прозрачности.
+bool Effects() {
+    DWORD on = 1, size = sizeof on;
+    RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", L"EnableTransparency", RRF_RT_REG_DWORD, nullptr, &on, &size);
+    return on != 0;
+}
+
 // Кисть фона по настройкам. Размытие рисует сама Windows. Если в ней выключены эффекты прозрачности, вместо него будет цвет.
 std::wstring Brush() {
     const Options& o = g_options;
@@ -1355,7 +1584,7 @@ std::wstring Brush() {
         case kAcrylic: return acrylic(d, -1, 0.4 + 0.6 * d);
         case kGradient: return L"gradient(" + Hex(g_tone, d) + L", " + Hex(Partner(g_tone), d) + L")";
         case kGlass: return acrylic(d, 0, 0.35 + 0.65 * d);
-        case kGlow: return acrylic(0, d, 0.5 + 0.5 * d);
+        case kGlow: return Effects() ? L"glow(" + Hex(g_tone) + L", " + Num(d) + L", " + Hex(g_tone, 0.5 + 0.5 * d) + L")" : Hex(g_tone, 0.5 + 0.5 * d);
         default: return L"Transparent";
     }
 }
@@ -1415,12 +1644,12 @@ int S(int v);
 void Round(HDC dc, const RECT& r, COLORREF fill, COLORREF line, int radius = 12);
 
 const wchar_t* const kName = T(L"Стили Проводника", L"File Explorer styles");
-constexpr int kHeight = 556;
+constexpr int kHeight = 583;
 
 constexpr Preset kPresets[] = {
     { L"Стекло", L"Glass", { .radius = 6, .noLine = 1 } },
     { L"Морозное", L"Frosty", { .color = 0x171717, .density = 30, .radius = 10, .border = 1, .noLine = 1 } },
-    { L"Сияние", L"Glow", { .background = kGlow, .color = 0x1C1C1C, .density = 10, .radius = 16, .border = 1, .noLine = 1 } },
+    { L"Сияние", L"Glow", { .background = kGlow, .color = 0x0A0A0A, .density = 0, .radius = 16, .border = 1, .noLine = 1 } },
     { L"Лёд", L"Ice", { .color = 0x8FB4D6, .density = 25, .radius = 16, .border = 1, .noLine = 1 } },
     { L"Закат", L"Sunset", { .background = kGradient, .color = 0xD2566E, .density = 45, .radius = 8, .noLine = 1, .accent = 1 } },
     { L"Хвоя", L"Pine", { .background = kAcrylic, .color = 0x1F5B3F, .density = 45, .radius = 8, .border = 1, .noLine = 1, .accent = 1 } },
@@ -1477,7 +1706,7 @@ std::wstring PluginRules(const std::wstring&) {
     return s + Hide(o.hideD, L"TabViewItem > Grid#LayoutRoot > Grid#TabContainer > Viewbox#IconBox");
 }
 
-// Подложка окон папок: размытие (3) или мягкий цвет обоев (2). В Windows по умолчанию 4, и только под вкладками.
+// Подложка окон папок: размытие (3) или глубокий цвет обоев (4). В Windows по умолчанию 4, и только под вкладками.
 std::set<HWND> g_seen;
 std::map<HWND, bool> g_folders;  // какие окна изменили; true, если подложка была под всем окном
 
@@ -1487,13 +1716,37 @@ bool IsFolder(HWND w) {
     return GetClassNameW(w, name, 32) && wcscmp(name, L"CabinetWClass") == 0 && IsWindowVisible(w) && !FindWindowExW(w, nullptr, L"WorkerW", nullptr);
 }
 
+// Новый Блокнот рисует под вкладками подложку Windows, как и Проводник. Меняем её вид, внутрь программы не заходим.
+std::map<HWND, int> g_notes;  // какой была подложка
+
+bool IsNotepad(HWND w) {
+    wchar_t name[32];
+    int kind = 0;
+    // У прежнего Блокнота подложки нет.
+    return GetClassNameW(w, name, 32) && wcscmp(name, L"Notepad") == 0 && IsWindowVisible(w) &&
+           SUCCEEDED(DwmGetWindowAttribute(w, 38, &kind, sizeof kind)) && (kind > 1 || g_notes.contains(w));
+}
+
+void DressNotepad(HWND w, bool on) {
+    const Options& o = g_options;
+    on = on && o.background != kNative && !o.noNotepad;
+    const auto old = g_notes.find(w);
+    if (!on && old == g_notes.end()) return;
+    int now = 0;
+    DwmGetWindowAttribute(w, 38, &now, sizeof now);
+    const int kind = !on ? old->second : o.background == kGlow ? 4 : 3;
+    if (on) g_notes.emplace(w, now);
+    if (now != kind) DwmSetWindowAttribute(w, 38, &kind, sizeof kind);
+    if (!on) g_notes.erase(w);
+}
+
 void DressFolder(HWND w, bool on) {
     const Options& o = g_options;
     on = on && o.background != kNative;
     const auto old = g_folders.find(w);
     if (!on && old == g_folders.end()) return;
     const bool whole = on && o.island, was = old != g_folders.end() && old->second;
-    const int kind = !on ? 4 : o.background == kGlow ? 2 : 3;
+    const int kind = !on || o.background == kGlow ? 4 : 3;
     DwmSetWindowAttribute(w, 38, &kind, sizeof kind);
     if (whole) {
         const MARGINS all = { -1, -1, -1, -1 };
@@ -1510,7 +1763,8 @@ void DressFolder(HWND w, bool on) {
 
 void CALLBACK FolderEvent(HWINEVENTHOOK, DWORD event, HWND w, LONG object, LONG, DWORD, DWORD) {
     if (object != OBJID_WINDOW || !w) return;
-    if (event == EVENT_OBJECT_DESTROY) g_folders.erase(w), g_seen.erase(w);
+    if (event == EVENT_OBJECT_DESTROY) g_folders.erase(w), g_seen.erase(w), g_notes.erase(w);
+    else if (IsNotepad(w)) DressNotepad(w, true);
     else if (IsFolder(w)) {
         if (!g_seen.contains(w)) PostMessageW(g_window, WM_FRESH, 0, 0);
         g_seen.insert(w);
@@ -1528,7 +1782,8 @@ void PluginWindows(bool on) {
         hooks.clear();
     }
     EnumWindows([](HWND w, LPARAM on) -> BOOL {
-        if (IsFolder(w)) DressFolder(w, on != 0);
+        if (IsNotepad(w)) DressNotepad(w, on != 0);
+        else if (IsFolder(w)) DressFolder(w, on != 0);
         return TRUE;
     }, on);
 }
@@ -1540,6 +1795,7 @@ void PluginWidgets() {
     Check(24, 400, &Options::border, T(L"Рамка у строк адреса и поиска", L"Border on the address and search boxes"));
     Check(24, 427, &Options::accent, T(L"Вкладка в цвет окна", L"Tint the active tab"));
     Check(24, 454, &Options::menus, T(L"Меню и подсказки в том же цвете", L"Same color for menus and tooltips"));
+    Check(24, 481, &Options::noNotepad, T(L"Не менять Блокнот", L"Leave Notepad alone"));
     g_titles.push_back({ 392, 376, T(L"Скрыть лишнее", L"Hide the extras") });
     Check(392, 400, &Options::noLine, T(L"Линии между строками", L"Lines between rows"));
     Check(392, 427, &Options::hideA, T(L"Кнопку «Сведения»", L"Details button"));
@@ -1659,7 +1915,6 @@ HRESULT Inject(DWORD pid, const std::wstring& data) {
     const ULONGLONG end = GetTickCount64() + 8000;
     for (int i = 1; i <= 500 && GetTickCount64() < end; i++) {
         hr = start(((kWinUi ? L"WinUIVisualDiagConnection" : L"VisualDiagConnection") + std::to_wstring(i)).c_str(), pid, kWinUi ? L"" : nullptr, self, kAgentClass, data.c_str());
-        Mark("inject", i); Mark("  hr", hr);
         if (hr != HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) break;
     }
     return hr;
@@ -1871,7 +2126,7 @@ void PickColor() {
 // Готовый стиль меняет только вид: то, что скрыто или переставлено, остаётся как было.
 Options Styled(int preset) {
     Options o = kPresets[preset].options;
-    for (int Options::*f : { &Options::hideA, &Options::hideB, &Options::hideC, &Options::hideD, &Options::noDate, &Options::noChevron, &Options::noLanguage, &Options::noCorner })
+    for (int Options::*f : { &Options::hideA, &Options::hideB, &Options::hideC, &Options::hideD, &Options::noNotepad, &Options::noDate, &Options::noChevron, &Options::noLanguage, &Options::noCorner })
         o.*f = g_options.*f;
     if (kKeepIsland) o.island = g_options.island;
     return o;
@@ -2260,7 +2515,6 @@ bool MakeCopy() {
 
 // Через эту функцию Windows получает помощника.
 extern "C" __declspec(dllexport) HRESULT WINAPI DllGetClassObject(REFCLSID type, REFIID id, void** out) {
-    Mark("DllGetClassObject");
     *out = nullptr;
     if (type != kAgentClass) return CLASS_E_CLASSNOTAVAILABLE;
     auto* factory = new agent::Factory;

@@ -4,33 +4,34 @@ permissions: {contents: write}
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache@v4
-        with: {path: target, key: t5}
+        with: {path: target, key: t6}
       - run: cargo build --locked --release
         env: {COLERT_OWNER: ByDIZION}
       - shell: bash
         run: |
           python -m pip install -q ziglang==0.17.1 pillow uiautomation
           python -m ziglang c++ -target x86_64-windows-gnu -O2 -w ci/host.cpp -o ci/host.exe -lshell32 -luser32
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/taskbar.cpp -o ci/taskbar.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/start-menu.cpp -o ci/start-menu.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/notification-center.cpp -o ci/notification-center.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/file-explorer.cpp -o ci/file-explorer.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/selection.cpp -o ci/selection.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/taskbar-old.cpp -o ci/taskbar-old.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/taskbar.cpp -o ci/taskbar.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/start-menu.cpp -o ci/start-menu.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/notification-center.cpp -o ci/notification-center.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/file-explorer.cpp -o ci/file-explorer.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/cat.cpp -o ci/cat.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/filee.cpp -o ci/filee.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
       - shell: pwsh
-        timeout-minutes: 14
+        timeout-minutes: 22
         continue-on-error: true
-        env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           $k="HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord; Set-ItemProperty $k EnableTransparency 1 -Type DWord
-          gh release download -R thebookisclosed/ViVe -p '*IntelAmd.zip' -O v.zip; Expand-Archive v.zip vive; Get-ChildItem vive -Recurse -Filter ViVeTool.exe | % { & $_.FullName /enable /priority:Test /id:47205210,49221331,49381526,49402389,49820095,55495322,57048231,61161244,62353331,59213768 *> ci/out/vive.txt; & $_.FullName /disable /priority:Test /id:61754985,61225604,61596616,61596617,61596618,61596619 *>> ci/out/vive.txt; & $_.FullName /query /id:47205210 *>> ci/out/vive.txt; & $_.FullName /query /id:49402389 *>> ci/out/vive.txt; & $_.FullName /query /id:61754985 *>> ci/out/vive.txt }; Set-WinUserLanguageList en-US,ru-RU -Force
-          Stop-Process -Name StartMenuExperienceHost,SearchHost,ShellExperienceHost,ShellHost -Force -EA 0
           Set-DisplayResolution -Width 1920 -Height 1080 -Force; Stop-Process -Name explorer -Force; Start-Sleep 12
-          $env:PYTHONUTF8=1; python ci/recon7.py 2>&1 | Tee-Object ci/out/all.txt
+          $env:PYTHONUTF8=1; python ci/test.py 2>&1 | Tee-Object ci/out8/all.txt
       - if: always()
         shell: bash
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add -f ci/out ci/out7; git commit -qm "Снимки [skip ci]"; git push
+          git add -f ci/out8; git commit -qm "Снимки [skip ci]"; git push
