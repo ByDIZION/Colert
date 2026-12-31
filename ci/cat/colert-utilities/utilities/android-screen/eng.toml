@@ -1,0 +1,41 @@
+name = "Phone Screen on PC (Android)"
+summary = "Shows your phone screen on the computer and lets you control it with mouse and keyboard"
+description = """
+The phone screen opens in its own window and the sound goes to the computer. You can control the phone with mouse and keyboard, the clipboard is shared. To send a file or install an APK, drag it onto the phone window.
+
+There are two ways to connect a phone:
+• By QR code, without a cable. Needs Android 11 or newer. The screen opens right after scanning.
+• By cable. Android 5 or newer works, sound needs Android 11.
+
+The utility remembers the phone: next time it connects by itself, without a code or a cable. No apps on the phone and no root needed.
+
+Scan the QR code not with the normal camera but from “Wireless debugging” on the phone. The camera takes it for another Wi-Fi network and disconnects the phone from yours.
+
+For both QR code and cable, turn on debugging on the phone once:
+1. Settings, About phone, tap the build number seven times. “Developer options” will appear.
+2. There, turn on “Wireless debugging” for the QR code or “USB debugging” for the cable.
+On Xiaomi, Redmi and POCO also turn on “USB debugging (Security settings)” to control the phone with the mouse.
+
+On first start it downloads the [scrcpy](https://github.com/Genymobile/scrcpy) 5.2 engine (11 MB, by Romain Vimont, Apache 2.0 license).
+"""
+changes = """
+1.2.1 (30.12.2026)
+- The window, name, description and changes in English.
+
+1.2.0 (29.12.2026)
+- The screen opens by itself after scanning the QR code.
+- The phone connects faster after the QR code.
+- The code page says what to scan it with: the normal camera disconnected the phone from Wi-Fi.
+- Removed “Without debugging” and the “Open the screen at once” checkbox.
+
+1.1.1 (29.12.2026)
+- A link to the engine in the description.
+
+1.1.0 (29.12.2026)
+- Connecting by QR code.
+- The utility remembers phones.
+- New name.
+
+1.0.0 (29.12.2026)
+- First version.
+"""

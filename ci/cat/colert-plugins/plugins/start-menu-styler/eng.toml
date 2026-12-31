@@ -1,0 +1,33 @@
+name = "Windows 11 Start Menu Styles"
+summary = "A glass or coloured Start menu and search window, extra blocks can be hidden"
+description = """
+Changes the look of the Start menu and the search window in Windows 11. Everything applies at once, no restart needed.
+
+• Eight ready-made styles, each can be adjusted.
+• “Glass” and “Glow” blur whatever is behind the menu.
+• The colour can follow your wallpaper or change through the day.
+• In the new menu, the list of all apps can go to the right of the pinned ones or be hidden.
+• You can hide Recommended, the phone panel, the user name and the search box.
+• “Custom rules” for those who know how the menu is built: element names from [this guide](https://github.com/ramensoftware/windows-11-start-menu-styling-guide) work.
+
+Settings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.
+
+Needs Windows 11 22H2 or newer. Do not run it together with the Windows 11 Start Menu Styler mod: it changes the same things.
+
+The idea and the element names come from the [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler) mod by m417z. The code is written from scratch.
+"""
+changes = """
+1.2.1 (31.12.2026)
+- Settings open right inside the Colert window.
+
+1.2.0 (30.12.2026)
+- The Glow style is deeper and more vivid.
+- Name, description and changes in English.
+
+1.1.0 (30.12.2026)
+- The list of all apps in the new menu can go to the right or be hidden.
+- A ready-made style no longer resets what you have hidden.
+
+1.0.0 (29.12.2026)
+- First version.
+"""

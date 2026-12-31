@@ -8,6 +8,8 @@ use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
 
 const ARCHIVE: &str = "Colert-windows.zip";
+/// Установщик в выпуске и его копия рядом с установленной программой.
+pub const INSTALLER: &str = "Colert-Setup.exe";
 const MAX_ARCHIVE: u64 = 200 << 20;
 const PROGRAM: &str = "colert.exe";
 
@@ -49,14 +51,38 @@ pub enum Channel {
 
 impl Channel {
     pub fn check(&self, current: &Version) -> Result<Option<Update>> {
-        let json = match self {
+        newest(&self.releases()?, current)
+    }
+
+    fn releases(&self) -> Result<Vec<u8>> {
+        Ok(match self {
             Channel::GitHub(owner) => either(
                 || crate::download::get(&format!("{}releases.json", mirror(owner)), 4 << 20),
                 || crate::download::get(&format!("https://api.github.com/repos/{owner}/Colert/releases?per_page=20"), 4 << 20),
             )?,
             Channel::Dir(dir) => fs::read(dir.join("releases.json"))?,
+        })
+    }
+
+    /// Скачивает установщик последнего выпуска, чтобы поставить программу заново.
+    pub fn installer(&self, progress: &dyn Fn(&str)) -> Result<Vec<u8>> {
+        progress("Скачиваю установщик");
+        let releases: Vec<Release> = serde_json::from_slice(&self.releases()?).context("GitHub ответил непонятно")?;
+        let found = releases.into_iter().filter(|r| !r.draft && !r.prerelease).filter_map(|r| {
+            let asset = r.assets.into_iter().find(|a| a.name == INSTALLER)?;
+            let sha256 = asset.digest?.strip_prefix("sha256:")?.to_lowercase();
+            Some((Version::parse(r.tag_name.trim_start_matches('v')).ok()?, asset.browser_download_url, sha256))
+        });
+        let (_, url, sha256) = found.max_by(|a, b| a.0.cmp(&b.0)).context("В последнем выпуске нет установщика")?;
+        let load = |url: &str| {
+            let exe = crate::download::get(url, MAX_ARCHIVE)?;
+            ensure!(exe.starts_with(b"MZ") && crate::sha256(&exe) == sha256, "Обновление загрузилось с ошибкой. Попробуйте ещё раз");
+            Ok(exe)
         };
-        newest(&json, current)
+        match self {
+            Channel::GitHub(owner) => either(|| load(&format!("{}{INSTALLER}", mirror(owner))), || load(&url)),
+            Channel::Dir(dir) => Ok(fs::read(dir.join(INSTALLER))?),
+        }
     }
 
     /// Скачивает новую программу. Файл, у которого не совпал хеш, не принимаем.

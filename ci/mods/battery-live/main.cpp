@@ -63941,6 +63941,8 @@ void MeasureTrayButtons(IUIAutomation* uia, IUIAutomationElement* root, const RE
     if (any) any->Release();
 }
 
+bool IsXamlTaskbar(HWND bar);
+
 Span_widget MeasureSpan(IUIAutomation* uia, HWND bar) {
     Span_widget s;
     s.bar = bar;
@@ -63949,6 +63951,21 @@ Span_widget MeasureSpan(IUIAutomation* uia, HWND bar) {
     s.barRect = br;
     IUIAutomationElement* root = TaskbarRoot(uia, bar);
     if (!root) return s;
+    // Colert: the usual way may show no notification area at all while it is on screen. The XAML window itself knows better.
+    if (IsXamlTaskbar(bar)) {
+        Span_widget probe;
+        MeasureTrayButtons(uia, root, br, probe);
+        for (const wchar_t* name : { L"Windows.UI.Composition.DesktopWindowContentBridge", L"Windows.UI.Input.InputSite.WindowClass" }) {
+            if (probe.hasTrayButtons) break;
+            HWND inner = FindWindowExW(bar, nullptr, L"Windows.UI.Composition.DesktopWindowContentBridge", nullptr);
+            if (inner && name[11] == L'I') inner = FindWindowExW(inner, nullptr, name, nullptr);
+            IUIAutomationElement* other = nullptr;
+            if (!inner || FAILED(uia->ElementFromHandle(inner, &other)) || !other) continue;
+            MeasureTrayButtons(uia, other, br, probe);
+            if (probe.hasTrayButtons) std::swap(root, other);
+            other->Release();
+        }
+    }
     s.measured = true;
     s.rtl = (GetWindowLongW(bar, GWL_EXSTYLE) & WS_EX_LAYOUTRTL) != 0;
     bool v = IsVertical(br);

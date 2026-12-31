@@ -56,8 +56,11 @@ fn main() {
         _ => None,
     };
     #[cfg(win)]
+    let leaving = args.get(1).is_some_and(|a| a == setup::LEAVE);
+    #[cfg(win)]
     if !win::claim_single_instance(match &wanted {
         Some(id) => Some(win::TrayEvent::Launch(id.clone())),
+        None if leaving => Some(win::TrayEvent::Leave),
         None => (!background).then_some(win::TrayEvent::Open),
     }) {
         return;
@@ -79,7 +82,14 @@ fn main() {
         let _ = std::fs::write(&report, format!("Colert {}\n{info}\n{}\n", env!("CARGO_PKG_VERSION"), std::backtrace::Backtrace::force_capture()));
         usual(info);
     }));
-    host.start_enabled();
+    // Ради вопроса об удалении плагины не запускаем.
+    #[cfg(win)]
+    if leaving {
+        host.ask_leave(true);
+    }
+    if !host.visiting() {
+        host.start_enabled();
+    }
     #[cfg(win)]
     setup::refresh(&host.home);
     let mut screen = match window::Screen::new() {
@@ -105,6 +115,15 @@ fn main() {
                             win::wake(main);
                         }
                     });
+                }
+                win::TrayEvent::Leave => {
+                    tray_host.ask_leave(false);
+                    if tray_host.window_open() {
+                        win::focus_window(TITLE);
+                    } else {
+                        let _ = tx.send(win::TrayEvent::Open);
+                        win::wake(main);
+                    }
                 }
                 win::TrayEvent::Open if tray_host.window_open() => win::focus_window(TITLE),
                 win::TrayEvent::Quit => {

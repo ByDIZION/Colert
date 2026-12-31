@@ -1,0 +1,244 @@
+{
+  "format": 3,
+  "items": [
+    {
+      "homepage": "https://github.com/ByDIZION/colert-utilities/blob/main/utilities/android-screen/main.cpp",
+      "tags": [
+        "телефон",
+        "андроид",
+        "трансляция",
+        "экран",
+        "зеркало",
+        "scrcpy",
+        "android",
+        "phone",
+        "mirror",
+        "qr",
+        "wi-fi"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "286fc64fe26669497897dde830d93e46b08e645c836c2c12c4e262b687e29232"
+        },
+        {
+          "file": "2.png",
+          "sha256": "0cbb8bd1b70275493b28c4ca543b9aa48423a31d9c3a6089d27093605bd5e02f"
+        }
+      ],
+      "id": "android-screen",
+      "version": "1.2.1",
+      "kind": "utility",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Экран телефона открывается в отдельном окне, звук идёт на компьютер. Телефоном можно управлять мышью и клавиатурой, буфер обмена общий. Чтобы передать файл или установить APK, перетащите его в окно телефона.\n\nПодключить телефон можно двумя способами:\n• По QR-коду, без кабеля. Нужен Android 11 или новее. Экран откроется сразу после сканирования.\n• Кабелем. Подойдёт Android 5 или новее, для звука нужен Android 11.\n\nУтилита запоминает телефон: в следующий раз он подключится сам, без кода и кабеля. Приложения на телефоне и root не нужны.\n\nQR-код сканируйте не обычной камерой, а из раздела «Отладка по Wi-Fi» на телефоне. Камера примет его за чужую сеть Wi-Fi и отключит телефон от вашей.\n\nДля QR-кода и кабеля один раз включите на телефоне отладку:\n1. «Настройки», «О телефоне», семь раз нажмите на номер сборки. Появится раздел «Для разработчиков».\n2. Включите в нём «Отладку по Wi-Fi» для QR-кода или «Отладку по USB» для кабеля.\nНа Xiaomi, Redmi и POCO для управления мышью включите ещё «Отладку по USB (Настройки безопасности)».\n\nПри первом запуске скачивается движок [scrcpy](https://github.com/Genymobile/scrcpy) 5.2 (11 МБ, автор Romain Vimont, лицензия Apache 2.0).",
+      "name": "Трансляция экрана на PC (Android)",
+      "summary": "Показывает экран телефона на компьютере и позволяет управлять им мышью и клавиатурой",
+      "changes": "1.2.1 (30.12.2026)\n- Окно, название, описание и история изменений на английском.\n\n1.2.0 (29.12.2026)\n- После сканирования QR-кода экран открывается сам.\n- Телефон после QR-кода подключается быстрее.\n- На странице с кодом написано, чем его сканировать: обычная камера отключала телефон от Wi-Fi.\n- Убраны «Без отладки» и галочка «Открывать экран сразу».\n\n1.1.1 (29.12.2026)\n- Ссылка на движок в описании.\n\n1.1.0 (29.12.2026)\n- Подключение по QR-коду.\n- Утилита запоминает телефоны.\n- Новое название.\n\n1.0.0 (29.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "The phone screen opens in its own window and the sound goes to the computer. You can control the phone with mouse and keyboard, the clipboard is shared. To send a file or install an APK, drag it onto the phone window.\n\nThere are two ways to connect a phone:\n• By QR code, without a cable. Needs Android 11 or newer. The screen opens right after scanning.\n• By cable. Android 5 or newer works, sound needs Android 11.\n\nThe utility remembers the phone: next time it connects by itself, without a code or a cable. No apps on the phone and no root needed.\n\nScan the QR code not with the normal camera but from “Wireless debugging” on the phone. The camera takes it for another Wi-Fi network and disconnects the phone from yours.\n\nFor both QR code and cable, turn on debugging on the phone once:\n1. Settings, About phone, tap the build number seven times. “Developer options” will appear.\n2. There, turn on “Wireless debugging” for the QR code or “USB debugging” for the cable.\nOn Xiaomi, Redmi and POCO also turn on “USB debugging (Security settings)” to control the phone with the mouse.\n\nOn first start it downloads the [scrcpy](https://github.com/Genymobile/scrcpy) 5.2 engine (11 MB, by Romain Vimont, Apache 2.0 license).",
+          "name": "Phone Screen on PC (Android)",
+          "summary": "Shows your phone screen on the computer and lets you control it with mouse and keyboard",
+          "changes": "1.2.1 (30.12.2026)\n- The window, name, description and changes in English.\n\n1.2.0 (29.12.2026)\n- The screen opens by itself after scanning the QR code.\n- The phone connects faster after the QR code.\n- The code page says what to scan it with: the normal camera disconnected the phone from Wi-Fi.\n- Removed “Without debugging” and the “Open the screen at once” checkbox.\n\n1.1.1 (29.12.2026)\n- A link to the engine in the description.\n\n1.1.0 (29.12.2026)\n- Connecting by QR code.\n- The utility remembers phones.\n- New name.\n\n1.0.0 (29.12.2026)\n- First version."
+        }
+      },
+      "sha256": "c962fbeb8acc41e4c45d24b457d4cd8ae5646402beb7d67e26f6325ab43ee23a",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/brocketdesign/cat-cursor",
+      "tags": [
+        "курсор",
+        "мышь",
+        "кот",
+        "котик",
+        "стрелка",
+        "животные",
+        "cursor",
+        "cat",
+        "mouse",
+        "pointer",
+        "pet"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "url": "https://raw.githubusercontent.com/brocketdesign/cat-cursor/main/docs/characters.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/brocketdesign/cat-cursor/main/docs/reactions.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/brocketdesign/cat-cursor/main/docs/toys.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/brocketdesign/cat-cursor/main/docs/make-your-own.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/brocketdesign/cat-cursor/main/docs/languages.png"
+        }
+      ],
+      "id": "cat-cursor",
+      "version": "1.1.0",
+      "kind": "utility",
+      "author": "brocketdesign",
+      "license": "No license",
+      "description": "Маленький зверёк вместо стрелки мыши: бегает за ней, реагирует на щелчки и прокрутку, мурчит, а если мышь не трогать, начинает играть. На выбор 12 персонажей, игрушки и звуки, можно сделать своего.\n\nЭто программа [Cat Cursor](https://github.com/brocketdesign/cat-cursor) автора brocketdesign. Colert при первом запуске скачивает её версию 1.4 (1 МБ) со страницы автора, проверяет, что файл не подменили, запускает и закрывает.\n\n• Настройки открываются кнопкой «Показать окно» в Colert или щелчком по значку у часов.\n• Ctrl + Alt + Shift + C включает и выключает зверька.\n• Если остановить или удалить утилиту, вернётся обычная стрелка.\n\nУ программы нет цифровой подписи, поэтому антивирус может спросить о ней. Перевод на русский сделан для Colert.",
+      "name": "Cat Cursor",
+      "summary": "Вместо стрелки мыши за вами бегает котик, лиса или зайчик",
+      "changes": "1.1.0 (31.12.2026)\n- Программа теперь на русском, если Windows на русском. Язык можно сменить в её настройках.\n\n1.0.0 (30.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "A little animal instead of the mouse arrow: it runs after the pointer, reacts to clicks and scrolling, purrs, and starts to play when you leave the mouse alone. There are 12 characters, toys and sounds, and you can make your own.\n\nThis is [Cat Cursor](https://github.com/brocketdesign/cat-cursor) by brocketdesign. On first start Colert downloads version 1.4 (1 MB) from the author’s page, checks that the file was not tampered with, runs it and closes it.\n\n• Settings open with the “Show window” button in Colert or a click on the icon by the clock.\n• Ctrl + Alt + Shift + C turns the animal on and off.\n• Stop or remove the utility and the normal arrow comes back.\n\nThe program has no digital signature, so an antivirus may ask about it. It follows the language of Windows; the Russian translation is made for Colert.",
+          "name": "Cat Cursor",
+          "summary": "A cat, a fox or a bunny runs after your mouse instead of the arrow",
+          "changes": "1.1.0 (31.12.2026)\n- Russian is now available in the program.\n\n1.0.0 (30.12.2026)\n- First version."
+        }
+      },
+      "sha256": "f19064bdfd4ba3d5fad7470e66564fb15dd3f19899603abcd17549c28c8723bb",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/KnifeLemon/Filee",
+      "tags": [
+        "конвертер",
+        "формат",
+        "файлы",
+        "картинки",
+        "pdf",
+        "видео",
+        "документы",
+        "converter",
+        "convert",
+        "files",
+        "images"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "url": "https://raw.githubusercontent.com/KnifeLemon/Filee/main/docs/media/page-home-en.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KnifeLemon/Filee/main/docs/media/page-presets-en.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KnifeLemon/Filee/main/docs/media/page-toolbar-dark.png"
+        }
+      ],
+      "id": "filee",
+      "version": "1.0.0",
+      "kind": "utility",
+      "author": "KnifeLemon",
+      "license": "MIT",
+      "description": "Зажмите Ctrl, перетащите файлы и отпустите их на нужный формат в круглом меню у курсора. Готовый файл появится рядом с исходным. Всё делается на вашем компьютере, без отправки в интернет.\n\nЭто программа [Filee](https://github.com/KnifeLemon/Filee), её автор Myeonggu Kim (KnifeLemon). Colert ничего в ней не меняет: при первом запуске скачивает официальную переносную версию 2.8.0, проверяет, что файл не подменили, запускает и закрывает.\n\n• Скачивается 172 МБ, на диске нужно около 500 МБ.\n• Окно с настройками открывается кнопкой «Показать окно» в Colert.\n• Обновляется Filee сама, из своего меню. Русский язык есть.\n• При удалении стирается вместе с настройками. Файлы, которые вы сделали, останутся.",
+      "name": "Filee",
+      "summary": "Меняет формат файлов перетаскиванием: картинки, документы, видео, архивы и другие",
+      "changes": "1.0.0 (30.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "Hold Ctrl, drag files and drop them on a format in the round menu at your cursor. The result appears next to the original. Everything happens on your computer, nothing is uploaded.\n\nThis is [Filee](https://github.com/KnifeLemon/Filee) by Myeonggu Kim (KnifeLemon). Colert changes nothing in it: on first start it downloads the official portable version 2.8.0, checks that the file was not tampered with, runs it and closes it.\n\n• The download is 172 MB and needs about 500 MB on disk.\n• The settings window opens with the “Show window” button in Colert.\n• Filee updates itself from its own menu.\n• Removing it also erases its settings. The files you have made stay.",
+          "name": "Filee",
+          "summary": "Converts files by dragging: images, documents, video, archives and more",
+          "changes": "1.0.0 (30.12.2026)\n- First version."
+        }
+      },
+      "sha256": "e402d9078815813e59f22c89a4c48255cfa2d9e6c9d5b456808008b0babb02e1",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/ByDIZION/colert-utilities/blob/main/utilities/layout-switcher/main.cpp",
+      "tags": [
+        "раскладка",
+        "клавиатура",
+        "переключатель",
+        "язык",
+        "опечатки",
+        "русский",
+        "английский",
+        "punto",
+        "caramba",
+        "switcher",
+        "keyboard",
+        "layout",
+        "language"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "c40395b844a0fbf735405a43cb8aad5cfc9b3609849546b772c9df52cdaf88c5"
+        },
+        {
+          "file": "2.png",
+          "sha256": "0024564e8d70baa6003235545265d889fb54ed5a336ee9f59cf80b6d92f5cd80"
+        }
+      ],
+      "id": "layout-switcher",
+      "version": "1.0.1",
+      "kind": "utility",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Набрали «ghbdtn» вместо «привет»? Нажмите пробел: слово исправится само, а раскладка переключится. Работает с русским и английским в обе стороны.\n\n• Понимает короткие слова по соседним: «z gjitk» станет «я пошёл».\n• Двойной Shift или Pause отменяет исправление. Отменённое слово попадает в исключения. Они же меняют раскладку последнего слова или выделенного текста.\n• Исправляет «ПРивет», забытый Caps Lock и частые опечатки. По желанию ставит «ё».\n• Не мешает в терминалах и программах для кода. Любую другую программу можно добавить в исключения одной кнопкой.\n\nУтилита видит нажатия клавиш, иначе исправить слово нельзя, поэтому антивирус может спросить о ней. Набранное никуда не записывается и не отправляется, доступа в интернет у неё нет. Сохраняются только настройки и слова-исключения.\n\nПо Enter слова по умолчанию не исправляются, чтобы не испортить пароли. Не работает в программах, запущенных от имени администратора. Punto Switcher и Caramba Switcher перед запуском закройте.",
+      "name": "Автораскладка",
+      "summary": "Сама исправляет слова, набранные не в той раскладке: ghbdtn превращается в привет",
+      "changes": "1.0.1 (31.12.2026)\n- Настройки открываются прямо в окне Colert.\n\n1.0.0 (31.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "Typed “руддщ” instead of “hello”? Press Space: the word fixes itself and the layout switches. Works for Russian and English, both ways.\n\n• Understands short words from their neighbours.\n• Double Shift or Pause undoes a fix. The undone word becomes an exception. The same keys convert the last word or the selected text.\n• Fixes HEllo, a forgotten Caps Lock and common typos. Can put the Russian “ё” if you want.\n• Stays out of terminals and code editors. Any other program can be excluded with one button.\n\nThe utility sees your key presses, there is no other way to fix a word, so an antivirus may ask about it. What you type is never stored or sent, and the utility does not go online. Only the settings and the exceptions are saved.\n\nWords are not fixed on Enter by default, to keep passwords safe. It does not work in programs run as administrator. Close Punto Switcher and Caramba Switcher first.",
+          "name": "Auto Layout",
+          "summary": "Fixes words typed in the wrong keyboard layout: ghbdtn becomes привет",
+          "changes": "1.0.1 (31.12.2026)\n- Settings open right inside the Colert window.\n\n1.0.0 (31.12.2026)\n- First version."
+        }
+      },
+      "sha256": "5154685a992001520e6de0e0ae71f22e95c86010d13b84b41a45e5e2277acf39",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/ByDIZION/colert-utilities/blob/main/utilities/mini-bin/main.cpp",
+      "tags": [
+        "корзина",
+        "мини корзина",
+        "очистить",
+        "трей",
+        "часы",
+        "значок",
+        "панель задач",
+        "удалённые файлы",
+        "мусор",
+        "recycle bin",
+        "trash",
+        "tray",
+        "empty",
+        "minibin"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "b0779b44268d938dbd5905d3c45531aa2bc88f374e353c18be8009346e15164d"
+        }
+      ],
+      "id": "mini-bin",
+      "version": "1.0.0",
+      "kind": "utility",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Корзина всегда под рукой, сворачивать окна ради неё не нужно.\n\n• Пять состояний значка: от пустой до полной. Когда она считается полной, выбираете вы.\n• Двойной щелчок очищает корзину. Вопрос перед очисткой можно выключить.\n• Правый щелчок: открыть корзину, очистить, настройки.\n• Можно наоборот: двойной щелчок открывает, а очистка в меню.\n• При наведении видно, сколько в корзине файлов и сколько они занимают.\n• Значок цветной, белый, чёрный или под цвет панели задач.\n\nЕсли значка не видно, Windows спрятала его под стрелку у часов: перетащите его оттуда. Чтобы корзина появлялась сама, включите «Включать вместе с Colert».\n\nИдея взята у программы [MiniBin](https://www.majorgeeks.com/files/details/minibin.html) (Mike Edward Moras). Код и значки написаны с нуля.",
+      "name": "Мини Корзина",
+      "summary": "Значок корзины рядом с часами: двойной щелчок очищает, правый открывает меню",
+      "changes": "1.0.0 (31.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "The Recycle Bin is always at hand, no need to minimise your windows.\n\n• Five icon states, from empty to full. You choose when it counts as full.\n• A double-click empties the bin. The question before emptying can be turned off.\n• Right-click: open the bin, empty it, settings.\n• Or the other way round: a double-click opens it and emptying is in the menu.\n• Hover to see how many items are inside and how much space they take.\n• The icon can be colour, white, black or match the taskbar.\n\nIf you cannot see the icon, Windows has hidden it under the arrow by the clock: drag it out. To have the bin appear on its own, turn on “Start with Colert”.\n\nThe idea comes from [MiniBin](https://www.majorgeeks.com/files/details/minibin.html) by Mike Edward Moras. The code and icons are written from scratch.",
+          "name": "Mini Recycle Bin",
+          "summary": "A Recycle Bin icon next to the clock: double-click empties it, right-click opens the menu",
+          "changes": "1.0.0 (31.12.2026)\n- First version."
+        }
+      },
+      "sha256": "480e0a88e7cf1af7ebefe555fa58700ed1bb15cfc60747c6b56d3ddb07a8738f",
+      "icon_url": ""
+    }
+  ]
+}

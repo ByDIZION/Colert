@@ -1,0 +1,19 @@
+name = "Mouse Selection Colours"
+summary = "Replaces the blue selection colour: text, the desktop selection box, list items"
+description = """
+Replaces the default blue that Windows uses for anything selected: the selection box on the desktop, text in fields, file names while renaming, items in lists.
+
+• Seven ready-made sets: white with grey text, graphite, amber, mint, lavender, rose and lime.
+• Your own colours for background, text and box. You see the result at once.
+
+Settings open with the “Set up” button in Colert. Stop or remove the plugin and the previous colours come back. It writes nothing to the registry.
+
+Some programs pick up the new colour only after a restart. Chrome-based browsers, Telegram and new Windows 11 apps draw the selection themselves, so the plugin does not affect them. The same goes for highlighted icons and files in File Explorer.
+"""
+changes = """
+1.0.1 (31.12.2026)
+- Settings open right inside the Colert window.
+
+1.0.0 (30.12.2026)
+- First version.
+"""

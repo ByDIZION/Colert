@@ -798,8 +798,11 @@ HRESULT Restore(IUnknown* object, const Saved& s) {
     return Call(object, 3, s.property.get());
 }
 
-// Середина элемента по высоте в координатах окна.
-bool Middle(InstanceHandle handle, double& y) {
+// Где элемент стоит в своём окне: середина по высоте и правый край.
+struct Place {
+    double middle = 0, right = 0;
+};
+bool Where(InstanceHandle handle, Place& out) {
     struct Point {
         float x, y;
     } size{}, at{};
@@ -809,31 +812,54 @@ bool Middle(InstanceHandle handle, double& y) {
     Ptr<IUnknown> element, transform;
     if (FAILED(As(raw, kUIElement, element)) || FAILED(Call(element.p, 18, &size)) || size.y < 1) return false;
     if (FAILED(Call(element.p, 93, static_cast<IUnknown*>(nullptr), &transform.p)) || !transform.p || FAILED(Call(transform.p, 2, Point{}, &at))) return false;
-    y = at.y + size.y / 2.0;
+    out = { at.y + size.y / 2.0, at.x + size.x };
     return true;
 }
 
-// «Colert.CenterY = путь»: сдвигает элемент так, чтобы его середина совпала с серединой другого. Раскладка панели
-// отличается от сборки к сборке, поэтому измеряем, а не угадываем.
-void Center(InstanceHandle handle, std::map<std::wstring, std::wstring>& wanted, const std::map<std::wstring, Saved>& saved) {
-    const auto rule = wanted.find(L"Colert.CenterY");
-    if (rule == wanted.end()) return;
-    const auto path = ParsePath(rule->second);
-    wanted.erase(rule);
-    constexpr wchar_t start[] = L"<TranslateTransform Y=\"";
-    const auto old = saved.find(L"RenderTransform");
-    double shift = old != saved.end() && old->second.now.starts_with(start) ? _wtof(old->second.now.c_str() + std::size(start) - 1) : 0;
-    if (g_force) {  // к этому времени всё уже на местах
-        InstanceHandle other = 0;
-        {
-            std::lock_guard lock(g_lock);
-            for (const auto& [h, e] : g_tree)
-                if (Fits(path, h)) other = h;
-        }
-        double mine = 0, its = 0;
-        if (other && Middle(handle, mine) && Middle(other, its) && std::abs(its - mine) < 16) shift = std::round(shift + its - mine);
+// Самый верхний предок. У каждого экрана своя панель, и чужую с ней сравнивать нельзя. Вызывать под g_lock.
+InstanceHandle Top(InstanceHandle handle) {
+    for (int i = 0; i < 64; i++) {
+        const auto e = g_tree.find(handle);
+        if (e == g_tree.end() || !g_tree.contains(e->second.parent)) break;
+        handle = e->second.parent;
     }
-    if (shift != 0) wanted[L"RenderTransform"] = start + std::to_wstring(static_cast<int>(shift)) + L"\"/>";
+    return handle;
+}
+
+// «Colert.CenterY = путь»: сдвигает элемент так, чтобы его середина совпала с серединой другого, «Colert.Right»
+// так же ставит его к правому краю. Раскладка панели отличается от сборки к сборке, поэтому измеряем, а не угадываем.
+void Center(InstanceHandle handle, std::map<std::wstring, std::wstring>& wanted, const std::map<std::wstring, Saved>& saved) {
+    const auto take = [&](const wchar_t* name) {
+        const auto rule = wanted.find(name);
+        if (rule == wanted.end()) return std::wstring();
+        const std::wstring path = rule->second;
+        wanted.erase(rule);
+        return path;
+    };
+    const std::wstring middle = take(L"Colert.CenterY"), edge = take(L"Colert.Right");
+    if (middle.empty() && edge.empty()) return;
+    int x = 0, y = 0;
+    if (const auto old = saved.find(L"RenderTransform"); old != saved.end()) swscanf(old->second.now.c_str(), L"<TranslateTransform X=\"%d\" Y=\"%d\"", &x, &y);
+    if (g_force) {  // к этому времени всё уже на местах
+        const auto difference = [&](const std::wstring& rule, bool across) {
+            if (rule.empty()) return 0;
+            const auto path = ParsePath(rule);
+            InstanceHandle other = 0;
+            {
+                std::lock_guard lock(g_lock);
+                const InstanceHandle top = Top(handle);
+                for (const auto& [h, e] : g_tree)
+                    if (Fits(path, h) && Top(h) == top) other = h;
+            }
+            Place mine, its;
+            if (!other || !Where(handle, mine) || !Where(other, its)) return 0;
+            const double d = across ? its.right - mine.right : its.middle - mine.middle;
+            return std::abs(d) < (across ? 1200 : 16) ? static_cast<int>(std::lround(d)) : 0;
+        };
+        x += difference(edge, true);
+        y += difference(middle, false);
+    }
+    if (x || y) wanted[L"RenderTransform"] = L"<TranslateTransform X=\"" + std::to_wstring(x) + L"\" Y=\"" + std::to_wstring(y) + L"\"/>";
 }
 
 // «Colert.Split»: новое меню «Пуск» показывает закреплённое и список всех приложений одной лентой. Переносим закреплённое
@@ -1621,7 +1647,9 @@ std::wstring Island() {
            L"Taskbar.TaskbarExtensionElement > ContentPresenter > SystemTray.SystemTrayFrame ^2\n  Margin = 58,0,-" + m +
            L",0\n  HorizontalAlignment = Right\n"
            L"Taskbar.TaskbarExtensionElement > ContentPresenter > SystemTray.SystemTrayFrame\n  Margin = 0," + g + z + m + z + g + L"\n"
-           L"*\nGrid#SystemTrayFrameGrid, StackPanel#SystemTrayFrameGrid\n  Colert.CenterY = Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid\n";
+           L"*\nGrid#SystemTrayFrameGrid, StackPanel#SystemTrayFrameGrid\n  Colert.CenterY = Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid\n"
+           // Последняя проверка: часы кончаются там же, где остров, как бы эта сборка Windows их ни расставила.
+           L"  Colert.Right = Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid\n";
 }
 
 std::wstring PluginRules(const std::wstring&) {

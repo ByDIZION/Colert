@@ -1,0 +1,30 @@
+name = "Windows 11 File Explorer Styles"
+summary = "A glass or coloured header for folder windows, extra buttons can be hidden"
+description = """
+Changes the look of folder windows in Windows 11: tabs, address bar, buttons and menus. Everything applies at once, no restart needed.
+
+• Eight ready-made styles, each can be adjusted.
+• Either the top of the window or the whole window can be transparent. In the second case column headers and scroll bars stay dark: an old part of Windows draws them.
+• The new Notepad gets the same backdrop behind its tabs.
+• The colour can follow your wallpaper or change through the day.
+• You can hide the search box, the Details button, lines and tab icons.
+• “Custom rules” for those who know how File Explorer is built: element names from [this guide](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide) work.
+
+Settings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.
+
+Needs Windows 11 24H2 or newer. Do not run it together with the Windows 11 File Explorer Styler mod: it changes the same things.
+
+The idea and the element names come from the [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler) mod by m417z. The code is written from scratch.
+"""
+changes = """
+1.1.1 (31.12.2026)
+- Settings open right inside the Colert window.
+
+1.1.0 (30.12.2026)
+- The style now covers the new Windows 11 Notepad too: transparency and the backdrop behind the tabs. You can turn this off.
+- The Glow style is deeper and more vivid.
+- Name, description and changes in English.
+
+1.0.0 (30.12.2026)
+- First version.
+"""

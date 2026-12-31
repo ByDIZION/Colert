@@ -1,0 +1,316 @@
+{
+  "format": 3,
+  "items": [
+    {
+      "homepage": "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/battery-live/main.cpp",
+      "tags": [
+        "батарея",
+        "аккумулятор",
+        "заряд",
+        "мышь",
+        "наушники",
+        "геймпад",
+        "клавиатура",
+        "battery",
+        "mouse",
+        "headset",
+        "gamepad",
+        "keyboard"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "c5f7926cb9fb4a21c6bccb5a0f3711fee5428fb89d33b52935a291435f16cc8f"
+        },
+        {
+          "file": "2.png",
+          "sha256": "729d4f224ecee4821ed05a4a0685ea8c8359dddbe818bdb197c8a0881f578945"
+        },
+        {
+          "file": "3.png",
+          "sha256": "ac113b7d7b5370fbe28ecf48b8639ac4b5a24cf10c8753c941984d4e52279d8e"
+        },
+        {
+          "file": "4.png",
+          "sha256": "01c51776cf0771dba9fbd09af26c891509881ac344346f9e3d21f2579ea522da"
+        }
+      ],
+      "id": "battery-live",
+      "version": "1.1.2",
+      "kind": "plugin",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Показывает заряд беспроводных устройств прямо на панели задач или значками в трее. Поддерживает Logitech, Razer, SteelSeries, Corsair, HyperX, PlayStation, Xbox, Steam Controller, Bluetooth и другие устройства.\n\nЕсть окно со всеми устройствами, история заряда, уведомления, панель «Сейчас играет», громкость приложений и горячие клавиши. Настройки открываются правым щелчком по виджету или кнопкой «Настроить» в Colert.\n\nЕсли устройств больше пяти, они собираются в одну кнопку: щелчок открывает список, наведение на устройство показывает последние данные, историю и настройки.\n\nНе работает одновременно с программой BatteryHub и с модом Battery Live для Windhawk: сначала закройте или выключите их.\n\nОснован на программе [Wireless Device Battery Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor), её автор krisgfx9.",
+      "name": "Battery Live",
+      "summary": "Заряд беспроводных мышей, клавиатур, наушников и геймпадов на панели задач",
+      "changes": "1.1.2 (31.12.2026)\n- Полоска больше не встаёт поверх часов, когда Проводник на время замолкает: она остаётся на последнем верном месте.\n\n1.1.1 (30.12.2026)\n- Название, описание и история изменений на английском.\n- Автоматический язык теперь такой же, как в Colert.\n\n1.1.0 (29.12.2026)\n- Если на панели задач больше пяти устройств, они собираются в одну кнопку с самым низким зарядом. Щелчок открывает список, наведение на устройство показывает последние данные, историю и настройки.\n- Оставшееся время больше не заменяет проценты, а стоит рядом с ними.\n- Настройки открываются и кнопкой «Настроить» в Colert.\n- В меню устройства видно, когда получены данные и на сколько хватит заряда.\n\n1.0.3 (29.12.2026)\n- История изменений видна в Colert.\n\n1.0.2 (29.12.2026)\n- Снимки в тёмной теме, ссылка на оригинал в описании.\n\n1.0.1 (29.12.2026)\n- Снимки экрана на странице плагина.\n\n1.0.0 (29.12.2026)\n- Первая версия для Colert.",
+      "translations": {
+        "en": {
+          "description": "Shows the battery level of wireless devices right on the taskbar or as tray icons. Supports Logitech, Razer, SteelSeries, Corsair, HyperX, PlayStation, Xbox, Steam Controller, Bluetooth and other devices.\n\nThere is a window with all devices, battery history, notifications, a “Now playing” panel, per-app volume and hotkeys. Settings open with a right click on the widget or with the “Set up” button in Colert.\n\nWith more than five devices they collapse into one button: click it for the list, hover over a device for its latest data, history and settings.\n\nIt cannot run together with BatteryHub or the Battery Live mod for Windhawk: close or turn them off first.\n\nBased on [Wireless Device Battery Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) by krisgfx9.",
+          "name": "Battery Live",
+          "summary": "Battery level of wireless mice, keyboards, headsets and gamepads on the taskbar",
+          "changes": "1.1.2 (31.12.2026)\n- The strip no longer lands on the clock when Explorer goes quiet for a while: it keeps the last correct place.\n\n1.1.1 (30.12.2026)\n- Name, description and changes in English.\n- The automatic language follows the language of Colert.\n\n1.1.0 (29.12.2026)\n- With more than five devices on the taskbar, they collapse into one button that shows the lowest battery. Click it for the list, hover over a device for its latest data, history and settings.\n- Remaining time no longer replaces the percentage, it stands next to it.\n- Settings also open with the “Set up” button in Colert.\n- The device menu shows when data was received and how long the battery will last.\n\n1.0.3 (29.12.2026)\n- Changes are visible in Colert.\n\n1.0.2 (29.12.2026)\n- Dark theme screenshots, a link to the original in the description.\n\n1.0.1 (29.12.2026)\n- Screenshots on the plugin page.\n\n1.0.0 (29.12.2026)\n- First version for Colert."
+        }
+      },
+      "sha256": "11ead13a24fa2b8dea02b2b9ee4e581e20d4f97720e1ead62dc9ca5e7db8aa82",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/file-explorer-styler/main.cpp",
+      "tags": [
+        "проводник",
+        "папки",
+        "прозрачность",
+        "стекло",
+        "тема",
+        "оформление",
+        "explorer",
+        "folder",
+        "styler",
+        "glass",
+        "theme"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "b3bed8bc1262e5972d4cc68332888391363c819dfff7e14d93384cb0869ebfae"
+        },
+        {
+          "file": "2.png",
+          "sha256": "3275dbb4a6e2ed3c525a429b479daf92f32836aa79669ee1c79825ff90b3c50a"
+        },
+        {
+          "file": "3.png",
+          "sha256": "1577ba6da914698638e1b5e222c0eb0055283a82ab053392e75ade99cffa0721"
+        }
+      ],
+      "id": "file-explorer-styler",
+      "version": "1.1.1",
+      "kind": "plugin",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Меняет вид окон папок в Windows 11: вкладки, строку адреса, кнопки и меню. Всё применяется сразу, перезагрузка не нужна.\n\n• Восемь готовых стилей, каждый можно подправить под себя.\n• Прозрачным может быть верх окна или всё окно. Во втором случае заголовки столбцов и полосы прокрутки остаются тёмными: их рисует старая часть Windows.\n• Новый Блокнот получает ту же подложку под вкладками.\n• Цвет может подстраиваться под обои или меняться в течение дня.\n• Можно скрыть строку поиска, кнопку «Сведения», линии и значки на вкладках.\n• «Свои правила» для тех, кто знает, как устроен Проводник: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide).\n\nНастройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, всё станет как было.\n\nНужна Windows 11 версии 24H2 или новее. Не включайте вместе с модом Windows 11 File Explorer Styler: он меняет то же самое.\n\nИдея и названия элементов взяты у мода [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler), его автор m417z. Код написан заново.",
+      "name": "Windows 11 Стили Проводника",
+      "summary": "Стеклянная или цветная шапка у окон папок, лишние кнопки можно скрыть",
+      "changes": "1.1.1 (31.12.2026)\n- Настройки открываются прямо в окне Colert.\n\n1.1.0 (30.12.2026)\n- Стиль теперь меняет и новый Блокнот Windows 11: прозрачность и вид подложки под вкладками. Это можно выключить.\n- Стиль «Сияние» стал глубже и сочнее.\n- Название, описание и история изменений на английском.\n\n1.0.0 (30.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "Changes the look of folder windows in Windows 11: tabs, address bar, buttons and menus. Everything applies at once, no restart needed.\n\n• Eight ready-made styles, each can be adjusted.\n• Either the top of the window or the whole window can be transparent. In the second case column headers and scroll bars stay dark: an old part of Windows draws them.\n• The new Notepad gets the same backdrop behind its tabs.\n• The colour can follow your wallpaper or change through the day.\n• You can hide the search box, the Details button, lines and tab icons.\n• “Custom rules” for those who know how File Explorer is built: element names from [this guide](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide) work.\n\nSettings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.\n\nNeeds Windows 11 24H2 or newer. Do not run it together with the Windows 11 File Explorer Styler mod: it changes the same things.\n\nThe idea and the element names come from the [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler) mod by m417z. The code is written from scratch.",
+          "name": "Windows 11 File Explorer Styles",
+          "summary": "A glass or coloured header for folder windows, extra buttons can be hidden",
+          "changes": "1.1.1 (31.12.2026)\n- Settings open right inside the Colert window.\n\n1.1.0 (30.12.2026)\n- The style now covers the new Windows 11 Notepad too: transparency and the backdrop behind the tabs. You can turn this off.\n- The Glow style is deeper and more vivid.\n- Name, description and changes in English.\n\n1.0.0 (30.12.2026)\n- First version."
+        }
+      },
+      "sha256": "338b6972018e6afc9b6247ecab109e628cd2d2078325d9942a406fd105e880ec",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/notification-center-styler/main.cpp",
+      "tags": [
+        "уведомления",
+        "календарь",
+        "быстрые настройки",
+        "прозрачность",
+        "стекло",
+        "тема",
+        "оформление",
+        "notification",
+        "center",
+        "quick settings",
+        "styler",
+        "glass"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "0b0c95efe53adb6d017b42d0202c2a9c544d9e01c8039d549d1396c743f1496c"
+        },
+        {
+          "file": "2.png",
+          "sha256": "32403001611a02fd7261e144c2a6624088548adf6c7dc9515d64a46e2b73e6d4"
+        },
+        {
+          "file": "3.png",
+          "sha256": "5479fac75bacac898c75dfdda76b53617fcd2ed08f11c1f06f294ff6a2567b0e"
+        },
+        {
+          "file": "4.png",
+          "sha256": "c87b42b77e78900671a5763e860c19f5b9abdd4073e1f7a03040016402750501"
+        }
+      ],
+      "id": "notification-center-styler",
+      "version": "1.2.1",
+      "kind": "plugin",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Меняет вид уведомлений, календаря, быстрых настроек и плеера в Windows 11. Всё применяется сразу, перезагрузка не нужна.\n\n• Восемь готовых стилей, каждый можно подправить под себя.\n• «Стекло» и «Сияние» размывают то, что за окном.\n• Цвет может подстраиваться под обои или меняться в течение дня.\n• Можно скрыть фокусировку под календарём, плеер, точки страниц и полосу прокрутки.\n• «Свои правила» для тех, кто знает, как устроены эти окна: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-notification-center-styling-guide).\n\nНастройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, всё станет как было.\n\nНужна Windows 11 версии 22H2 или новее. Не включайте вместе с модом Windows 11 Notification Center Styler: он меняет то же самое.\n\nИдея и названия элементов взяты у мода [Windows 11 Notification Center Styler](https://windhawk.net/mods/windows-11-notification-center-styler), его автор m417z. Код написан заново.",
+      "name": "Windows 11 Стили Центра Уведомлений",
+      "summary": "Стеклянные или цветные уведомления, календарь и быстрые настройки",
+      "changes": "1.2.1 (31.12.2026)\n- Настройки открываются прямо в окне Colert.\n\n1.2.0 (30.12.2026)\n- Стиль «Сияние» стал глубже и сочнее.\n- Название, описание и история изменений на английском.\n\n1.1.0 (30.12.2026)\n- Выбор раскладки клавиатуры и окошко громкости тоже меняют стиль.\n- Готовый стиль больше не сбрасывает то, что вы скрыли.\n\n1.0.0 (29.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "Changes the look of notifications, the calendar, quick settings and the media player in Windows 11. Everything applies at once, no restart needed.\n\n• Eight ready-made styles, each can be adjusted.\n• “Glass” and “Glow” blur whatever is behind the window.\n• The colour can follow your wallpaper or change through the day.\n• You can hide the focus block under the calendar, the player, page dots and the scroll bar.\n• “Custom rules” for those who know how these windows are built: element names from [this guide](https://github.com/ramensoftware/windows-11-notification-center-styling-guide) work.\n\nSettings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.\n\nNeeds Windows 11 22H2 or newer. Do not run it together with the Windows 11 Notification Center Styler mod: it changes the same things.\n\nThe idea and the element names come from the [Windows 11 Notification Center Styler](https://windhawk.net/mods/windows-11-notification-center-styler) mod by m417z. The code is written from scratch.",
+          "name": "Windows 11 Notification Center Styles",
+          "summary": "Glass or coloured notifications, calendar and quick settings",
+          "changes": "1.2.1 (31.12.2026)\n- Settings open right inside the Colert window.\n\n1.2.0 (30.12.2026)\n- The Glow style is deeper and more vivid.\n- Name, description and changes in English.\n\n1.1.0 (30.12.2026)\n- The keyboard layout switcher and the volume pop-up change style too.\n- A ready-made style no longer resets what you have hidden.\n\n1.0.0 (29.12.2026)\n- First version."
+        }
+      },
+      "sha256": "d117760bb79622ca7152899b661fb34739516a45dfe8365d1eae47d1f058df4d",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/selection-colors/main.cpp",
+      "tags": [
+        "выделение",
+        "цвет",
+        "мышь",
+        "рамка",
+        "рабочий стол",
+        "текст",
+        "подсветка",
+        "оформление",
+        "selection",
+        "highlight",
+        "color",
+        "mouse",
+        "desktop"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "cb95d626be8cb33f6700fe35c611ba49688519e6e3896f2bc00017959e6af64a"
+        },
+        {
+          "file": "2.png",
+          "sha256": "ffc218803eb13e3208e77297cb8b8b850dc0d61dc07aa0814affc61d3fa72b04"
+        }
+      ],
+      "id": "selection-colors",
+      "version": "1.0.1",
+      "kind": "plugin",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Заменяет стандартный синий цвет, которым Windows отмечает выделенное: рамку при выделении на рабочем столе, текст в полях и имена файлов при переименовании, пункты в списках.\n\n• Семь готовых наборов: белый с серым текстом, графит, янтарь, мята, лаванда, роза и лайм.\n• Свои цвета фона, текста и рамки. Результат виден сразу.\n\nНастройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, вернутся прежние цвета. В реестр он ничего не пишет.\n\nНекоторые программы увидят новый цвет только после перезапуска. Браузеры на основе Chrome, Telegram и новые приложения Windows 11 рисуют выделение сами, на них плагин не действует. То же с подсветкой значков и файлов в Проводнике.",
+      "name": "Цвет Выделения Мышью",
+      "summary": "Меняет синий цвет выделения: текст, рамку на рабочем столе, пункты в списках",
+      "changes": "1.0.1 (31.12.2026)\n- Настройки открываются прямо в окне Colert.\n\n1.0.0 (30.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "Replaces the default blue that Windows uses for anything selected: the selection box on the desktop, text in fields, file names while renaming, items in lists.\n\n• Seven ready-made sets: white with grey text, graphite, amber, mint, lavender, rose and lime.\n• Your own colours for background, text and box. You see the result at once.\n\nSettings open with the “Set up” button in Colert. Stop or remove the plugin and the previous colours come back. It writes nothing to the registry.\n\nSome programs pick up the new colour only after a restart. Chrome-based browsers, Telegram and new Windows 11 apps draw the selection themselves, so the plugin does not affect them. The same goes for highlighted icons and files in File Explorer.",
+          "name": "Mouse Selection Colours",
+          "summary": "Replaces the blue selection colour: text, the desktop selection box, list items",
+          "changes": "1.0.1 (31.12.2026)\n- Settings open right inside the Colert window.\n\n1.0.0 (30.12.2026)\n- First version."
+        }
+      },
+      "sha256": "0aa5a44c40345ff7c47c3bf33f77d775bbeb712abe401335dc104d8326ac3b60",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/start-menu-styler/main.cpp",
+      "tags": [
+        "меню",
+        "пуск",
+        "прозрачность",
+        "стекло",
+        "тема",
+        "оформление",
+        "поиск",
+        "start",
+        "menu",
+        "styler",
+        "glass",
+        "theme"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "da335a372a1bcabc2a37437846ec717b30efbc4258402d2192b52a6bbd6c9b82"
+        },
+        {
+          "file": "2.png",
+          "sha256": "eed471373e1f3e291ab26b42c01773b6e1e56dc845ab4518d8948b1de758f413"
+        },
+        {
+          "file": "3.png",
+          "sha256": "8c94e56c3f3ff418d0d3ed1b5ac2ee46fc08f89ea69475a05c4cb2b86e02cb0a"
+        }
+      ],
+      "id": "start-menu-styler",
+      "version": "1.2.1",
+      "kind": "plugin",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Меняет вид меню «Пуск» и окна поиска в Windows 11. Всё применяется сразу, перезагрузка не нужна.\n\n• Восемь готовых стилей, каждый можно подправить под себя.\n• «Стекло» и «Сияние» размывают то, что за меню.\n• Цвет может подстраиваться под обои или меняться в течение дня.\n• В новом меню список всех приложений можно поставить справа от закреплённых или скрыть.\n• Можно скрыть «Рекомендуем», панель телефона, имя пользователя и строку поиска.\n• «Свои правила» для тех, кто знает, как устроено меню: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-start-menu-styling-guide).\n\nНастройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, всё станет как было.\n\nНужна Windows 11 версии 22H2 или новее. Не включайте вместе с модом Windows 11 Start Menu Styler: он меняет то же самое.\n\nИдея и названия элементов взяты у мода [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler), его автор m417z. Код написан заново.",
+      "name": "Windows 11 Стили Меню",
+      "summary": "Стеклянное или цветное меню «Пуск» и окно поиска, лишние блоки можно скрыть",
+      "changes": "1.2.1 (31.12.2026)\n- Настройки открываются прямо в окне Colert.\n\n1.2.0 (30.12.2026)\n- Стиль «Сияние» стал глубже и сочнее.\n- Название, описание и история изменений на английском.\n\n1.1.0 (30.12.2026)\n- Список всех приложений в новом меню можно поставить справа или скрыть.\n- Готовый стиль больше не сбрасывает то, что вы скрыли.\n\n1.0.0 (29.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "Changes the look of the Start menu and the search window in Windows 11. Everything applies at once, no restart needed.\n\n• Eight ready-made styles, each can be adjusted.\n• “Glass” and “Glow” blur whatever is behind the menu.\n• The colour can follow your wallpaper or change through the day.\n• In the new menu, the list of all apps can go to the right of the pinned ones or be hidden.\n• You can hide Recommended, the phone panel, the user name and the search box.\n• “Custom rules” for those who know how the menu is built: element names from [this guide](https://github.com/ramensoftware/windows-11-start-menu-styling-guide) work.\n\nSettings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.\n\nNeeds Windows 11 22H2 or newer. Do not run it together with the Windows 11 Start Menu Styler mod: it changes the same things.\n\nThe idea and the element names come from the [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler) mod by m417z. The code is written from scratch.",
+          "name": "Windows 11 Start Menu Styles",
+          "summary": "A glass or coloured Start menu and search window, extra blocks can be hidden",
+          "changes": "1.2.1 (31.12.2026)\n- Settings open right inside the Colert window.\n\n1.2.0 (30.12.2026)\n- The Glow style is deeper and more vivid.\n- Name, description and changes in English.\n\n1.1.0 (30.12.2026)\n- The list of all apps in the new menu can go to the right or be hidden.\n- A ready-made style no longer resets what you have hidden.\n\n1.0.0 (29.12.2026)\n- First version."
+        }
+      },
+      "sha256": "24eee8195cf3072149b61ed88b4430f4263ddc49fb2f0f573851efd97d810ec4",
+      "icon_url": ""
+    },
+    {
+      "homepage": "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/taskbar-styler/main.cpp",
+      "tags": [
+        "панель задач",
+        "прозрачность",
+        "стекло",
+        "остров",
+        "док",
+        "тема",
+        "оформление",
+        "обои",
+        "taskbar",
+        "styler",
+        "dock",
+        "glass",
+        "theme"
+      ],
+      "icon": true,
+      "photos": [
+        {
+          "file": "1.png",
+          "sha256": "8b0c6d82e45abed06226308668e5102d5dedb0d73c9413d4f9cc1ff79775c295"
+        },
+        {
+          "file": "2.png",
+          "sha256": "46e0019c3760022c11cb3dc5c3757883c063fd87b98557235f43d504bc460a22"
+        },
+        {
+          "file": "3.png",
+          "sha256": "ce20fa84b814619e1959128d8e3f44255a549a7429ec836f147a7d7f2f738312"
+        }
+      ],
+      "id": "taskbar-styler",
+      "version": "1.3.1",
+      "kind": "plugin",
+      "author": "dizion",
+      "license": "GPL-3.0-or-later",
+      "description": "Меняет вид панели задач Windows 11: фон, форму, цвет, часы и значки. Всё применяется сразу, перезагрузка не нужна.\n\n• Восемь готовых стилей, каждый можно подправить под себя.\n• «Остров»: панель с круглыми углами отрывается от краёв экрана, ширина настраивается.\n• «Стекло» и «Сияние» размывают то, что за панелью. «Сияние» ещё и берёт оттуда цвет.\n• Цвет сам подстраивается под обои или меняется в течение дня.\n• Можно скрыть линию сверху, дату, стрелку, язык и угловую полоску.\n• «Свои правила» для тех, кто знает, как устроена панель: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-taskbar-styling-guide).\n\nНастройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, всё станет как было.\n\nНужна Windows 11 версии 22H2 или новее. Не включайте вместе с TranslucentTB и модом Windows 11 Taskbar Styler: они меняют то же самое.\n\nИдея и названия элементов взяты у мода [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler), его автор m417z. Код написан заново.",
+      "name": "Windows 11 Стили Панели Задач",
+      "summary": "Стеклянная, цветная или парящая островом панель задач. Умеет подстраиваться под обои и время суток",
+      "changes": "1.3.1 (31.12.2026)\n- Часы, сеть и звук в сборках Windows с новым расположением часов больше не сдвигаются: их снова можно нажать.\n- Настройки открываются прямо в окне Colert.\n\n1.3.0 (30.12.2026)\n- Стиль «Сияние» стал глубже и сочнее: фон берёт насыщенный тёмный цвет того, что за панелью.\n- Кнопки приложений больше не наезжают друг на друга, когда вы быстро открываете и закрываете программы.\n- Название, описание и история изменений на английском.\n\n1.2.0 (30.12.2026)\n- Остров стал выше, часы и значки выравниваются по его середине.\n- Готовый стиль больше не сбрасывает то, что вы скрыли.\n- Не мешает другим плагинам со стилями, когда их включают и выключают.\n\n1.1.0 (29.12.2026)\n- Новое название.\n- Остров теперь не во всю ширину: отступ по бокам настраивается.\n- Новые фоны «Стекло» и «Сияние», новые стили «Морозное» и «Лёд».\n- Настраиваются скругление и светлая рамка.\n- Миниатюры окон и меню над панелью могут быть в том же стиле.\n- Плагин появился в каталоге.\n\n1.0.0 (29.12.2026)\n- Первая версия.",
+      "translations": {
+        "en": {
+          "description": "Changes the look of the Windows 11 taskbar: background, shape, colour, clock and icons. Everything applies at once, no restart needed.\n\n• Eight ready-made styles, each can be adjusted.\n• “Island”: a bar with round corners lifts off the screen edges, its width is adjustable.\n• “Glass” and “Glow” blur whatever is behind the bar. “Glow” also takes its colour from there.\n• The colour follows your wallpaper or changes through the day.\n• You can hide the top line, the date, the arrow, the language and the corner strip.\n• “Custom rules” for those who know how the taskbar is built: element names from [this guide](https://github.com/ramensoftware/windows-11-taskbar-styling-guide) work.\n\nSettings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.\n\nNeeds Windows 11 22H2 or newer. Do not run it together with TranslucentTB or the Windows 11 Taskbar Styler mod: they change the same things.\n\nThe idea and the element names come from the [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler) mod by m417z. The code is written from scratch.",
+          "name": "Windows 11 Taskbar Styles",
+          "summary": "A glass, coloured or floating island taskbar. Can follow your wallpaper and the time of day",
+          "changes": "1.3.1 (31.12.2026)\n- The clock, network and sound no longer shift in Windows builds with the new clock layout: you can click them again.\n- Settings open right inside the Colert window.\n\n1.3.0 (30.12.2026)\n- The Glow style is deeper and more vivid: the background takes a rich dark colour from whatever is behind the taskbar.\n- App buttons no longer overlap when you open and close programs quickly.\n- Name, description and changes in English.\n\n1.2.0 (30.12.2026)\n- The island is taller, the clock and icons are centred on it.\n- A ready-made style no longer resets what you have hidden.\n- Does not disturb other style plugins when they are turned on and off.\n\n1.1.0 (29.12.2026)\n- New name.\n- The island no longer takes the full width: side margins are adjustable.\n- New backgrounds “Glass” and “Glow”, new styles “Frosted” and “Ice”.\n- Corner radius and a light border are adjustable.\n- Window previews and menus above the taskbar can share the style.\n- The plugin is now in the catalogue.\n\n1.0.0 (29.12.2026)\n- First version."
+        }
+      },
+      "sha256": "40b94e199cf0688c1d022c5b06eea28d0164613518b37697bad1b9edd919eb9f",
+      "icon_url": ""
+    }
+  ]
+}

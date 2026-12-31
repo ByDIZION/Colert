@@ -1,0 +1,16 @@
+name = "Filee"
+summary = "Converts files by dragging: images, documents, video, archives and more"
+description = """
+Hold Ctrl, drag files and drop them on a format in the round menu at your cursor. The result appears next to the original. Everything happens on your computer, nothing is uploaded.
+
+This is [Filee](https://github.com/KnifeLemon/Filee) by Myeonggu Kim (KnifeLemon). Colert changes nothing in it: on first start it downloads the official portable version 2.8.0, checks that the file was not tampered with, runs it and closes it.
+
+• The download is 172 MB and needs about 500 MB on disk.
+• The settings window opens with the “Show window” button in Colert.
+• Filee updates itself from its own menu.
+• Removing it also erases its settings. The files you have made stay.
+"""
+changes = """
+1.0.0 (30.12.2026)
+- First version.
+"""

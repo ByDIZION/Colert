@@ -1,0 +1,44 @@
+name = "Windows 11 Taskbar Styles"
+summary = "A glass, coloured or floating island taskbar. Can follow your wallpaper and the time of day"
+description = """
+Changes the look of the Windows 11 taskbar: background, shape, colour, clock and icons. Everything applies at once, no restart needed.
+
+• Eight ready-made styles, each can be adjusted.
+• “Island”: a bar with round corners lifts off the screen edges, its width is adjustable.
+• “Glass” and “Glow” blur whatever is behind the bar. “Glow” also takes its colour from there.
+• The colour follows your wallpaper or changes through the day.
+• You can hide the top line, the date, the arrow, the language and the corner strip.
+• “Custom rules” for those who know how the taskbar is built: element names from [this guide](https://github.com/ramensoftware/windows-11-taskbar-styling-guide) work.
+
+Settings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.
+
+Needs Windows 11 22H2 or newer. Do not run it together with TranslucentTB or the Windows 11 Taskbar Styler mod: they change the same things.
+
+The idea and the element names come from the [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler) mod by m417z. The code is written from scratch.
+"""
+changes = """
+1.3.1 (31.12.2026)
+- The clock, network and sound no longer shift in Windows builds with the new clock layout: you can click them again.
+- Settings open right inside the Colert window.
+
+1.3.0 (30.12.2026)
+- The Glow style is deeper and more vivid: the background takes a rich dark colour from whatever is behind the taskbar.
+- App buttons no longer overlap when you open and close programs quickly.
+- Name, description and changes in English.
+
+1.2.0 (30.12.2026)
+- The island is taller, the clock and icons are centred on it.
+- A ready-made style no longer resets what you have hidden.
+- Does not disturb other style plugins when they are turned on and off.
+
+1.1.0 (29.12.2026)
+- New name.
+- The island no longer takes the full width: side margins are adjustable.
+- New backgrounds “Glass” and “Glow”, new styles “Frosted” and “Ice”.
+- Corner radius and a light border are adjustable.
+- Window previews and menus above the taskbar can share the style.
+- The plugin is now in the catalogue.
+
+1.0.0 (29.12.2026)
+- First version.
+"""

@@ -75,7 +75,7 @@ def inside():
         press(name); press('Настроить',3); shot(f'd{n}'); say(name,dock())
         d=dock()
         if d and n==0:
-            x,y=d[1][:2]; mouse(x+178,y+270); wait(1); say('белый значок',open(HOME+r'\data\tray-bin\settings.ini',encoding='utf-16' if 0 else None,errors='replace').read()[:80]); shot('d0b')
+            x,y=d[1][:2]; mouse(x+178,y+270); wait(1); say('белый значок',open(HOME+r'\data\mini-bin\settings.ini',encoding='utf-16' if 0 else None,errors='replace').read()[:80]); shot('d0b')
             key(ESC); wait(1); say('после Esc',dock())
         if d and n==1:
             u.SetCursorPos(d[1][0]+200,d[1][1]+300); u.mouse_event(0x800,0,0,ctypes.c_uint(-360),0); wait(1); say('колесо',dock()); shot('d1b')
@@ -83,23 +83,23 @@ def inside():
             mouse(d[1][0]+120,d[1][1]+140); 
             for ch in 'GHBDTN ': u.keybd_event(ord(ch),0,0,0); wait(.05); u.keybd_event(ord(ch),0,2,0); wait(.12)
             wait(1.5); shot('d3b')
-        press('Назад',2); say('назад',dock(),[bool(win(c)) for c in('ColertTrayBin','ColertTaskbarStyler','ColertSelectionColors','ColertLayoutSwitcher')])
+        press('Назад',2); say('назад',dock(),[bool(win(c)) for c in('ColertMiniBin','ColertTaskbarStyler','ColertSelectionColors','ColertLayoutSwitcher')])
 def resize():
     press('Корзина у часов'); press('Настроить',2); u.ShowWindow(main(),3); wait(2); shot('r1'); say('развернуть',dock()); u.ShowWindow(main(),9); wait(1.5); say('вернуть',dock())
-    u.PostMessageW(main(),0x10,0,0); wait(3); say('закрыли окно: осталось',main(),bool(win('ColertTrayBin')),'процессов',len(pids('colert')))
+    u.PostMessageW(main(),0x10,0,0); wait(3); say('закрыли окно: осталось',main(),bool(win('ColertMiniBin')),'процессов',len(pids('colert')))
 def bin():
     for i in range(3): open(f'{DESK}\\лишний{i}.txt','w').write('x'*50000)
     subprocess.run(['powershell','-c',f"Add-Type -A Microsoft.VisualBasic; 0..2 | % {{ [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile('{DESK}\\лишний'+$_+'.txt','OnlyErrorDialogs','SendToRecycleBin') }}"]); wait(4)
 def shortcut():
     subprocess.Popen([APP+r'\colert.exe']); wait(4); press('Корзина у часов'); press('Ярлык на рабочий стол',3); shot('l1'); say('стол',os.listdir(DESK))
     u.PostMessageW(main(),0x10,0,0); wait(2)
-    bin(); os.startfile(DESK+r'\Корзина у часов.lnk'); wait(4); h=win('ColertTrayBin'); say('ярлык: окно видно',u.IsWindowVisible(h)); u.SetForegroundWindow(h); wait(1); shot('l2')
+    bin(); os.startfile(DESK+r'\Корзина у часов.lnk'); wait(4); h=win('ColertMiniBin'); say('ярлык: окно видно',u.IsWindowVisible(h)); u.SetForegroundWindow(h); wait(1); shot('l2')
     key(LWIN,ord('D')); wait(2); shot('l3'); key(LWIN,ord('D')); wait(1); u.ShowWindow(h,5); u.SetForegroundWindow(h); wait(1)
     r=W.RECT(); u.GetClientRect(h,ctypes.byref(r)); p=W.POINT(0,0); u.ClientToScreen(h,ctypes.byref(p)); mouse(p.x+335,p.y+177,3); shot('l4'); key(ENTER); wait(3); shot('l5'); u.ShowWindow(h,0)
 def cold():
     # ярлык, когда Colert закрыт
     t=win('ColertTray'); u.PostMessageW(t,0x111,2,0); wait(12); say('закрыт',win('ColertTray'),pids('colert'))
-    os.startfile(DESK+r'\Корзина у часов.lnk'); wait(10); say('холодный ярлык: окно',u.IsWindowVisible(win('ColertTrayBin') or 0),'главное',main(),'трей',bool(win('ColertTray')))
+    os.startfile(DESK+r'\Корзина у часов.lnk'); wait(10); say('холодный ярлык: окно',u.IsWindowVisible(win('ColertMiniBin') or 0),'главное',main(),'трей',bool(win('ColertTray')))
 def cat():
     subprocess.Popen([APP+r'\colert.exe','--open','cat-cursor']); wait(25); shot('k1'); say(files(HOME+r'\data\cat-cursor\settings'))
 def over():
@@ -109,14 +109,39 @@ def leave():
     subprocess.Popen([APP+r'\colert.exe']); wait(8); press('Настройки'); w=main(); 
     u.SetCursorPos(1100,600); u.mouse_event(0x800,0,0,ctypes.c_uint(-1200),0); wait(1); press('Удалить Colert',2); shot('u1'); press('Удалить',3); shot('u2'); wait(35); shot('u3')
     state('после удаления'); say('процессы',pids('colert'),'временные',files(os.environ['TEMP']+r'\Colert')); tray('конец')
-def quiet():
-    p=subprocess.run(['target/setup/Colert-Setup.exe','/VERYSILENT','/LANG=ru']); say(p.returncode); state('тихо')
-def russian():
-    subprocess.Popen([APP+r'\colert.exe','--open','cat-cursor']); wait(25)
-    mouse(1318,190-0,2); shot('m1')
-    w=u.FindWindowW(None,'Cat Cursor'); say(w)
-    for root_ in (A.GetRootControl(),):
-        for c,d in A.WalkControl(root_,maxDepth=9):
-            if 'Русский' in (c.Name or ''): q=c.BoundingRectangle; say(c.ControlTypeName,c.Name,q.left,q.top); mouse((q.left+q.right)//2,(q.top+q.bottom)//2,3); break
-    shot('m2'); key(ESC); mouse(1390,1310//2,1); shot('m3')
-for f in (paper,quiet,russian): one(f)
+
+os.environ['COLERT_CATALOG']=os.path.abspath('ci/cat')
+def area(w): r=W.RECT(); u.GetWindowRect(w,ctypes.byref(r)); d=ctypes.windll.dwmapi; d.DwmGetWindowAttribute(w,9,ctypes.byref(r),16); return (r.left,r.top,r.right,r.bottom)
+def wshot(n,w): u.SetForegroundWindow(w); wait(.6); shot(n,area(w))
+def setup1():
+    subprocess.Popen(['target/setup/Colert-Setup.exe','/LANG=en']); wait(5); w=win('TWizardForm'); say('en',w); wshot('se',w); u.PostMessageW(w,0x10,0,0); wait(2); shot('sx'); key(ENTER); wait(1); key(ord('Y')); wait(2)
+    if win('TWizardForm'): subprocess.run(['taskkill','/f','/im','Colert-Setup.exe','/im','Colert-Setup.tmp'])
+def setup2():
+    subprocess.Popen(['target/setup/Colert-Setup.exe','/LANG=ru']); wait(5); w=win('TWizardForm'); wshot('s1',w); a=area(w)
+    mouse(a[0]+60,a[1]+32+205,.6); shot('s1b',a); mouse(a[0]+60,a[1]+32+205,.4); mouse(a[0]+130,a[1]+32+344,.25)
+    for i in range(6): shot(f's2{i}',a); wait(.25)
+    wait(5); w=win('TWizardForm'); wshot('s3',w); mouse(a[0]+130,a[1]+32+344,10); state('установлен'); shot('m0')
+def pages(l):
+    w=main(); wshot(l+'1',w)
+    press('Плагины' if l=='ru' else 'Plugins',4); wshot(l+'2',w); press('Windows 11 Стили Панели Задач' if l=='ru' else 'Windows 11 Taskbar Styles',4); wshot(l+'3',w)
+    press('Утилиты' if l=='ru' else 'Utilities',3); wshot(l+'4',w); press('Установленные' if l=='ru' else 'Installed',2); press('Windows 11 Стили Панели Задач' if l=='ru' else 'Windows 11 Taskbar Styles',1)
+    press('Настроить' if l=='ru' else 'Set up',3); wshot(l+'5',w); press('Назад' if l=='ru' else 'Back',1)
+    press('Настройки' if l=='ru' else 'Settings',2); wshot(l+'6',w)
+def ru(): pages('ru')
+def en(): press('English',8); pages('en'); press('Русский',8)
+def hidden():
+    bar=win('Shell_TrayWnd'); b=u.FindWindowExW(bar,None,'Windows.UI.Composition.DesktopWindowContentBridge',None); g=u.GetWindowLongW(b,-16); tray('до'); u.SetWindowLongW(b,-16,g&~0x10000000); wait(8); tray('мост скрыт'); shot('t1',(960,980,1920,1080)); u.SetWindowLongW(b,-16,g); wait(3); shot('t2',(960,980,1920,1080))
+def minibin():
+    bin(); h=win('ColertMiniBin'); q=[f for f in ()]; u.PostMessageW(h,0x8003,0,0x203); wait(3); shot('b1'); key(ENTER); wait(3); say('корзина',subprocess.run(['powershell','-c',"(New-Object -C Shell.Application).NameSpace(10).Items().Count"],capture_output=True,text=True).stdout.strip()); shot('b2')
+    u.PostMessageW(h,0x8003,(900<<16)|1500,0x7b); wait(2); shot('b3',(1200,600,1920,1080)); key(ESC)
+def ask():
+    s=reg(UN,'UninstallString'); say(s); t=time.time(); subprocess.Popen(s); wait(4); w=main(); wshot('q1',w); before=files(HOME); u.PostMessageW(w,0,0,0)
+    press('Переустановить',2); shot('q2'); 
+    for i in range(12): wait(1.5); shot(f'q3{i%3}'); 
+    wait(12); state('переустановлен'); say('процессы',len([p for p in pids('colert') if p]),'окно',main(),'стилер',win('ColertTaskbarStyler'))
+def cold2():
+    t=win('ColertTray'); u.PostMessageW(t,0x111,2,0); wait(12); subprocess.Popen(reg(UN,'UninstallString')); wait(6); wshot('q5',main()); say('без плагинов',len([p for p in pids('colert') if p])); press('Отмена',4); say('после отмены',[p for p in pids('colert') if p])
+def bye():
+    subprocess.Popen(reg(UN,'UninstallString')); wait(6); press('Удалить полностью',4); shot('u1'); wait(25); shot('u2'); state('удалён'); say([p for p in pids('colert') if p],files(os.environ['TEMP']+r'\Colert'))
+for f in (paper,setup1,setup2,glow,hidden,ru,en,minibin,ask,cold2,bye): one(f)
+crashes()

@@ -1,0 +1,39 @@
+name = "Battery Live"
+summary = "Battery level of wireless mice, keyboards, headsets and gamepads on the taskbar"
+description = """
+Shows the battery level of wireless devices right on the taskbar or as tray icons. Supports Logitech, Razer, SteelSeries, Corsair, HyperX, PlayStation, Xbox, Steam Controller, Bluetooth and other devices.
+
+There is a window with all devices, battery history, notifications, a “Now playing” panel, per-app volume and hotkeys. Settings open with a right click on the widget or with the “Set up” button in Colert.
+
+With more than five devices they collapse into one button: click it for the list, hover over a device for its latest data, history and settings.
+
+It cannot run together with BatteryHub or the Battery Live mod for Windhawk: close or turn them off first.
+
+Based on [Wireless Device Battery Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) by krisgfx9.
+"""
+changes = """
+1.1.2 (31.12.2026)
+- The strip no longer lands on the clock when Explorer goes quiet for a while: it keeps the last correct place.
+
+1.1.1 (30.12.2026)
+- Name, description and changes in English.
+- The automatic language follows the language of Colert.
+
+1.1.0 (29.12.2026)
+- With more than five devices on the taskbar, they collapse into one button that shows the lowest battery. Click it for the list, hover over a device for its latest data, history and settings.
+- Remaining time no longer replaces the percentage, it stands next to it.
+- Settings also open with the “Set up” button in Colert.
+- The device menu shows when data was received and how long the battery will last.
+
+1.0.3 (29.12.2026)
+- Changes are visible in Colert.
+
+1.0.2 (29.12.2026)
+- Dark theme screenshots, a link to the original in the description.
+
+1.0.1 (29.12.2026)
+- Screenshots on the plugin page.
+
+1.0.0 (29.12.2026)
+- First version for Colert.
+"""
