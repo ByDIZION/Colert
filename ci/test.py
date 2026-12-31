@@ -166,5 +166,6 @@ def lang():
 def bars():
     u.ShowWindow(main(),6); wait(3); shot('bar')
     u.ShowWindow(main(),9); wait(2)
-for f in (paper,setup2,glow,bars,ru,en,resize,shortcut,ask,cold2,bye): one(f)
-crashes()
+def photo():
+    bin(); subprocess.Popen(['target/release/colert.exe','--open','mini-bin']); wait(10); h=win('ColertMiniBin'); wshot('p',h)
+for f in (paper,photo): one(f)
