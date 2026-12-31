@@ -354,6 +354,12 @@ impl App {
 impl App {
     pub fn update(&mut self, ctx: &egui::Context) {
         self.receive(ctx);
+        if self.host.take_leave() {
+            #[cfg(win)]
+            {
+                self.dialog = Some(Dialog::Leave);
+            }
+        }
         let p = palette(ctx);
         ctx.layer_painter(egui::LayerId::background()).rect_filled(ctx.content_rect(), 0.0, p.side);
 
@@ -446,7 +452,7 @@ impl App {
         let id = self.tuning.clone().unwrap_or_default();
         let name = self.installed.iter().find(|i| i.header.id == id).map(|i| i.header.words(i18n::lang()).name).unwrap_or_default();
         ui.horizontal(|ui| {
-            if ui.button(t("Назад")).clicked() {
+            if ui.button(t("Вернуться")).clicked() {
                 self.tuning = None;
             }
             ui.add_space(6.0);
@@ -806,10 +812,10 @@ impl App {
             #[cfg(win)]
             {
                 title(ui, "Программа");
-                if ui.button(t("Удалить Colert")).clicked() {
+                if ui.button(t("Удалить или переустановить")).clicked() {
                     self.dialog = Some(Dialog::Leave);
                 }
-                hint(ui, "При удалении плагины вернут Windows прежний вид, и сотрётся всё: плагины, настройки, данные и компилятор.");
+                hint(ui, "Colert спросит, стереть всё или поставить программу заново с вашими плагинами и настройками.");
             }
         });
     }
@@ -924,6 +930,8 @@ impl App {
         let Some(mut dialog) = self.dialog.take() else { return };
         let p = palette(ctx);
         let mut keep = true;
+        #[cfg_attr(not(win), allow(unused_mut))]
+        let mut cancelled = false;
         let modal = egui::Modal::new(egui::Id::new("dialog"))
             .frame(egui::Frame::window(&ctx.style()).inner_margin(22))
             .show(ctx, |ui| {
@@ -1048,16 +1056,27 @@ impl App {
                 #[cfg(win)]
                 Dialog::Leave => {
                     ui.label(RichText::new(t("Удалить Colert?")).font(strong(18.0)));
-                    ui.label(t("Плагины остановятся и вернут Windows прежний вид. Сотрутся все плагины, утилиты, их настройки и данные."));
                     ui.add_space(6.0);
-                    buttons(ui, &mut keep, |ui| {
-                        if ui.button(RichText::new(t("Удалить")).color(p.bad)).clicked() {
-                            if let Err(e) = crate::setup::leave() {
-                                self.say(format!("Не удалось запустить: {e}"), false);
-                            }
-                            return false;
+                    if crate::setup::installed()
+                        && option(ui, t("Переустановить"), t("Программа поставится заново. Плагины, утилиты и настройки останутся."), p.text)
+                    {
+                        keep = false;
+                        self.say("Готовлю переустановку", true);
+                        self.work(ui.ctx(), |_, _| Ok(crate::setup::reinstall(&Host::installer()?)?));
+                    }
+                    let all = "Плагины вернут Windows прежний вид. Сотрутся программа, плагины, утилиты, их настройки и данные.";
+                    if option(ui, t("Удалить полностью"), t(all), p.bad) {
+                        keep = false;
+                        if let Err(e) = crate::setup::leave() {
+                            self.say(format!("Не удалось запустить: {e}"), false);
                         }
-                        true
+                    }
+                    ui.add_space(6.0);
+                    ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                        if ui.button(t("Отмена")).clicked() {
+                            keep = false;
+                            cancelled = true;
+                        }
                     });
                 }
                 Dialog::Changes { name, changes, current } => {
@@ -1110,8 +1129,11 @@ impl App {
                 }
             }
         });
-        if keep && !modal.should_close() {
+        let dismissed = modal.should_close();
+        if keep && !dismissed {
             self.dialog = Some(dialog);
+        } else if (cancelled || dismissed) && self.host.visiting() {
+            self.host.request_quit(); // Colert открывали только ради вопроса об удалении
         }
     }
 
@@ -1310,6 +1332,26 @@ pub fn choice<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[
         }
     });
     before != *value
+}
+
+/// Крупный выбор в окне вопроса: название и пояснение под ним.
+#[cfg(win)]
+fn option(ui: &mut egui::Ui, title: String, text: String, color: Color32) -> bool {
+    let p = palette(ui.ctx());
+    let inner = ui.available_width() - 32.0;
+    let title_job = ui.painter().layout_no_wrap(title.clone(), strong(15.0), color);
+    let text_job = ui.painter().layout(text, egui::TextStyle::Small.resolve(ui.style()), p.muted, inner);
+    let size = egui::vec2(ui.available_width(), 28.0 + title_job.size().y + 4.0 + text_job.size().y);
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+    let on = response.hovered() || response.has_focus();
+    ui.painter().rect(rect, 9, if on { p.raised } else { p.card }, Stroke::new(1.0_f32, if on { color } else { p.line }), egui::StrokeKind::Inside);
+    let at = rect.min + egui::vec2(16.0, 14.0);
+    let below = at + egui::vec2(0.0, title_job.size().y + 4.0);
+    ui.painter().galley(at, title_job, color);
+    ui.painter().galley(below, text_job, p.muted);
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &title));
+    ui.add_space(4.0);
+    response.clicked()
 }
 
 fn close(ui: &mut egui::Ui, keep: &mut bool) {

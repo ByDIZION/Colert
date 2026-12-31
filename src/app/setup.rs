@@ -16,6 +16,8 @@ use windows_sys::Win32::System::Registry::*;
 use windows_sys::Win32::UI::Shell::{FOLDERID_Desktop, SHGetKnownFolderPath};
 
 pub const FLAG: &str = "--uninstall";
+/// Из списка программ Windows: показать вопрос, удалить или поставить заново.
+pub const LEAVE: &str = "--leave";
 /// Ярлык утилиты: `--open id`.
 pub const OPEN: &str = "--open";
 /// Подтверждение уже получено в самом Colert.
@@ -36,6 +38,10 @@ pub fn refresh(home: &Path) {
     if remover().is_some() {
         let value = wide(env!("CARGO_PKG_VERSION"));
         write("DisplayVersion", REG_SZ, value.as_ptr().cast(), value.len() * 2);
+        if let Ok(exe) = std::env::current_exe() {
+            let value = wide(&format!("\"{}\" {LEAVE}", exe.display()));
+            write("UninstallString", REG_SZ, value.as_ptr().cast(), value.len() * 2);
+        }
     }
     for (id, link) in store::peek(home).shortcuts {
         if link.exists() {
@@ -44,22 +50,27 @@ pub fn refresh(home: &Path) {
     }
 }
 
-/// Запускает удаление. Подтверждение уже получено.
+/// Можно ли поставить заново: да, если программу ставил установщик.
+pub fn installed() -> bool {
+    remover().is_some()
+}
+
+/// Запускает полное удаление. Подтверждение уже получено.
 pub fn leave() -> std::io::Result<()> {
-    let mut command = match remover() {
-        Some(remover) => {
-            let mut command = std::process::Command::new(remover);
-            command.arg("/SILENT");
-            command
-        }
+    match remover() {
+        Some(remover) => spawn(&remover, &["/SILENT"]),
         // Отдельная копия дождётся, пока эта всё остановит и закроется.
-        None => {
-            let mut command = std::process::Command::new(std::env::current_exe()?);
-            command.args([FLAG, YES]);
-            command
-        }
-    };
-    command.current_dir(std::env::temp_dir()).spawn().map(drop)
+        None => spawn(&std::env::current_exe()?, &[FLAG, YES]),
+    }
+}
+
+/// Ставит программу заново. Установщик сам закроет Colert, заменит файлы и запустит его снова.
+pub fn reinstall(installer: &Path) -> std::io::Result<()> {
+    spawn(installer, &["/SILENT", "/REINSTALL"])
+}
+
+fn spawn(program: &Path, args: &[&str]) -> std::io::Result<()> {
+    std::process::Command::new(program).args(args).current_dir(std::env::temp_dir()).spawn().map(drop)
 }
 
 fn write(name: &str, kind: u32, data: *const c_void, size: usize) {

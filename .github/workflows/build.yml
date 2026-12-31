@@ -38,8 +38,11 @@ jobs:
       - name: Собрать установщик
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y | Out-Null }
+          # Нужна версия 6.7 или новее: в ней есть свой фон окна. Берём её у автора и сверяем хеш.
+          curl.exe -sSLo inno.exe https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe
+          if ((Get-FileHash inno.exe -Algorithm SHA256).Hash -ne "A549929319F9120716677C685535CA4671E4B937B5FDC87E2585F32D8EB30E8C") { throw "Файл Inno Setup не тот" }
+          Start-Process -Wait .\inno.exe "/VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER /DIR=$PWD\inno"
+          $iscc = "$PWD\inno\ISCC.exe"
           $version = [regex]::Match((Get-Content -Raw Cargo.toml), '(?m)^version = "(.+)"').Groups[1].Value
           & $iscc /Q "/DAppVersion=$version" setup\colert.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -82,11 +85,12 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           # Копия для тех, у кого не открывается api.github.com. В ветке update всегда один коммит с последним выпуском.
-          $hash = (Get-FileHash Colert-windows.zip -Algorithm SHA256).Hash.ToLower()
-          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/Colert-windows.zip"
           New-Item -ItemType Directory mirror | Out-Null
-          Copy-Item Colert-windows.zip mirror
-          $release = @{ tag_name = $tag; body = (Get-Content -Raw -Encoding utf8 notes.md); assets = @(@{ name = "Colert-windows.zip"; browser_download_url = $url; digest = "sha256:$hash" }) }
+          $assets = foreach ($name in "Colert-windows.zip", "Colert-Setup.exe") {
+            Copy-Item $name mirror
+            @{ name = $name; browser_download_url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$name"; digest = "sha256:$((Get-FileHash $name -Algorithm SHA256).Hash.ToLower())" }
+          }
+          $release = @{ tag_name = $tag; body = (Get-Content -Raw -Encoding utf8 notes.md); assets = @($assets) }
           ConvertTo-Json -InputObject @($release) -Depth 5 | Set-Content mirror/releases.json -Encoding utf8NoBOM
           Set-Location mirror
           git init -q -b update

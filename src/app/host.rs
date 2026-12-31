@@ -53,6 +53,10 @@ pub struct Host {
     handle: AtomicIsize,
     quit: AtomicBool,
     restart: AtomicBool,
+    /// Просьба из списка программ Windows: показать вопрос об удалении.
+    leaving: AtomicBool,
+    /// Colert запустили только ради этого вопроса.
+    visiting: AtomicBool,
 }
 
 impl Host {
@@ -75,6 +79,8 @@ impl Host {
             handle: AtomicIsize::new(0),
             quit: AtomicBool::new(false),
             restart: AtomicBool::new(false),
+            leaving: AtomicBool::new(false),
+            visiting: AtomicBool::new(false),
             home,
         })
     }
@@ -131,6 +137,33 @@ impl Host {
         }
     }
 
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn ask_leave(&self, visiting: bool) {
+        self.visiting.store(visiting, Ordering::SeqCst);
+        self.leaving.store(true, Ordering::SeqCst);
+        if let Some(ctx) = &*self.window.lock().unwrap() {
+            ctx.request_repaint();
+        }
+    }
+
+    pub fn take_leave(&self) -> bool {
+        self.leaving.swap(false, Ordering::SeqCst)
+    }
+
+    pub fn visiting(&self) -> bool {
+        self.visiting.load(Ordering::SeqCst)
+    }
+
+    /// Ставит программу заново: берёт сохранённый установщик, а если его нет, последний из GitHub.
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn installer() -> Result<PathBuf> {
+        let kept = std::env::current_exe()?.with_file_name(colert_core::update::INSTALLER);
+        let bytes = std::fs::read(kept).or_else(|_| channel()?.installer(&|_| {}))?;
+        let path = std::env::temp_dir().join(colert_core::update::INSTALLER);
+        std::fs::write(&path, bytes)?;
+        Ok(path)
+    }
+
     pub fn restarting(&self) -> bool {
         self.restart.load(Ordering::SeqCst)
     }
@@ -142,7 +175,11 @@ impl Host {
     pub fn install_update(update: &Update, progress: &dyn Fn(&str)) -> Result<()> {
         let program = channel()?.download(update, progress)?;
         progress("Устанавливаю");
-        colert_core::update::replace(&std::env::current_exe()?, &program)
+        let exe = std::env::current_exe()?;
+        colert_core::update::replace(&exe, &program)?;
+        // Сохранённый установщик поставил бы прежнюю версию.
+        let _ = std::fs::remove_file(exe.with_file_name(colert_core::update::INSTALLER));
+        Ok(())
     }
 
     /// Просит плагин или утилиту показать своё окно.

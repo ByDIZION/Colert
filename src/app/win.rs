@@ -18,12 +18,15 @@ pub enum TrayEvent {
     Open,
     /// Ярлык утилиты на рабочем столе.
     Launch(String),
+    /// Удаление из списка программ Windows.
+    Leave,
     Quit,
 }
 
 const WM_TRAY: u32 = WM_APP + 1;
 const WM_SHOW: u32 = WM_APP + 2;
 const WM_LEAVE: u32 = WM_APP + 3;
+const WM_ASK_LEAVE: u32 = WM_APP + 4;
 const CMD_OPEN: usize = 1;
 const CMD_QUIT: usize = 2;
 /// Метка в WM_COPYDATA: внутри id утилиты.
@@ -64,6 +67,7 @@ pub fn claim_single_instance(ask: Option<TrayEvent>) -> bool {
                         let data = COPYDATASTRUCT { dwData: LAUNCH, cbData: id.len() as u32, lpData: id.as_ptr() as *mut _ };
                         SendMessageTimeoutW(window, WM_COPYDATA, 0, &raw const data as LPARAM, SMTO_ABORTIFHUNG, 5000, null_mut());
                     }
+                    TrayEvent::Leave => drop(PostMessageW(window, WM_ASK_LEAVE, 0, 0)),
                     _ => drop(PostMessageW(window, WM_SHOW, 0, 0)),
                 }
             }
@@ -233,6 +237,7 @@ unsafe extern "system" fn tray_proc(window: HWND, message: u32, w: WPARAM, l: LP
             _ => {}
         },
         WM_SHOW => send(TrayEvent::Open),
+        WM_ASK_LEAVE => send(TrayEvent::Leave),
         WM_COPYDATA => {
             let data = &*(l as *const COPYDATASTRUCT);
             if data.dwData != LAUNCH || data.cbData > 200 || data.lpData.is_null() {
