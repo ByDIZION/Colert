@@ -1,0 +1,8 @@
+== paper
+== menus
+start exit 0 0.4
+notif exit 0 1.4
+== shots
+selection exit 0 0.0
+layout exit 0 0.0
+

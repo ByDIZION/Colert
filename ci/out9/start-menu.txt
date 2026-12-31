@@ -1,0 +1,13 @@
+Стиль включён
+StartMenuExperienceHost.exe: Элементов 337, изменено 8, ошибок 0, код 00000000
+SearchHost.exe: Элементов 57, изменено 15, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 337, изменено 8, ошибок 0, код 00000000
+SearchHost.exe: Элементов 57, изменено 15, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 337, изменено 5, ошибок 0, код 00000000
+SearchHost.exe: Элементов 57, изменено 10, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 337, изменено 9, ошибок 0, код 00000000
+SearchHost.exe: Элементов 57, изменено 17, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Элементов 338, изменено 0, ошибок 0, код 00000000
+StartMenuExperienceHost.exe: Всё как было, помощник выгружен
+SearchHost.exe: Элементов 58, изменено 0, ошибок 0, код 00000000
+SearchHost.exe: Всё как было, помощник выгружен
