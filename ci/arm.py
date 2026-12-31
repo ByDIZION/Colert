@@ -18,7 +18,7 @@ def ids(path):
 def enable():
     P=[]
     for g in (r'C:\Windows\SystemApps\MicrosoftWindows.Client.*\Taskbar.View.dll',r'C:\Windows\SystemApps\MicrosoftWindows.Client.*\SystemTray.dll',r'C:\Windows\SystemApps\MicrosoftWindows.Client.*\*Taskbar*.dll',r'C:\Program Files\WindowsApps\MicrosoftWindows.Client.*\*Taskbar*.dll',r'C:\Program Files\WindowsApps\MicrosoftWindows.Client.*\*SystemTray*.dll'): P+=glob.glob(g)
-    P=sorted(set(P)); L=set()
+    P=[r'C:\Windows\System32\Taskbar.dll',r'C:\Windows\explorer.exe']+[q for q in sorted(set(P)) if 'Composer' not in q and 'Cross' not in q]; L=set()
     for q in P:
         i=ids(q); v=ps(f"(Get-Item '{q}').VersionInfo.FileVersion").strip(); say(q,v,len(i)); L|=i
     r=subprocess.run(["ci/feat-arm.exe",*map(str,sorted(L))],capture_output=True).stdout.decode('utf-8','replace'); open(out+'/feat.txt','w',encoding='utf-8').write(r); say('включено',len(L))
