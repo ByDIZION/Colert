@@ -1,29 +1,28 @@
 /*colert
-id = "start-menu-styler"
-name = "Windows 11 Стили Меню"
+id = "notification-center-styler"
+name = "Windows 11 Стили Центра Уведомлений"
 version = "1.2.0"
 kind = "plugin"
-summary = "Стеклянное или цветное меню «Пуск» и окно поиска, лишние блоки можно скрыть"
+summary = "Стеклянные или цветные уведомления, календарь и быстрые настройки"
 author = "dizion"
 license = "GPL-3.0-or-later"
-homepage = "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/start-menu-styler/main.cpp"
-tags = ["меню", "пуск", "прозрачность", "стекло", "тема", "оформление", "поиск", "start", "menu", "styler", "glass", "theme"]
+homepage = "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/notification-center-styler/main.cpp"
+tags = ["уведомления", "календарь", "быстрые настройки", "прозрачность", "стекло", "тема", "оформление", "notification", "center", "quick settings", "styler", "glass"]
 libs = ["oleaut32", "uuid", "windowscodecs", "comdlg32", "dwmapi", "ntdll"]
 description = """
-Меняет вид меню «Пуск» и окна поиска в Windows 11. Всё применяется сразу, перезагрузка не нужна.
+Меняет вид уведомлений, календаря, быстрых настроек и плеера в Windows 11. Всё применяется сразу, перезагрузка не нужна.
 
 • Восемь готовых стилей, каждый можно подправить под себя.
-• «Стекло» и «Сияние» размывают то, что за меню.
+• «Стекло» и «Сияние» размывают то, что за окном.
 • Цвет может подстраиваться под обои или меняться в течение дня.
-• В новом меню список всех приложений можно поставить справа от закреплённых или скрыть.
-• Можно скрыть «Рекомендуем», панель телефона, имя пользователя и строку поиска.
-• «Свои правила» для тех, кто знает, как устроено меню: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-start-menu-styling-guide).
+• Можно скрыть фокусировку под календарём, плеер, точки страниц и полосу прокрутки.
+• «Свои правила» для тех, кто знает, как устроены эти окна: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-notification-center-styling-guide).
 
 Настройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, всё станет как было.
 
-Нужна Windows 11 версии 22H2 или новее. Не включайте вместе с модом Windows 11 Start Menu Styler: он меняет то же самое.
+Нужна Windows 11 версии 22H2 или новее. Не включайте вместе с модом Windows 11 Notification Center Styler: он меняет то же самое.
 
-Идея и названия элементов взяты у мода [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler), его автор m417z. Код написан заново.
+Идея и названия элементов взяты у мода [Windows 11 Notification Center Styler](https://windhawk.net/mods/windows-11-notification-center-styler), его автор m417z. Код написан заново.
 """
 changes = """
 1.2.0 (30.12.2026)
@@ -31,7 +30,7 @@ changes = """
 - Название, описание и история изменений на английском.
 
 1.1.0 (30.12.2026)
-- Список всех приложений в новом меню можно поставить справа или скрыть.
+- Выбор раскладки клавиатуры и окошко громкости тоже меняют стиль.
 - Готовый стиль больше не сбрасывает то, что вы скрыли.
 
 1.0.0 (29.12.2026)
@@ -39,23 +38,22 @@ changes = """
 """
 */
 /*colert-en
-name = "Windows 11 Start Menu Styles"
-summary = "A glass or coloured Start menu and search window, extra blocks can be hidden"
+name = "Windows 11 Notification Center Styles"
+summary = "Glass or coloured notifications, calendar and quick settings"
 description = """
-Changes the look of the Start menu and the search window in Windows 11. Everything applies at once, no restart needed.
+Changes the look of notifications, the calendar, quick settings and the media player in Windows 11. Everything applies at once, no restart needed.
 
 • Eight ready-made styles, each can be adjusted.
-• “Glass” and “Glow” blur whatever is behind the menu.
+• “Glass” and “Glow” blur whatever is behind the window.
 • The colour can follow your wallpaper or change through the day.
-• In the new menu, the list of all apps can go to the right of the pinned ones or be hidden.
-• You can hide Recommended, the phone panel, the user name and the search box.
-• “Custom rules” for those who know how the menu is built: element names from [this guide](https://github.com/ramensoftware/windows-11-start-menu-styling-guide) work.
+• You can hide the focus block under the calendar, the player, page dots and the scroll bar.
+• “Custom rules” for those who know how these windows are built: element names from [this guide](https://github.com/ramensoftware/windows-11-notification-center-styling-guide) work.
 
 Settings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.
 
-Needs Windows 11 22H2 or newer. Do not run it together with the Windows 11 Start Menu Styler mod: it changes the same things.
+Needs Windows 11 22H2 or newer. Do not run it together with the Windows 11 Notification Center Styler mod: it changes the same things.
 
-The idea and the element names come from the [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler) mod by m417z. The code is written from scratch.
+The idea and the element names come from the [Windows 11 Notification Center Styler](https://windhawk.net/mods/windows-11-notification-center-styler) mod by m417z. The code is written from scratch.
 """
 changes = """
 1.2.0 (30.12.2026)
@@ -63,7 +61,7 @@ changes = """
 - Name, description and changes in English.
 
 1.1.0 (30.12.2026)
-- The list of all apps in the new menu can go to the right or be hidden.
+- The keyboard layout switcher and the volume pop-up change style too.
 - A ready-made style no longer resets what you have hidden.
 
 1.0.0 (29.12.2026)
@@ -111,14 +109,14 @@ changes = """
 
 namespace {
 
-#define GUIDE L"https://github.com/ramensoftware/windows-11-start-menu-styling-guide"
-#define EXAMPLE L"//TextBlock#UserTileNameText\n//  FontSize = 16\n"
+#define GUIDE L"https://github.com/ramensoftware/windows-11-notification-center-styling-guide"
+#define EXAMPLE L"//Grid#NotificationCenterGrid\n//  Opacity = 0.9\n"
 
-// {2B9D6A10-7C44-4E0B-9A53-1D6C8E2F7A41}
-constexpr GUID kAgentClass = { 0x2b9d6a10, 0x7c44, 0x4e0b, { 0x9a, 0x53, 0x1d, 0x6c, 0x8e, 0x2f, 0x7a, 0x41 } };
-constexpr wchar_t kWindowClass[] = L"ColertStartMenuStyler";
+// {A3E51C77-0D2F-4B96-8F1A-64C0B7D95E28}
+constexpr GUID kAgentClass = { 0xa3e51c77, 0x0d2f, 0x4b96, { 0x8f, 0x1a, 0x64, 0xc0, 0xb7, 0xd9, 0x5e, 0x28 } };
+constexpr wchar_t kWindowClass[] = L"ColertNotificationCenterStyler";
 constexpr bool kWinUi = false, kKeepIsland = true;
-constexpr const wchar_t* kProcesses[] = { L"StartMenuExperienceHost.exe", L"SearchHost.exe" };
+constexpr const wchar_t* kProcesses[] = { L"ShellExperienceHost.exe", L"ShellHost.exe", L"explorer.exe" };
 
 HMODULE ThisModule() {
     HMODULE module = nullptr;
@@ -1653,44 +1651,51 @@ void Slider(int y, int Options::*field, int most, const wchar_t* title, const wc
 int S(int v);
 void Round(HDC dc, const RECT& r, COLORREF fill, COLORREF line, int radius = 12);
 
-const wchar_t* const kName = T(L"Стили меню «Пуск»", L"Start menu styles");
+const wchar_t* const kName = T(L"Стили центра уведомлений", L"Notification center styles");
 constexpr int kHeight = 556;
 
 constexpr Preset kPresets[] = {
-    { L"Стекло", L"Glass", {} },
-    { L"Морозное", L"Frosty", { .color = 0x171717, .radius = 10, .border = 1 } },
-    { L"Сияние", L"Glow", { .background = kClear, .color = 0x1C1C1C, .density = 100, .radius = 20, .border = 1 } },
-    { L"Лёд", L"Ice", { .color = 0x8FB4D6, .density = 25, .radius = 26, .border = 1 } },
-    { L"Закат", L"Sunset", { .background = kGradient, .color = 0xD2566E, .density = 85 } },
-    { L"Хвоя", L"Pine", { .background = kAcrylic, .color = 0x1F5B3F, .density = 55, .border = 1 } },
-    { L"По обоям", L"Wallpaper", { .background = kAcrylic, .tone = kWallpaper, .density = 55, .border = 1 } },
-    { L"Сутки", L"Daytime", { .background = kGradient, .tone = kDaytime, .density = 85 } },
+    { L"Стекло", L"Glass", { .accent = 1 } },
+    { L"Морозное", L"Frosty", { .color = 0x171717, .radius = 10, .border = 1, .accent = 1 } },
+    { L"Сияние", L"Glow", { .background = kGlow, .color = 0x1C1C1C, .density = 100, .radius = 20, .border = 1, .accent = 1 } },
+    { L"Лёд", L"Ice", { .color = 0x8FB4D6, .density = 25, .radius = 26, .border = 1, .accent = 1 } },
+    { L"Закат", L"Sunset", { .background = kGradient, .color = 0xD2566E, .density = 85, .accent = 1 } },
+    { L"Хвоя", L"Pine", { .background = kAcrylic, .color = 0x1F5B3F, .density = 55, .border = 1, .accent = 1 } },
+    { L"По обоям", L"Wallpaper", { .background = kAcrylic, .tone = kWallpaper, .density = 55, .border = 1, .accent = 1 } },
+    { L"Сутки", L"Daytime", { .background = kGradient, .tone = kDaytime, .density = 85, .accent = 1 } },
 };
 
-const wchar_t* WaitingText() { return T(L"Откройте меню «Пуск», и стиль применится", L"Open the Start menu and the style will apply"); }
+const wchar_t* WaitingText() { return T(L"Откройте центр уведомлений, и стиль применится", L"Open the notification center and the style will apply"); }
 
 std::wstring PluginRules(const std::wstring& process) {
     const Options& o = g_options;
     std::wstring s;
-    // Меню «Пуск», панель телефона рядом с ним и окно поиска.
-    if (o.background != kNative || o.border)
-        s += L"Border#AcrylicBorder, Border#AppBorder, Border#AccentAppBorder\n" + Plate(o.radius);
-    if (o.background != kNative) {
-        s += L"Border#AcrylicOverlay, Border#LayerBorder, Border#AccentLayerBorder, Border#StartDropShadow, Border#RootGridDropShadow, "
-             L"Border#RightCompanionDropShadow, Border#dropshadow, Border#DropShadow\n  Visibility = Collapsed\n";
-        s += L"Border#BorderElement, Border#TaskbarSearchBackground\n  Background = #20FFFFFF\n  BorderThickness = 0\n  CornerRadius = " +
-             std::to_wstring(std::min(o.radius, 16)) + L"\n";
+    if (process == L"explorer.exe") {
+        // Из всего, что рисует Проводник, сюда относятся выбор раскладки и окошко громкости.
+        if (!o.menus || (o.background == kNative && !o.border)) return s;
+        s += L"WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid, Grid#ConfirmatorMainGrid\n" + Plate(std::min(o.radius, 12));
+        if (o.background != kNative)
+            s += L"WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid > Grid\n  Background = Transparent\n";
+        return s;
     }
-    if (o.menus && o.background != kNative)
-        s += L"MenuFlyoutPresenter > Border, StartMenu.FolderModal > Grid > Border, ToolTip > ContentPresenter#LayoutRoot\n" + Plate(std::min(o.radius, 12));
-    if (o.island && process == L"StartMenuExperienceHost.exe") s += L"Grid#TopLevelHeader\n  Colert.Split = " + std::to_wstring(o.island) + L"\n";
-    if (o.island == 1 && process == L"StartMenuExperienceHost.exe")
-        s += L"GridView#AllAppsGrid > Border > Grid > ScrollViewer > Border#Root > Grid > ScrollContentPresenter > ItemsPresenter > ItemsWrapGrid\n  Margin = 32,0,32,14\n"
-             L"Grid#AllListHeading > TextBlock#AllListHeadingText\n  Margin = 43,6,12,7\nGrid#AllListHeading > DropDownButton#ViewSelectionButton\n  Margin = 0,0,32,0\n";
-    s += Hide(o.hideA, L"Grid#TopLevelSuggestionsRoot, Grid#TopLevelSuggestionsContainer, Grid#NoTopLevelSuggestionsText, Grid#SuggestionsParentContainer, Grid#TopLevelSuggestionsListHeader, Grid#ShowMoreSuggestions");
-    s += Hide(o.hideB, L"StartMenu.StartMenuCompanion#RightCompanion");
-    s += Hide(o.hideC, L"TextBlock#UserTileNameText");
-    return s + Hide(o.hideD, L"StartMenu.SearchBoxToggleButton, StartDocked.SearchBoxToggleButton");
+    // Уведомления, календарь, быстрые настройки и плеер.
+    if (o.background != kNative || o.border)
+        s += L"Grid#NotificationCenterGrid, Grid#CalendarCenterGrid, Grid#ControlCenterRegion, Grid#MediaTransportControlsRegion\n" + Plate(o.radius);
+    if (o.background != kNative) {
+        // Свои заливки внутри, под которыми стекла не было бы видно.
+        s += L"ScrollViewer#CalendarControlScrollViewer, Border#CalendarHeaderMinimizedOverlay, ActionCenter.FocusSessionControl > Grid#FocusGrid, "
+             L"Grid#L1Grid > Border, Grid#MediaTransportControlsRoot, ContentPresenter#PageContent, ContentPresenter#PageContent > Grid > Border, "
+             L"QuickActions.ControlCenter.AccessibleWindow#PageWindow > ContentPresenter > Grid#FullScreenPageRoot, "
+             L"QuickActions.ControlCenter.AccessibleWindow#PageWindow > ContentPresenter > Grid#FullScreenPageRoot > ContentPresenter#PageHeader, "
+             L"ScrollViewer#ListContent, ActionCenter.FlexibleToastView#FlexibleNormalToastView\n  Background = Transparent\n";
+        s += L"Grid#FooterGrid\n  BorderThickness = 0\n";
+    }
+    if (o.accent) s += L"Border#ToastBackgroundBorder, Border#ToastBackgroundBorder2\n" + Plate(std::min(o.radius, 15));
+    if (o.menus && o.background != kNative) s += L"MenuFlyoutPresenter > Border, Border#JumpListRestyledAcrylic\n" + Plate(std::min(o.radius, 12));
+    s += Hide(o.hideA, L"ActionCenter.FocusSessionControl");
+    s += Hide(o.hideB, L"Grid#MediaTransportControlsRegion");
+    s += Hide(o.hideC, L"Microsoft.UI.Xaml.Controls.PipsPager#QuickActionsPager");
+    return s + Hide(o.hideD, L"ScrollBar#VerticalScrollBar");
 }
 
 void PluginWindows(bool) {}
@@ -1698,28 +1703,22 @@ void PluginWindows(bool) {}
 void PluginWidgets() {
     g_titles.push_back({ 24, 330, T(L"Вид", L"Look") });
     Check(24, 354, &Options::border, T(L"Тонкая светлая рамка", L"Thin light border"));
-    Check(24, 381, &Options::menus, T(L"Папки и меню в том же стиле", L"Same style for folders and menus"));
-    g_titles.push_back({ 24, 416, T(L"Все приложения в новом меню", L"All apps in the new menu") });
-    const wchar_t* places[] = { T(L"Снизу", L"Below"), T(L"Справа", L"On the right"), T(L"Скрыть", L"Hidden") };
-    for (int i = 0; i < 3; i++) Choice(24 + i * 117, 440, 110, &Options::island, i, places[i]);
+    Check(24, 381, &Options::accent, T(L"Всплывающие уведомления в том же стиле", L"Same style for pop-up notifications"));
+    Check(24, 408, &Options::menus, T(L"Раскладка, громкость и меню значков", L"Layout switcher, volume, icon menus"));
     g_titles.push_back({ 392, 376, T(L"Скрыть лишнее", L"Hide the extras") });
-    Check(392, 400, &Options::hideA, T(L"Рекомендуем", L"Recommended"));
-    Check(392, 427, &Options::hideB, T(L"Панель телефона", L"Phone panel"));
-    Check(392, 454, &Options::hideC, T(L"Имя пользователя", L"User name"));
-    Check(392, 481, &Options::hideD, T(L"Строку поиска в меню", L"Search box in the menu"));
+    Check(392, 400, &Options::hideA, T(L"Фокусировку под календарём", L"Focus under the calendar"));
+    Check(392, 427, &Options::hideB, T(L"Плеер над быстрыми настройками", L"Player above quick settings"));
+    Check(392, 454, &Options::hideC, T(L"Точки переключения страниц", L"Page dots"));
+    Check(392, 481, &Options::hideD, T(L"Полосу прокрутки", L"Scroll bar"));
 }
 
-RECT PreviewPart(const RECT& r, const Options&) {
-    const int middle = (r.left + r.right) / 2;
-    return { middle - S(17), r.top + S(3), middle + S(17), r.bottom - S(3) };
-}
+RECT PreviewPart(const RECT& r, const Options&) { return { r.right - S(27), r.top + S(3), r.right - S(3), r.bottom - S(3) }; }
 
 void PreviewDots(HDC dc, const RECT& part, const Options&) {
-    for (int row = 0; row < 2; row++)
-        for (int i = -1; i <= 1; i++) {
-            const int x = (part.left + part.right) / 2 + S(i * 9), y = part.top + S(8 + row * 8);
-            Round(dc, { x - S(2), y - S(2), x + S(2), y + S(2) }, RGB(255, 255, 255), RGB(255, 255, 255), 2);
-        }
+    for (int i = 0; i < 3; i++) {
+        const int y = part.top + S(6 + i * 6);
+        Round(dc, { part.left + S(4), y - S(1), part.right - S(i == 2 ? 10 : 4), y + S(1) }, RGB(255, 255, 255), RGB(255, 255, 255), 2);
+    }
 }
 
 const Options& FirstOptions() { return kPresets[0].options; }

@@ -675,7 +675,13 @@ struct Brush final : Object<IOverrides> {
 
         constexpr float r = 0.2126f, g = 0.7152f, b = 0.0722f;
         const float k = power;
-        const float table[20] = { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,1 }; (void)r; (void)g; (void)b; (void)k;
+        const float table[20] = {
+            1 - r * k, -r * k,    -r * k,    0,
+            -g * k,    1 - g * k, -g * k,    0,
+            -b * k,    -b * k,    1 - b * k, 0,
+            0,         0,         0,         1,
+            red * k,   green * k, blue * k,  0,
+        };
         matrix.p = new Effect(kColorMatrix, L"Color", 3);
         blur->AddRef();
         matrix->source.p = static_cast<IEffect*>(blur.p);
@@ -688,7 +694,7 @@ struct Brush final : Object<IOverrides> {
         if (SUCCEEDED(hr)) hr = As(brush.p, kEffectBrush, effects);
         // Панель задач видит рабочий стол под собой, а меню и уведомления это отдельные приложения: им его даёт только
         // кисть HostBackdrop, иначе размывать было бы нечего.
-        static const bool shell = true;
+        static const bool shell = GetModuleHandleW(nullptr) == GetModuleHandleW(L"explorer.exe");
         if (SUCCEEDED(hr)) hr = As(compositor.p, shell ? kCompositor2 : kCompositor3, two);
         if (SUCCEEDED(hr)) hr = Call(two.p, shell ? 3 : 1, &backdrop.p);
         if (SUCCEEDED(hr)) hr = As(backdrop.p, kCompositionBrush, plain);

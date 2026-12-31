@@ -108,7 +108,9 @@ def shots():
     q=run('layout'); wait(3); shot('l1'); stop(q,'layout')
 open('ci/demo.txt','w',encoding='utf-8').write('Выделенный текст в вашем цвете.\n'*5)
 def diag():
-    for n in ('d0','d1','d2','d3'):
-        s=run(n); wait(9); hs=win('ColertStartMenuStyler'); click(hs,*GLOW); u.ShowWindow(hs,0); key(LWIN); wait(4); shot('x-'+n,(630,290,1290,1030)); key(ESC); wait(1); stop(s,n); wait(3)
+    for a,b in (('d0','d2'),('d1','d3')):
+        s=run(a); n=run(b); wait(11); hs=win('ColertStartMenuStyler'); hn=win('ColertNotificationCenterStyler')
+        for h in (hs,hn): click(h,60,180); u.ShowWindow(h,0)
+        key(LWIN); wait(4); shot('y-'+a,(630,290,1290,1030)); key(ESC); wait(1); key(LWIN,A); wait(4); shot('y-q'+a,(1520,300,1920,1040)); key(ESC); wait(1); key(LWIN,N); wait(4); shot('y-n'+a,(1520,300,1920,1040)); key(ESC); wait(1); stop(s,a); stop(n,b); wait(3)
 for f in (paper,diag): one(f)
 crashes()
