@@ -35,6 +35,19 @@ jobs:
           New-Item -ItemType Directory Colert | Out-Null
           Copy-Item target/release/colert.exe, LICENSE Colert
           Compress-Archive Colert Colert-windows.zip
+      - name: Собрать установщик
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y | Out-Null }
+          $version = [regex]::Match((Get-Content -Raw Cargo.toml), '(?m)^version = "(.+)"').Groups[1].Value
+          & $iscc /Q "/DAppVersion=$version" setup\colert.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item target\setup\Colert-Setup.exe .
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Colert-Setup
+          path: Colert-Setup.exe
       - uses: actions/upload-artifact@v6
         with:
           name: Colert-windows
@@ -59,13 +72,13 @@ jobs:
           if ($env:GITHUB_REF -like "refs/tags/*" -and $env:GITHUB_REF_NAME -ne $tag) { throw "Тег $env:GITHUB_REF_NAME, а в Cargo.toml версия $version" }
           $news = [regex]::Match((Get-Content -Raw -Encoding utf8 CHANGELOG.md), "(?ms)^## $([regex]::Escape($version))\r?\n(.+?)(?=^## |\z)").Groups[1].Value.Trim()
           if (-not $news) { throw "В CHANGELOG.md нет раздела $version" }
-          $install = "Скачайте Colert-windows.zip, распакуйте и запустите colert.exe. Если Colert уже стоит, откройте «О программе» и нажмите «Проверить обновление»."
+          $install = "Скачайте и запустите Colert-Setup.exe. Colert-windows.zip это та же программа без установки. Если Colert уже стоит, откройте «О программе» и нажмите «Проверить обновление»."
           Set-Content notes.md "$news`n`n$install" -Encoding utf8
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag Colert-windows.zip --clobber
+            gh release upload $tag Colert-Setup.exe Colert-windows.zip --clobber
           } else {
-            gh release create $tag Colert-windows.zip --target $env:GITHUB_SHA --title "Colert $version" --notes-file notes.md
+            gh release create $tag Colert-Setup.exe Colert-windows.zip --target $env:GITHUB_SHA --title "Colert $version" --notes-file notes.md
           }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           # Копия для тех, у кого не открывается api.github.com. В ветке update всегда один коммит с последним выпуском.

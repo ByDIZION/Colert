@@ -1,6 +1,6 @@
 //! Загрузка из сети: только HTTPS, с ограничением размера.
 
-use crate::source::{Mod, MAX_SOURCE};
+use crate::source::{Mod, MAX_ICON, MAX_SOURCE};
 use anyhow::{bail, ensure, Context, Result};
 use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -131,7 +131,10 @@ pub fn direct_url(text: &str) -> Result<String> {
 }
 
 pub fn fetch_link(text: &str) -> Result<Mod> {
-    Mod::from_bytes(&get(&direct_url(text)?, MAX_SOURCE)?)
+    let url = direct_url(text)?;
+    let folder = url.strip_suffix("main.cpp").map(str::to_owned);
+    // Рядом с main.cpp могут лежать тексты и значок. Если их нет, не беда.
+    Mod::with_files(&get(&url, MAX_SOURCE)?, |name| folder.as_ref().and_then(|f| get(&format!("{f}{name}"), MAX_ICON).ok()))
 }
 
 /// Где разрешено хранить картинки. Произвольный сайт узнавал бы адрес каждого, кто открыл страницу.

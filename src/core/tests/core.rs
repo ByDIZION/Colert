@@ -69,6 +69,25 @@ fn reads_translations() {
 }
 
 #[test]
+fn reads_text_files() {
+    let bare = text("demo", "1.0.0").replace("name = \"Battery Live\"\n", "").replace("summary = \"Заряд мышей\"\n", "");
+    let ru: &[u8] = "\u{feff}name = \"Батарея\"\r\nsummary = \"Заряд\"\r\n".as_bytes();
+    let near = |name: &str| match name {
+        "ru.toml" => Some(ru.to_vec()),
+        "eng.toml" => Some(b"name = \"Battery\"".to_vec()),
+        _ => None,
+    };
+    let m = Mod::with_files(bare.as_bytes(), near).unwrap();
+    assert_eq!((m.header.words("ru").name, m.header.words("en").name, m.header.words("en").summary), ("Батарея".into(), "Battery".into(), "Заряд".into()));
+    assert!(Mod::from_bytes(bare.as_bytes()).is_err(), "без названия нельзя");
+
+    let home = tempfile::tempdir().unwrap();
+    let mut store = Store::open(home.path()).unwrap();
+    install(&mut store, &m, Source::Catalog);
+    assert_eq!(store.list()[0].header.words("en").name, "Battery", "тексты сохраняются вместе с кодом");
+}
+
+#[test]
 fn installs_updates_and_removes() {
     let home = tempfile::tempdir().unwrap();
     let mut store = Store::open(home.path()).unwrap();
@@ -104,7 +123,7 @@ fn catalog_searches_checks_hash_and_survives_offline() {
     fs::create_dir_all(dir.path().join("plugins/demo")).unwrap();
     let file = dir.path().join("plugins/demo/main.cpp");
     fs::write(&file, m.text.as_bytes()).unwrap();
-    let json = serde_json::json!({"format": 2, "items": [{
+    let json = serde_json::json!({"format": 3, "items": [{
         "id": "demo", "name": "Battery Live", "version": "1.0.0", "kind": "plugin", "summary": "Заряд мышей",
         "author": "dizion", "license": "MIT", "tags": ["батарея"], "sha256": m.sha256, "translations": {"en": {"summary": "Mouse charge"}},
         "photos": [{"file": "1.png", "sha256": colert_core::sha256(b"photo")}]}]});

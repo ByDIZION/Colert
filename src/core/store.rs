@@ -1,6 +1,6 @@
 //! Установленные моды и настройки на диске.
 
-use crate::source::{valid_id, Header, Kind, Mod};
+use crate::source::{valid_id, Header, Kind, Mod, Translations};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -40,14 +40,14 @@ pub struct Settings {
     /// `ru`, `en` или пусто: как в системе.
     pub language: String,
     pub look: Look,
-    /// Предложение установить программу уже показывали.
-    pub install_offered: bool,
+    /// Ярлыки утилит на рабочем столе: чтобы убрать их вместе с утилитой.
+    pub shortcuts: BTreeMap<String, PathBuf>,
     pub mods: BTreeMap<String, Record>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { workshop: true, language: String::new(), look: Look::Auto, install_offered: false, mods: BTreeMap::new() }
+        Self { workshop: true, language: String::new(), look: Look::Auto, shortcuts: BTreeMap::new(), mods: BTreeMap::new() }
     }
 }
 
@@ -58,6 +58,8 @@ pub struct Installed {
     pub dir: PathBuf,
     /// В коде есть `ColertOpen`: окно можно вызвать кнопкой.
     pub opens: bool,
+    /// В коде есть `ColertWindow`: настройки можно показать прямо в окне Colert.
+    pub embeds: bool,
 }
 
 impl Installed {
@@ -66,10 +68,10 @@ impl Installed {
     }
 }
 
-/// Язык из настроек без открытия хранилища.
-pub fn language(home: &Path) -> String {
+/// Настройки без открытия хранилища.
+pub fn peek(home: &Path) -> Settings {
     let text = fs::read_to_string(home.join("settings.json")).unwrap_or_default();
-    serde_json::from_str::<Settings>(&text).map(|s| s.language).unwrap_or_default()
+    serde_json::from_str(&text).unwrap_or_default()
 }
 
 pub struct Store {
@@ -157,8 +159,15 @@ impl Store {
         let record = self.settings.mods.get(id)?.clone();
         let dir = self.mod_dir(id);
         let text = fs::read_to_string(dir.join("main.cpp")).ok()?;
-        let header = Header::parse(&text).ok()?;
-        (header.id == id).then(|| Installed { header, record, dir, opens: text.contains("void ColertOpen(") })
+        let mut header = Header::parse(&text).ok()?;
+        if let Some(texts) = fs::read(dir.join("texts.json")).ok().and_then(|t| serde_json::from_slice::<Translations>(&t).ok()) {
+            header.add_texts(&texts);
+        }
+        if header.name.trim().is_empty() {
+            header.name = id.to_owned();
+        }
+        let (opens, embeds) = (text.contains("void ColertOpen("), text.contains("HWND ColertWindow("));
+        (header.id == id).then_some(Installed { header, record, dir, opens, embeds })
     }
 
     pub fn list(&self) -> Vec<Installed> {
@@ -182,6 +191,9 @@ impl Store {
     /// При ошибке он остаётся.
     pub fn commit(&mut self, m: &Mod, staged: &Path, source: Source) -> Result<Installed> {
         let id = &m.header.id;
+        if !m.texts.is_empty() {
+            fs::write(staged.join("texts.json"), serde_json::to_vec(&m.texts)?)?;
+        }
         let live = self.mod_dir(id);
         let old = self.home.join("staging").join(format!("{id}.old"));
         if old.exists() {
@@ -230,7 +242,13 @@ impl Store {
         for dir in [self.mod_dir(id), self.data_dir(id)] {
             remove_stubborn(&dir).context("Файлы заняты. Остановите программу и попробуйте снова")?;
         }
-        self.change(|s| drop(s.mods.remove(id)))
+        if let Some(link) = self.settings.shortcuts.get(id) {
+            let _ = fs::remove_file(link);
+        }
+        self.change(|s| {
+            s.shortcuts.remove(id);
+            s.mods.remove(id);
+        })
     }
 }
 

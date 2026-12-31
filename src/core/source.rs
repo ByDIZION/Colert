@@ -1,4 +1,6 @@
-//! Плагин или утилита: один файл `.cpp`. В его начале, в комментарии `/*colert ... */`, лежит паспорт в формате TOML.
+//! Плагин или утилита: файл `main.cpp`. В его начале, в комментарии `/*colert ... */`, лежит паспорт в формате TOML.
+//!
+//! Название и описание можно писать прямо в паспорте, а можно в файлах `ru.toml` и `eng.toml` рядом с кодом.
 
 use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -60,10 +62,24 @@ pub struct Words {
     pub changes: String,
 }
 
-/// Переводы по языкам: `en`, `ru`. Автор пишет их в комментариях `/*colert-en ... */` сразу после паспорта.
+/// Тексты по языкам: `en`, `ru`. Лежат в файлах рядом с кодом или в комментариях `/*colert-en ... */` после паспорта.
 pub type Translations = BTreeMap<String, Words>;
 
+/// Файлы с текстами рядом с `main.cpp`.
+pub const TEXT_FILES: [(&str, &str); 2] = [("ru", "ru.toml"), ("en", "eng.toml")];
+pub const MAX_ICON: u64 = 1 << 20;
+
 impl Words {
+    pub fn parse(text: &str) -> Result<Words> {
+        let mut words: Words = toml::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| anyhow::anyhow!("Ошибка в переводе. {}", e.message()))?;
+        words.description = words.description.trim().to_owned();
+        for (field, value, max) in [("name", &words.name, 60), ("summary", &words.summary, 200)] {
+            ensure!(value.chars().count() <= max, "Поле {field} длиннее {max} символов");
+            ensure!(!value.chars().any(char::is_control), "В поле {field} есть управляющие символы");
+        }
+        Ok(words)
+    }
+
     /// Перевод на `lang`, а если его нет, оригинал.
     pub(crate) fn pick(original: Words, translations: &Translations, lang: &str) -> Words {
         let Some(t) = translations.get(lang) else { return original };
@@ -81,11 +97,13 @@ impl Words {
 #[serde(deny_unknown_fields)]
 pub struct Header {
     pub id: String,
+    #[serde(default)]
     pub name: String,
     #[serde(deserialize_with = "version")]
     pub version: semver::Version,
     pub kind: Kind,
     /// Одна строка для списка.
+    #[serde(default)]
     pub summary: String,
     #[serde(default)]
     pub description: String,
@@ -117,21 +135,62 @@ pub struct Mod {
     pub header: Header,
     pub text: std::sync::Arc<str>,
     pub sha256: String,
+    /// Тексты из файлов рядом с кодом.
+    pub texts: Translations,
+    /// Значок `icon.png` рядом с кодом.
+    pub icon: Option<Vec<u8>>,
 }
 
 impl Mod {
     pub fn open(path: &Path) -> Result<Self> {
         let size = std::fs::metadata(path).with_context(|| format!("Не удалось открыть {}", path.display()))?.len();
         ensure!(size <= MAX_SOURCE, "Файл слишком большой");
-        Self::from_bytes(&std::fs::read(path)?)
+        let near = |name: &str| std::fs::read(path.with_file_name(name)).ok();
+        // Рядом с файлом из «Загрузок» могли оказаться тексты от чего-то другого.
+        let own = path.file_name().is_some_and(|n| n == "main.cpp");
+        Self::with_files(&std::fs::read(path)?, |name| own.then(|| near(name)).flatten())
     }
 
     pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
+        Self::with_files(bytes, |_| None)
+    }
+
+    /// `near` читает файлы, которые лежат рядом с кодом: тексты и значок.
+    pub fn with_files(bytes: &[u8], near: impl Fn(&str) -> Option<Vec<u8>>) -> Result<Self> {
+        let mut m = Self::read(bytes)?;
+        for (lang, file) in TEXT_FILES {
+            if let Some(text) = near(file) {
+                let text = String::from_utf8(text).ok().with_context(|| format!("Нужен файл {file} в кодировке UTF-8"))?;
+                m.texts.insert(lang.to_owned(), Words::parse(&text)?);
+            }
+        }
+        m.icon = near("icon.png").filter(|png| png.len() as u64 <= MAX_ICON);
+        m.add_texts()?;
+        Ok(m)
+    }
+
+    /// Код из каталога: тексты для него уже есть в списке.
+    pub(crate) fn with_texts(bytes: &[u8], texts: Translations) -> Result<Self> {
+        let mut m = Self::read(bytes)?;
+        m.texts = texts;
+        m.add_texts()?;
+        Ok(m)
+    }
+
+    fn add_texts(&mut self) -> Result<()> {
+        self.header.add_texts(&self.texts);
+        for (field, value) in [("name", &self.header.name), ("summary", &self.header.summary)] {
+            ensure!(!value.trim().is_empty(), "Нет поля {field}. Его пишут в паспорте или в файле ru.toml рядом с main.cpp");
+        }
+        Ok(())
+    }
+
+    fn read(bytes: &[u8]) -> Result<Self> {
         let text = std::str::from_utf8(bytes).context("Нужен файл .cpp в кодировке UTF-8")?;
         let header = Header::parse(text)?;
         ensure!(text.contains("ColertStart"), "В коде нет функции ColertStart");
         ensure!(text.contains("ColertStop"), "В коде нет функции ColertStop");
-        Ok(Self { header, text: text.into(), sha256: crate::sha256(bytes) })
+        Ok(Self { header, text: text.into(), sha256: crate::sha256(bytes), texts: Translations::new(), icon: None })
     }
 }
 
@@ -146,20 +205,32 @@ impl Header {
         Words::pick(original, &self.translations, lang)
     }
 
-    /// Переводы лежат отдельно от паспорта, поэтому прежние версии Colert их просто не замечают.
+    /// Дополняет паспорт текстами из файлов. Чего нет в самом паспорте, берётся оттуда: сначала русское, потом английское.
+    pub(crate) fn add_texts(&mut self, texts: &Translations) {
+        self.translations.extend(texts.clone());
+        for lang in ["ru", "en"] {
+            let Some(words) = self.translations.get(lang).cloned() else { continue };
+            for (own, other) in [
+                (&mut self.name, words.name),
+                (&mut self.summary, words.summary),
+                (&mut self.description, words.description),
+                (&mut self.changes, words.changes),
+            ] {
+                if own.trim().is_empty() {
+                    *own = other;
+                }
+            }
+        }
+    }
+
+    /// Для тех, кто делится одним файлом, переводы лежат в комментариях сразу после паспорта.
     fn read_translations(mut rest: &str) -> Result<Translations> {
         let mut all = Translations::new();
         while let Some(block) = rest.trim_start().strip_prefix("/*colert-") {
             let (body, after) = block.split_once("*/").context("Перевод /*colert-... не закрыт")?;
             let lang = body.get(..2).filter(|l| l.bytes().all(|b| b.is_ascii_lowercase()));
             let lang = lang.context("После /*colert- нужен язык из двух букв, например en")?;
-            let mut words: Words = toml::from_str(&body[2..]).map_err(|e| anyhow::anyhow!("Ошибка в переводе. {}", e.message()))?;
-            words.description = words.description.trim().to_owned();
-            for (field, value, max) in [("name", &words.name, 60), ("summary", &words.summary, 200)] {
-                ensure!(value.chars().count() <= max, "Поле {field} длиннее {max} символов");
-                ensure!(!value.chars().any(char::is_control), "В поле {field} есть управляющие символы");
-            }
-            all.insert(lang.to_owned(), words);
+            all.insert(lang.to_owned(), Words::parse(&body[2..])?);
             rest = after;
         }
         Ok(all)
@@ -177,7 +248,7 @@ impl Header {
         for (field, value, max) in
             [("name", &h.name, 60), ("summary", &h.summary, 200), ("author", &h.author, 80), ("license", &h.license, 60)]
         {
-            ensure!(!value.trim().is_empty(), "В паспорте пустое поле {field}");
+            ensure!(matches!(field, "name" | "summary") || !value.trim().is_empty(), "В паспорте пустое поле {field}");
             ensure!(value.chars().count() <= max, "Поле {field} длиннее {max} символов");
             ensure!(!value.chars().any(char::is_control), "В поле {field} есть управляющие символы");
         }

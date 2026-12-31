@@ -34,11 +34,8 @@ pub enum Dialog {
     Confirm { code: Box<Mod>, source: Source },
     Remove { id: String, name: String },
     RemoveCompiler,
-    /// Предложение установить программу.
-    #[cfg(windows)]
-    Setup,
     /// Удаление самого Colert.
-    #[cfg(windows)]
+    #[cfg(win)]
     Leave,
     RemoveDraft(String),
     /// История версий: название, список и версия, которая стоит сейчас.
@@ -53,6 +50,9 @@ enum Action {
     Launch(String),
     Stop(String),
     Open(String),
+    /// Настройки прямо в окне Colert.
+    Tune(String),
+    Shortcut { id: String, name: String, on: bool },
     Changes(String, Vec<Change>),
     Enable(String, bool),
     AskRemove(String, String),
@@ -88,7 +88,14 @@ pub struct App {
     rx: Receiver<Message>,
     page: Page,
     query: String,
+    /// Что показывать в «Установленных». Пусто: всё.
+    only: Option<Kind>,
     selected: Option<String>,
+    /// Чьи настройки сейчас открыты вместо страницы.
+    tuning: Option<String>,
+    /// Чьё окно стоит внутри нашего: id, номер процесса и место.
+    #[cfg(win)]
+    docked: Option<(String, u32, [i32; 4])>,
     catalogs: HashMap<Kind, Arc<Catalog>>,
     loading: bool,
     notices: HashMap<Kind, String>,
@@ -128,7 +135,11 @@ impl App {
             rx,
             page: Page::Shelf(Kind::Plugin),
             query: String::new(),
+            only: None,
             selected: None,
+            tuning: None,
+            #[cfg(win)]
+            docked: None,
             catalogs: HashMap::new(),
             loading: false,
             notices: HashMap::new(),
@@ -148,10 +159,6 @@ impl App {
             app.page = Page::Installed;
         }
         app.reload_catalog(ctx);
-        #[cfg(windows)]
-        if !crate::setup::installed() && !app.host.store().settings().install_offered {
-            app.dialog = Some(Dialog::Setup);
-        }
         app
     }
 
@@ -324,6 +331,8 @@ impl App {
             }
             Action::Stop(id) => self.stop_mod(ctx, &id),
             Action::Open(id) => self.host.open_window(&id),
+            Action::Tune(id) => self.tuning = Some(id),
+            Action::Shortcut { id, name, on } => self.shortcut(&id, &name, on),
             Action::Changes(id, changes) => {
                 let installed = self.installed.iter().find(|i| i.header.id == id).map(|i| i.header.clone());
                 let entry = self.catalog_entry(&id).map(|(_, e)| e.words(i18n::lang()).name);
@@ -359,8 +368,12 @@ impl App {
         const GAP: f32 = 8.0;
         let mut island = ctx.available_rect().shrink(GAP);
         island.min.x -= GAP;
+        if self.tuning.as_ref().is_some_and(|id| self.host.supervisor.status(id) != Status::Running) {
+            self.tuning = None;
+        }
+        let mut place = None;
         egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(p.ground).outer_margin(Margin { left: 0, right: 8, top: 8, bottom: 8 }).inner_margin(if matches!(self.page, Page::Shelf(_) | Page::Installed) {
+            .frame(egui::Frame::new().fill(p.ground).outer_margin(Margin { left: 0, right: 8, top: 8, bottom: 8 }).inner_margin(if self.tuning.is_none() && matches!(self.page, Page::Shelf(_) | Page::Installed) {
                 Margin::ZERO
             } else {
                 Margin { left: 28, right: 0, top: 24, bottom: 0 }
@@ -368,6 +381,7 @@ impl App {
             .show(ctx, |ui| {
                 let mut action = None;
                 match self.page {
+                    _ if self.tuning.is_some() => place = Some(self.tuning_page(ui)),
                     Page::Shelf(_) | Page::Installed => self.library(ui, &mut action),
                     Page::Dev => self.dev_page(ui),
                     Page::Settings => self.settings_page(ui),
@@ -386,10 +400,83 @@ impl App {
         self.dialogs(ctx);
         self.file_drop(ctx);
         self.show_toast(ctx);
+        self.dock(ctx, place);
     }
 
     pub fn closing(&mut self) {
         self.dev_save();
+        #[cfg(win)]
+        if let Some((id, ..)) = self.docked.take() {
+            self.host.supervisor.tell(&id, "undock", |_| {});
+            crate::win::wait_undocked(self.host.handle());
+        }
+    }
+
+    /// Просит плагин поставить свои настройки в отведённое место или забрать их.
+    #[cfg(win)]
+    fn dock(&mut self, ctx: &egui::Context, place: Option<egui::Rect>) {
+        // Чужое окно лежит поверх нашего и закрыло бы вопросы и подсказки.
+        let covered = self.dialog.is_some() || ctx.input(|i| !i.raw.hovered_files.is_empty());
+        let wanted = place.filter(|_| !covered).and_then(|rect| {
+            let id = self.tuning.clone()?;
+            let pid = self.host.supervisor.pid(&id)?;
+            let pixels = |v: f32| (v * ctx.pixels_per_point()).round() as i32;
+            Some((id, pid, [pixels(rect.min.x), pixels(rect.min.y), pixels(rect.width()), pixels(rect.height())]))
+        });
+        if wanted == self.docked {
+            return;
+        }
+        if let Some((old, ..)) = &self.docked {
+            if wanted.as_ref().is_none_or(|(id, ..)| id != old) {
+                self.host.supervisor.tell(old, "undock", |_| {});
+            }
+        }
+        if let Some((id, _, [x, y, w, h])) = &wanted {
+            self.host.supervisor.tell(id, &format!("dock {} {x} {y} {w} {h}", self.host.handle()), |_| {});
+        }
+        self.docked = wanted;
+    }
+
+    #[cfg(not(win))]
+    fn dock(&mut self, _: &egui::Context, _: Option<egui::Rect>) {}
+
+    /// Страница с настройками плагина. Возвращает место, куда он поставит своё окно.
+    fn tuning_page(&mut self, ui: &mut egui::Ui) -> egui::Rect {
+        let p = palette(ui.ctx());
+        let id = self.tuning.clone().unwrap_or_default();
+        let name = self.installed.iter().find(|i| i.header.id == id).map(|i| i.header.words(i18n::lang()).name).unwrap_or_default();
+        ui.horizontal(|ui| {
+            if ui.button(t("Назад")).clicked() {
+                self.tuning = None;
+            }
+            ui.add_space(6.0);
+            self.icon(ui, &id, &name, 28.0);
+            ui.label(RichText::new(name).font(strong(17.0)).color(p.text));
+        });
+        ui.add_space(8.0);
+        let mut place = ui.available_rect_before_wrap();
+        place.max.x -= 28.0;
+        place.max.y -= 20.0;
+        place
+    }
+
+    #[cfg_attr(not(win), allow(unused_variables))]
+    fn shortcut(&mut self, id: &str, name: &str, on: bool) {
+        #[cfg(win)]
+        if on {
+            match crate::setup::add_shortcut(&self.host.home, id, name) {
+                Ok(link) => {
+                    self.save(|s| drop(s.shortcuts.insert(id.to_owned(), link)));
+                    self.say("Ярлык на рабочем столе", true);
+                }
+                Err(e) => self.say(e, false),
+            }
+        } else {
+            if let Some(link) = self.host.store().settings().shortcuts.get(id) {
+                let _ = std::fs::remove_file(link);
+            }
+            self.save(|s| drop(s.shortcuts.remove(id)));
+        }
     }
 }
 
@@ -448,6 +535,7 @@ impl App {
             if !on {
                 self.selected = None;
             }
+            self.tuning = None;
             self.page = page;
         }
     }
@@ -474,7 +562,9 @@ impl App {
             Page::Shelf(kind) => self.catalogs.get(&kind).map(|c| c.search(&self.query)).unwrap_or_default().into_iter().map(from_catalog).collect(),
             _ => {
                 let query = self.query.to_lowercase();
-                self.installed.iter().map(from_installed).filter(|i| i.name.to_lowercase().contains(query.trim())).collect()
+                self.installed.iter().map(from_installed)
+                    .filter(|i| self.only.is_none_or(|kind| i.kind == kind) && i.name.to_lowercase().contains(query.trim()))
+                    .collect()
             }
         }
     }
@@ -499,6 +589,10 @@ impl App {
             if let Some(why) = self.notices.get(&kind) {
                 ui.label(RichText::new(t(why)).small().color(p.muted));
             }
+        } else {
+            ui.add_space(4.0);
+            tabs(ui, &mut self.only, &[(None, "Все"), (Some(Kind::Plugin), "Плагины"), (Some(Kind::Utility), "Утилиты")]);
+            ui.add_space(2.0);
         }
         ui.add_space(4.0);
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
@@ -550,6 +644,8 @@ impl App {
             Page::Shelf(kind) if !self.catalogs.contains_key(&kind) => t("Список не загрузился. Нажмите «Обновить»."),
             Page::Shelf(Kind::Plugin) => t("Плагинов пока нет."),
             Page::Shelf(Kind::Utility) => t("Утилит пока нет. Они появятся здесь, когда их выложат."),
+            _ if !self.installed.is_empty() && self.only == Some(Kind::Plugin) => t("Плагины вы пока не ставили."),
+            _ if !self.installed.is_empty() && self.only == Some(Kind::Utility) => t("Утилиты вы пока не ставили."),
             _ => t("Здесь появится всё, что вы установите."),
         };
         ui.centered_and_justified(|ui| ui.label(RichText::new(text).color(p.muted)));
@@ -707,17 +803,12 @@ impl App {
             });
             hint(ui, "Компилятор собирает плагины и утилиты при установке. Он занимает больше 300 МБ.");
 
-            #[cfg(windows)]
+            #[cfg(win)]
             {
                 title(ui, "Программа");
-                ui.horizontal(|ui| {
-                    if !crate::setup::installed() && ui.button(t("Установить на компьютер")).clicked() {
-                        self.dialog = Some(Dialog::Setup);
-                    }
-                    if ui.button(t("Удалить Colert")).clicked() {
-                        self.dialog = Some(Dialog::Leave);
-                    }
-                });
+                if ui.button(t("Удалить Colert")).clicked() {
+                    self.dialog = Some(Dialog::Leave);
+                }
                 hint(ui, "При удалении плагины вернут Windows прежний вид, и сотрётся всё: плагины, настройки, данные и компилятор.");
             }
         });
@@ -796,7 +887,11 @@ impl App {
         let status = self.host.supervisor.status(id);
         if status == Status::Running {
             let title = if item.kind == Kind::Plugin { "Настроить" } else { "Показать окно" };
-            if plugin.opens && primary(ui, t(title)).clicked() {
+            if plugin.embeds {
+                if primary(ui, t("Настроить")).clicked() {
+                    *action = Some(Action::Tune(id.into()));
+                }
+            } else if plugin.opens && primary(ui, t(title)).clicked() {
                 *action = Some(Action::Open(id.into()));
             }
             if ui.button(t("Остановить")).clicked() {
@@ -809,6 +904,13 @@ impl App {
             *action = Some(Action::AskRemove(id.into(), item.name.clone()));
         }
         changes_button(ui, id, changes, action);
+        if cfg!(win) && item.kind == Kind::Utility && plugin.opens {
+            // Ярлык могли стереть прямо с рабочего стола.
+            let there = self.host.store().settings().shortcuts.get(id).is_some_and(|link| link.exists());
+            if ui.button(if there { t("Убрать ярлык") } else { t("Ярлык на рабочий стол") }).clicked() {
+                *action = Some(Action::Shortcut { id: id.into(), name: item.name.clone(), on: !there });
+            }
+        }
         let mut on = plugin.record.enabled;
         if check(ui, &mut on, "Включать вместе с Colert") {
             *action = Some(Action::Enable(id.into(), on));
@@ -943,41 +1045,15 @@ impl App {
                         true
                     });
                 }
-                #[cfg(windows)]
-                Dialog::Setup => {
-                    ui.label(RichText::new(t("Установить Colert?")).font(strong(18.0)));
-                    ui.label(t("Сейчас Colert работает прямо из этого файла. После установки он появится в меню «Пуск» и в списке программ Windows, оттуда его можно удалить со всеми следами. Плагины и настройки останутся."));
-                    ui.add_space(6.0);
-                    ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                        if primary(ui, t("Установить")).clicked() {
-                            keep = false;
-                            match crate::setup::install() {
-                                Ok(exe) => {
-                                    self.save(|s| s.install_offered = true);
-                                    self.dev_save();
-                                    self.host.request_restart_from(exe);
-                                }
-                                Err(e) => self.say(e, false),
-                            }
-                        }
-                        if ui.button(t("Не сейчас")).clicked() {
-                            keep = false;
-                            self.save(|s| s.install_offered = true);
-                        }
-                    });
-                }
-                #[cfg(windows)]
+                #[cfg(win)]
                 Dialog::Leave => {
                     ui.label(RichText::new(t("Удалить Colert?")).font(strong(18.0)));
                     ui.label(t("Плагины остановятся и вернут Windows прежний вид. Сотрутся все плагины, утилиты, их настройки и данные."));
                     ui.add_space(6.0);
                     buttons(ui, &mut keep, |ui| {
                         if ui.button(RichText::new(t("Удалить")).color(p.bad)).clicked() {
-                            // Отдельная копия дождётся, пока эта всё остановит и закроется.
-                            let exe = std::env::current_exe().unwrap_or_default();
-                            match std::process::Command::new(exe).args([crate::setup::FLAG, crate::setup::YES]).spawn() {
-                                Ok(_) => {}
-                                Err(e) => self.say(format!("Не удалось запустить: {e}"), false),
+                            if let Err(e) = crate::setup::leave() {
+                                self.say(format!("Не удалось запустить: {e}"), false);
                             }
                             return false;
                         }
@@ -1189,6 +1265,32 @@ fn check(ui: &mut egui::Ui, on: &mut bool, text: &str) -> bool {
     }
     response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, *on, &text));
     response.clicked()
+}
+
+/// Вкладки во всю ширину, как переключатель: выбранная приподнята.
+fn tabs<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T, &str)]) {
+    let p = palette(ui.ctx());
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 32.0), Sense::hover());
+    ui.painter().rect_filled(rect, 9, p.card);
+    let width = rect.width() / options.len() as f32;
+    for (i, (option, title)) in options.iter().enumerate() {
+        let tab = egui::Rect::from_min_size(rect.min + egui::vec2(width * i as f32, 0.0), egui::vec2(width, rect.height())).shrink(3.0);
+        let title = t(title);
+        let response = ui.interact(tab, ui.id().with(("tab", i)), Sense::click());
+        let on = *value == *option;
+        if on {
+            ui.painter().rect_filled(tab, 7, p.raised);
+        }
+        if response.has_focus() {
+            ui.painter().rect_stroke(tab, 7, Stroke::new(1.0_f32, p.accent), egui::StrokeKind::Inside);
+        }
+        let color = if on || response.hovered() { p.text } else { p.muted };
+        ui.painter().text(tab.center(), egui::Align2::CENTER_CENTER, &title, egui::FontId::proportional(13.0), color);
+        response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, on, &title));
+        if response.clicked() {
+            *value = *option;
+        }
+    }
 }
 
 /// Ряд кнопок, из которых выбрана одна. Возвращает true, если выбор изменился.

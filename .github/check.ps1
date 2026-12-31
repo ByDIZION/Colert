@@ -32,7 +32,6 @@ Add-Type -AssemblyName System.Windows.Forms
 Set-DisplayResolution -Width 1920 -Height 1080 -Force; Start-Sleep 3
 $env:COLERT_HOME = "$env:RUNNER_TEMP\colert-home"
 New-Item -ItemType Directory -Force $env:COLERT_HOME | Out-Null
-Set-Content "$env:COLERT_HOME\settings.json" '{"install_offered":true}'  # иначе окно закроет вопрос об установке
 $app = Start-Process $exe -PassThru
 Start-Sleep 12
 $w = [Ui]::FindWindow([NullString]::Value, "Colert"); [Ui]::SetForegroundWindow($w) | Out-Null
