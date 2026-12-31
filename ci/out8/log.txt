@@ -1,0 +1,77 @@
+== paper
+== app
+mods 
+79.24609375
+
+362 160 1558 919
+== setup
+установлено [True, True, False, True] 
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\Colert
+    DisplayName    REG_SZ    Colert
+    DisplayVersion    REG_SZ    0.4.0
+    Publisher    REG_SZ    ByDIZION
+    DisplayIcon    REG_SZ    C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe
+    InstallLocation    REG_SZ    C:\Users\runneradmin\AppData\Local\Programs\Colert
+    URLInfoAbout    REG_SZ    https://github.com/ByDIZION/Colert
+    UninstallString    REG_SZ    "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --uninstall
+    QuietUninstallString    REG_SZ    "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --uninstall --quiet
+    NoModify    REG_DWORD    0x1
+    NoRepair    REG_DWORD    0x1
+    EstimatedSize    REG_DWORD    0x2a0e
+
+
+удаление 0 0.0
+осталось [False, False, False, False] 1 ['']
+== layout
+
+OK  ru 'ghbdtn ' 'привет ' 'привет ' 0x4190419
+OK  en 'hello ' 'hello ' 'hello ' 0x4090409
+OK  phrase 'z gjitk ljvjq ' 'я пошел домой ' 'я пошел домой ' 0x4190419
+OK  cap 'Ghbdtn? rfr ltkf? ' 'Привет, как дела, ' 'Привет, как дела, ' 0x4190419
+OK  keep 'hello world this is fine ' 'hello world this is fine ' 'hello world this is fine ' 0x4090409
+OK  keepru 'ghbdtn vbh ' 'привет мир ' 'привет мир ' 0x4190419
+OK  undo 'ghbdtn ^' 'ghbdtn ' 'ghbdtn ' 0x4090409
+OK  learned 'ghbdtn ' 'ghbdtn ' 'ghbdtn ' 0x4090409
+OK  manual 'abc^' 'фис' 'фис' 0x4190419
+OK  manual2 'abc^^' 'abc' 'abc' 0x4090409
+OK  case 'GHbdtn ' 'Привет ' 'Привет ' 0x4190419
+OK  typo 'cltcm ' 'здесь ' 'здесь ' 0x4190419
+OK  bs 'hello <<' 'hell' 'hell' 0x4090409
+BAD retype 'ujhjl <<<<<<' 'рудд' '' 0x4190419
+retype 'руддгород '
+OK  fast 'ntrcn gjitk ,scnhj b ,tp jib,jr ' 'текст пошел быстро и без ошибок ' 'текст пошел быстро и без ошибок ' 0x4190419
+OK  mix 'ntrcn windows lkz google ' 'текст windows для google ' 'текст windows для google ' 0x4090409
+OK  digits 'abc123 C3PO qwe1 ' 'abc123 C3PO qwe1 ' 'abc123 C3PO qwe1 ' 0x4090409
+layout exit 0 0.0
+== selection
+sys [13924352, 16777215, 13395456] [16777215, 7696235, 9932938]
+selection exit 0 0.0
+after [13924352, 16777215, 13395456]
+== old
+taskbar-old exit 0 0.4
+== new
+taskbar exit 0 0.3
+== menus
+start exit 0 0.3
+notif exit 0 1.4
+== folder
+explorer exit 0 0.3
+['notepad 1744', '']
+
+== cat
+['Cat Cursor 1036', 'Cat Cursor 6576', '']
+None
+cat exit 0 1.1
+left ['']
+['app', 'launcher.ini', 'settings']
+again None ['Cat Cursor 7664', 'Cat Cursor 8772', '']
+after kill ['']
+== filee
+['Filee 1996', '']
+None
+filee exit 0 0.7
+left ['']
+['app', 'launcher.ini']
+again None ['Filee 1260', '']
+after kill ['']
+
