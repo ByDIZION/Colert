@@ -1,0 +1,26 @@
+== paper
+    3 с
+== setup1
+en 197182
+SUCCESS: The process "Colert-Setup.exe" with PID 3452 has been terminated.
+SUCCESS: The process "Colert-Setup.tmp" with PID 9632 has been terminated.
+    11 с
+== setup2
+установлен программа ['Colert-Setup.exe', 'LICENSE.txt', 'colert.exe', 'unins000.dat', 'unins000.exe'] | дом 14 | автозапуск "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --background | версия 0.5.0 "C:\Users\runneradmin\AppData\Local\Programs\Colert\unins000.exe" /SILENT | стол ['Colert.lnk', 'desktop.ini'] | пуск ['Colert.lnk']
+    26 с
+== glow
+стилер 786654
+    6 с
+== ru
+    30 с
+== en
+    48 с
+== minibin
+корзина 0
+    13 с
+== ask
+"C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --leave
+переустановлен программа ['Colert-Setup.exe', 'LICENSE.txt', 'colert.exe', 'unins000.dat', 'unins000.exe'] | дом 14 | автозапуск "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --background | версия 0.5.0 "C:\Users\runneradmin\AppData\Local\Programs\Colert\unins000.exe" /SILENT | стол ['Colert.lnk', 'desktop.ini'] | пуск ['Colert.lnk']
+процессы 6 окно 655940 стилер 262766
+    40 с
+
