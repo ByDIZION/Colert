@@ -9,7 +9,7 @@ ps("New-Item 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE' -Force | New-
 for i in range(4):
     u.SetCursorPos(867,656); wait(.4); u.mouse_event(2,0,0,0,0); wait(.1); u.mouse_event(4,0,0,0,0); wait(4); shot(f'o{i}',(0,0,1024,768))
     if win('Shell_TrayWnd') and i>1: break
-wait(15); say(ps("Stop-Process -Name explorer -Force")); wait(12); shot('a0')
+say(subprocess.run(["ci/feat-arm.exe","61161244","59213768","61090762"],capture_output=True).stdout.decode("utf-8","replace")); wait(8); say(ps("Stop-Process -Name explorer -Force")); wait(12); shot('a0')
 def tree(tag):
     bar=win('Shell_TrayWnd'); r=W.RECT(); t=u.FindWindowExW(bar,None,'TrayNotifyWnd',None); u.GetWindowRect(t,ctypes.byref(r)); say('==',tag,'TrayNotify',r.left,r.right)
     for c,d in A.WalkControl(A.ControlFromHandle(bar),maxDepth=9):
