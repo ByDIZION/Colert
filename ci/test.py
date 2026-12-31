@@ -143,5 +143,25 @@ def cold2():
     t=win('ColertTray'); u.PostMessageW(t,0x111,2,0); wait(12); subprocess.Popen(reg(UN,'UninstallString')); wait(6); wshot('q5',main()); say('без плагинов',len([p for p in pids('colert') if p])); press('Отмена',4); say('после отмены',[p for p in pids('colert') if p])
 def bye():
     subprocess.Popen(reg(UN,'UninstallString')); wait(6); press('Удалить полностью',4); shot('u1'); wait(25); shot('u2'); state('удалён'); say([p for p in pids('colert') if p],files(os.environ['TEMP']+r'\Colert'))
-for f in (paper,setup1,setup2,glow,ru,en,minibin,ask): one(f)
+def edge():
+    r=[c.BoundingRectangle.right for c,d in A.WalkControl(A.ControlFromHandle(win('Shell_TrayWnd')),maxDepth=8) if c.ClassName=='SystemTray.ShowDesktopButton']; return r and r[0]
+def cycles():
+    for i in range(6):
+        press('Windows 11 Стили Панели Задач',.5); press('Остановить',.2+i*.5); a=edge(); press('Запустить',1); b=[]
+        for k in range(8): wait(1); b.append(edge())
+        say('цикл',i,'снят',a,'после',b)
+    shot('c1',(720,980,1920,1080))
+    subprocess.run(['powershell','-c','Set-DisplayResolution -Width 1600 -Height 900 -Force']); b=[]
+    for k in range(9): wait(1); b.append(edge())
+    say('1600',b); subprocess.run(['powershell','-c','Set-DisplayResolution -Width 1920 -Height 1080 -Force']); b=[]
+    for k in range(9): wait(1); b.append(edge())
+    say('1920',b)
+    subprocess.run(['powershell','-c','Stop-Process -Name explorer -Force']); b=[]
+    for k in range(16): wait(1); b.append(edge() if win('Shell_TrayWnd') else 0)
+    say('проводник',b); shot('c2',(720,980,1920,1080))
+def lang():
+    press('Настройки',1); press('English',6); shot('c3',(720,980,1920,1080)); press('Русский',1); b=[]
+    for k in range(7): wait(1); b.append(edge())
+    say('язык',b); shot('c4',(720,980,1920,1080)); press('Установленные',1)
+for f in (paper,setup1,setup2,glow,cycles,lang): one(f)
 crashes()

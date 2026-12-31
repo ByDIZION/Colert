@@ -110,6 +110,8 @@ const
   White = $EAEEED;
   Gray = $ACA59D;
   Ink = $05141D;
+  Amber = $3CA6F4;
+  Raised = $37302A;
 
 var
   MainPage: TWizardPage;
@@ -198,6 +200,14 @@ begin
   Text.Top := Box.Top + (Box.Height - Text.Height) div 2;
   Box.Caption := Caption;
   Text.BringToFront;
+end;
+
+{ Фон у надписи того же цвета, что и кнопка: прозрачной стиль сделал бы её под цвет окна. }
+procedure OnButton(Text: TNewStaticText; Color: Integer);
+begin
+  Text.StyleElements := [];
+  Text.ParentColor := False;
+  Text.Color := Color;
 end;
 
 procedure ShowChoice(Box: TBitmapButton; Checked: Boolean);
@@ -313,6 +323,7 @@ begin
   Button(MainButton, 'button.png', '', 38, 322, 200, 44, @MainClick);
   MainText := TNewStaticText.Create(WizardForm);
   Words(MainText, '', 0, 0, 11, Ink, True);
+  OnButton(MainText, Amber);
   MainText.OnClick := @MainClick;
   MainText.Cursor := crHand;
   Go := CustomMessage('Install');
@@ -324,6 +335,7 @@ begin
   OtherButton.Visible := False;
   OtherText := TNewStaticText.Create(WizardForm);
   Words(OtherText, '', 0, 0, 11, White, False);
+  OnButton(OtherText, Raised);
   OtherText.OnClick := @OtherClick;
   OtherText.Cursor := crHand;
   Center(OtherText, OtherButton, CustomMessage('Close'));
@@ -359,6 +371,8 @@ begin
     { Enter запускает Colert, как и большая кнопка. }
     Launch := True;
   end;
+  if not WizardSilent then
+    WizardForm.ActiveControl := WizardForm.NextButton;
 end;
 
 procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
