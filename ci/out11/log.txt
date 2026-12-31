@@ -1,0 +1,6 @@
+Windows 10 Enterprise 25H2 26200.10251
+
+== до TrayNotify 0 0
+окно 393838
+== сияние TrayNotify 0 0
+taskbar exit 0 0.0
