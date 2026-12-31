@@ -109,5 +109,14 @@ def leave():
     subprocess.Popen([APP+r'\colert.exe']); wait(8); press('Настройки'); w=main(); 
     u.SetCursorPos(1100,600); u.mouse_event(0x800,0,0,ctypes.c_uint(-1200),0); wait(1); press('Удалить Colert',2); shot('u1'); press('Удалить',3); shot('u2'); wait(35); shot('u3')
     state('после удаления'); say('процессы',pids('colert'),'временные',files(os.environ['TEMP']+r'\Colert')); tray('конец')
-for f in (paper,setup,glow,battery,inside,resize,shortcut,cold,cat,over,leave): one(f)
-crashes()
+def quiet():
+    p=subprocess.run(['target/setup/Colert-Setup.exe','/VERYSILENT','/LANG=ru']); say(p.returncode); state('тихо')
+def russian():
+    subprocess.Popen([APP+r'\colert.exe','--open','cat-cursor']); wait(25)
+    mouse(1318,190-0,2); shot('m1')
+    w=u.FindWindowW(None,'Cat Cursor'); say(w)
+    for root_ in (A.GetRootControl(),):
+        for c,d in A.WalkControl(root_,maxDepth=9):
+            if 'Русский' in (c.Name or ''): q=c.BoundingRectangle; say(c.ControlTypeName,c.Name,q.left,q.top); mouse((q.left+q.right)//2,(q.top+q.bottom)//2,3); break
+    shot('m2'); key(ESC); mouse(1390,1310//2,1); shot('m3')
+for f in (paper,quiet,russian): one(f)
