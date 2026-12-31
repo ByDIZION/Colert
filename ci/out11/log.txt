@@ -1,0 +1,37 @@
+== paper
+    3 с
+== setup1
+en 197198
+    11 с
+== setup2
+установлен программа ['Colert-Setup.exe', 'LICENSE.txt', 'colert.exe', 'unins000.dat', 'unins000.exe'] | дом 14 | автозапуск "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --background | версия 0.5.0 "C:\Users\runneradmin\AppData\Local\Programs\Colert\unins000.exe" /SILENT | стол ['Colert.lnk', 'desktop.ini'] | пуск ['Colert.lnk']
+    26 с
+== glow
+стилер 327990
+    6 с
+== hidden
+до TrayNotify 1674 1920 | ToggleButton#StartButton:716..761 NormalButton#SystemTrayIcon:1434..1466 NormalButton#SystemTrayIcon:1466..1510 AccentButton#SystemTrayIcon:1510..1538 OmniButtonRight#SystemTrayIcon:1538..1566 OmniButtonLeft#SystemTrayIcon:1566..1640 OmniButtonRight#SystemTrayIcon:1640..1668 ShowDesktopButton#SystemTrayIcon:1668..1680 | свои []
+мост скрыт TrayNotify 1674 1920 |  | свои []
+    11 с
+== ru
+    30 с
+== en
+нет кнопки Back
+    50 с
+== minibin
+корзина 0
+    15 с
+== ask
+"C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --leave
+переустановлен программа ['Colert-Setup.exe', 'LICENSE.txt', 'colert.exe', 'unins000.dat', 'unins000.exe'] | дом 14 | автозапуск "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --background | версия 0.5.0 "C:\Users\runneradmin\AppData\Local\Programs\Colert\unins000.exe" /SILENT | стол ['Colert.lnk', 'desktop.ini'] | пуск ['Colert.lnk']
+процессы 6 окно 655958 стилер 524888
+    40 с
+== cold2
+без плагинов 1
+после отмены []
+    24 с
+== bye
+удалён программа None | дом None | автозапуск None | версия None None | стол ['desktop.ini'] | пуск []
+[] None
+    36 с
+
