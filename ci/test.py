@@ -99,7 +99,13 @@ def setup():
     e=L+r'\Programs\Colert\colert.exe'; u.keybd_event(0x5B,0,0,0); u.keybd_event(0x5B,0,2,0); wait(3); shot('c-start'); key(ESC)
     t=time.time(); say('удаление',subprocess.run([e,'--uninstall','--quiet']).returncode,round(time.time()-t,1)); wait(8)
     say('осталось',[os.path.exists(x) for x in spots],subprocess.run(['reg','query',R],capture_output=True,text=True).returncode,pids('colert')); shot('c-gone')
-one(paper); one(app); one(setup); 
-u.ShowWindow(u.FindWindowW(None,'Colert'),0)
-for f in (layout,selection,old,new,menus,folder,cat,filee): one(f)
+def shots():
+    k=winreg.CreateKey(winreg.HKEY_CURRENT_USER,r'Control Panel\Colors')
+    p=run('selection'); wait(3); h=win('ColertSelectionColors'); shot('s1'); click(h,75,320,1); shot('s-amber'); u.ShowWindow(h,0)
+    u.SystemParametersInfoW(20,0,None,3); import tkinter as tk
+    subprocess.Popen('notepad ci\\demo.txt'); wait(4); key(0x11,0x41); wait(1); shot('s-text'); subprocess.run(['taskkill','/F','/IM','notepad.exe'],capture_output=True); wait(1)
+    d=u.FindWindowW('Progman',None); u.ShowWindow(u.GetForegroundWindow(),6); key(0x5B,0x44); wait(2); drag((300,250),(900,700)); shot('s-desk'); u.mouse_event(4,0,0,0,0); key(0x5B,0x44); stop(p,'selection')
+    q=run('layout'); wait(3); shot('l1'); stop(q,'layout')
+open('ci/demo.txt','w',encoding='utf-8').write('Выделенный текст в вашем цвете.\n'*5)
+for f in (paper,menus,shots): one(f)
 crashes()
