@@ -107,5 +107,8 @@ def shots():
     d=u.FindWindowW('Progman',None); u.ShowWindow(u.GetForegroundWindow(),6); key(0x5B,0x44); wait(2); drag((300,250),(900,700)); shot('s-desk'); u.mouse_event(4,0,0,0,0); key(0x5B,0x44); stop(p,'selection')
     q=run('layout'); wait(3); shot('l1'); stop(q,'layout')
 open('ci/demo.txt','w',encoding='utf-8').write('Выделенный текст в вашем цвете.\n'*5)
-for f in (paper,menus,shots): one(f)
+def diag():
+    for n in ('d0','d1','d2','d3'):
+        s=run(n); wait(9); hs=win('ColertStartMenuStyler'); click(hs,*GLOW); u.ShowWindow(hs,0); key(LWIN); wait(4); shot('x-'+n,(630,290,1290,1030)); key(ESC); wait(1); stop(s,n); wait(3)
+for f in (paper,diag): one(f)
 crashes()
