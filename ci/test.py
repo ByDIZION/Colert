@@ -163,5 +163,8 @@ def lang():
     press('Настройки',1); press('English',6); shot('c3',(720,980,1920,1080)); press('Русский',1); b=[]
     for k in range(7): wait(1); b.append(edge())
     say('язык',b); shot('c4',(720,980,1920,1080)); press('Установленные',1)
-for f in (paper,setup1,setup2,glow,cycles,lang): one(f)
+def bars():
+    u.ShowWindow(main(),6); wait(3); shot('bar')
+    u.ShowWindow(main(),9); wait(2)
+for f in (paper,setup2,glow,bars,ru,en,resize,shortcut,ask,cold2,bye): one(f)
 crashes()

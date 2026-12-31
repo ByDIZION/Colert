@@ -179,6 +179,7 @@ std::atomic<long> g_objects = 0;
 std::mutex g_lock;
 std::map<InstanceHandle, Element> g_tree;
 std::vector<Rule> g_rules;
+std::atomic<bool> g_shifted = false;  // Center подвинул элемент: надо измерить ещё раз
 std::atomic<bool> g_force = false;  // выставить значения заново, даже если мы их уже ставили
 std::map<std::wstring, Condition> g_conditions;
 HANDLE g_link[kLinks];
@@ -856,8 +857,9 @@ void Center(InstanceHandle handle, std::map<std::wstring, std::wstring>& wanted,
             const double d = across ? its.right - mine.right : its.middle - mine.middle;
             return std::abs(d) < (across ? 1200 : 16) ? static_cast<int>(std::lround(d)) : 0;
         };
-        x += difference(edge, true);
-        y += difference(middle, false);
+        const int dx = difference(edge, true), dy = difference(middle, false);
+        if (dx || dy) g_shifted = true;
+        x += dx, y += dy;
     }
     if (x || y) wanted[L"RenderTransform"] = L"<TranslateTransform X=\"" + std::to_wstring(x) + L"\" Y=\"" + std::to_wstring(y) + L"\"/>";
 }
@@ -1283,12 +1285,17 @@ DWORD WINAPI Main(void*) {
     SetEvent(g_link[kReady]);
     HANDLE events[] = { g_link[kStop], g_link[kOwner], g_link[kApply] };  // если настройщик пропал, тоже возвращаем всё как было
     // Через секунду после смены стиля выставляем всё ещё раз: Windows могла по-своему расставить то, что изменило размер.
+    // Если при этом пришлось что-то двигать, панель могла ещё перестраиваться, поэтому проверяем снова, пока не сойдётся.
     bool settle = true;
+    int checks = 0;
     for (;;) {
         const DWORD what = WaitForMultipleObjects(3, events, FALSE, settle ? 1000 : INFINITE);
         if (what != WAIT_OBJECT_0 + 2 && what != WAIT_TIMEOUT) break;
-        settle = what != WAIT_TIMEOUT;
-        Apply(watcher, style(), !settle);
+        const bool fresh = what != WAIT_TIMEOUT;
+        if (fresh) checks = 0;
+        g_shifted = false;
+        Apply(watcher, style(), !fresh);
+        settle = fresh || (g_shifted && ++checks < 8);
     }
     Apply(watcher, L"");
     g_service->UnadviseVisualTreeChange(watcher);
