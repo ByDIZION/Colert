@@ -371,7 +371,8 @@ begin
     { Enter запускает Colert, как и большая кнопка. }
     Launch := True;
   end;
-  if not WizardSilent then
+  { Enter нажимает обычную кнопку за краем окна, а рамки фокуса на нарисованной не видно. }
+  if (Main or Done) and not WizardSilent and WizardForm.NextButton.CanFocus then
     WizardForm.ActiveControl := WizardForm.NextButton;
 end;
 
