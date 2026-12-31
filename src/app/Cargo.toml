@@ -15,20 +15,21 @@ check-windows = []
 [dependencies]
 colert-core = { path = "../core" }
 semver = "1"
-eframe = { version = "0.33", default-features = false, features = ["accesskit", "default_fonts", "glow", "x11", "wayland"] }
+bytemuck = "1"
+egui = { version = "0.33", default-features = false, features = ["accesskit", "default_fonts"] }
+egui-winit = { version = "0.33", default-features = false, features = ["accesskit", "clipboard", "links", "wayland", "x11"] }
+# Рисует интерфейс процессором, см. window.rs.
+egui_software_backend = { version = "0.0.2", default-features = false, features = ["std"] }
+softbuffer = "0.4"
+winit = "0.30"
 egui_extras = { version = "0.33", default-features = false }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 open = "5"
 rfd = "0.15"
 windows-sys = { version = "0.60", features = [
-    "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_Registry",
+    "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Registry",
     "Win32_System_Threading", "Win32_Security", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
 ] }
-
-# На Windows рисуем через DirectX 12: OpenGL нет в виртуальных машинах и на базовом видеодрайвере.
-[target.'cfg(windows)'.dependencies]
-eframe = { version = "0.33", default-features = false, features = ["wgpu"] }
-wgpu = { version = "27", default-features = false, features = ["dx12", "wgsl", "std"] }
 
 [build-dependencies]
 winresource = "0.1"

@@ -7,12 +7,14 @@ mod host;
 mod i18n;
 mod photos;
 mod rich;
+#[cfg(windows)]
+mod setup;
 mod theme;
 mod ui;
 #[cfg(win)]
 mod win;
+mod window;
 
-use eframe::egui;
 use host::Host;
 use std::sync::Arc;
 
@@ -36,6 +38,12 @@ fn main() {
     }
     if let Ok(exe) = std::env::current_exe() {
         colert_core::update::sweep(&exe);
+    }
+    #[cfg(windows)]
+    if args.get(1).is_some_and(|a| a == setup::FLAG) {
+        let home = host::home_dir();
+        i18n::set(&home.as_ref().map(|h| colert_core::store::language(h)).unwrap_or_default());
+        std::process::exit(home.map_or(2, |home| setup::uninstall(&home, &args)));
     }
     let background = std::env::args().any(|a| a == "--background");
 
@@ -61,6 +69,12 @@ fn main() {
         usual(info);
     }));
     host.start_enabled();
+    #[cfg(windows)]
+    setup::refresh();
+    let mut screen = match window::Screen::new() {
+        Ok(screen) => screen,
+        Err(e) => return fail(&format!("Не удалось открыть окно: {e}")),
+    };
     // Запоминаем путь сейчас: после обновления система может вернуть имя прежнего, переименованного файла.
     let exe = std::env::current_exe().unwrap_or_default();
 
@@ -68,6 +82,7 @@ fn main() {
     {
         let (tx, rx) = std::sync::mpsc::channel();
         let tray_host = host.clone();
+        let main = win::thread_id();
         win::start_tray(move |event| {
             match event {
                 win::TrayEvent::Open if tray_host.window_open() => win::focus_window(TITLE),
@@ -77,32 +92,36 @@ fn main() {
                     }
                     tray_host.request_quit();
                     let _ = tx.send(event);
+                    win::wake(main);
                 }
-                win::TrayEvent::Open => drop(tx.send(event)),
+                win::TrayEvent::Open => {
+                    let _ = tx.send(event);
+                    win::wake(main);
+                }
             }
         });
         // Закрытое окно выгружается целиком. Моды и трей продолжают работать.
         let mut show = !background;
         while !host.quitting() {
             if show {
-                run_window(&host);
+                run_window(&mut screen, &host);
                 // Щелчки, пришедшие, пока окно было открыто, уже не нужны.
                 while rx.try_recv().is_ok() {}
                 if host.quitting() {
                     break;
                 }
             }
-            show = rx.recv() == Ok(win::TrayEvent::Open);
+            show = win::wait(&rx) == Some(win::TrayEvent::Open);
         }
     }
     #[cfg(not(win))]
     if !background {
-        run_window(&host);
+        run_window(&mut screen, &host);
     }
 
     host.supervisor.stop_all();
     if host.restarting() {
-        let _ = std::process::Command::new(exe).arg(UPDATED_FLAG).arg(std::process::id().to_string()).spawn();
+        let _ = std::process::Command::new(host.restart_path().unwrap_or(exe)).arg(UPDATED_FLAG).arg(std::process::id().to_string()).spawn();
     }
 }
 
@@ -119,37 +138,22 @@ fn run_mod(dll: &std::path::Path) -> i32 {
     0
 }
 
-fn run_window(host: &Arc<Host>) {
-    #[cfg(windows)]
-    let result = open_window(host, eframe::Renderer::Wgpu).or_else(|first| {
-        // Очень старая видеокарта без DirectX 12: остаётся OpenGL.
-        open_window(host, eframe::Renderer::Glow).map_err(|second| format!("{first}; {second}"))
-    });
-    #[cfg(not(windows))]
-    let result = open_window(host, eframe::Renderer::Glow);
+fn run_window(screen: &mut window::Screen, host: &Arc<Host>) {
+    let icon = image::load_from_memory(include_bytes!("../assets/colert.png")).map(|i| i.into_rgba8()).ok();
+    let mut look = egui::ViewportBuilder::default()
+        .with_title(TITLE)
+        .with_inner_size([1180.0, 720.0])
+        // Меньше нельзя: рядом должны помещаться меню, список, текст и миниатюры постоянного размера.
+        .with_min_inner_size([1100.0, 620.0])
+        .with_drag_and_drop(true);
+    if let Some(icon) = icon {
+        look = look.with_icon(egui::IconData { width: icon.width(), height: icon.height(), rgba: icon.into_raw() });
+    }
+    let result = screen.show(look, |ctx| ui::App::new(ctx, host.clone()));
+    host.set_window(None);
     if let Err(e) = result {
         fail(&format!("Не удалось открыть окно: {e}"));
     }
-}
-
-fn open_window(host: &Arc<Host>, renderer: eframe::Renderer) -> Result<(), String> {
-    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/colert.png")).unwrap_or_default();
-    let options = eframe::NativeOptions {
-        renderer,
-        viewport: egui::ViewportBuilder::default()
-            .with_title(TITLE)
-            .with_icon(icon)
-            .with_inner_size([1180.0, 720.0])
-            // Меньше нельзя: рядом должны помещаться меню, список, текст и миниатюры постоянного размера.
-            .with_min_inner_size([1100.0, 620.0])
-            .with_drag_and_drop(true),
-        centered: true,
-        ..Default::default()
-    };
-    let for_app = host.clone();
-    let result = eframe::run_native(TITLE, options, Box::new(move |cc| Ok(Box::new(ui::App::new(cc, for_app)))));
-    host.set_window(None);
-    result.map_err(|e| e.to_string())
 }
 
 fn fail(text: &str) {

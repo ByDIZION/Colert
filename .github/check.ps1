@@ -31,10 +31,12 @@ public static void Click(IntPtr h,int x,int y){var p=new P{x=x,y=y};ClientToScre
 Add-Type -AssemblyName System.Windows.Forms
 Set-DisplayResolution -Width 1920 -Height 1080 -Force; Start-Sleep 3
 $env:COLERT_HOME = "$env:RUNNER_TEMP\colert-home"
+New-Item -ItemType Directory -Force $env:COLERT_HOME | Out-Null
+Set-Content "$env:COLERT_HOME\settings.json" '{"install_offered":true}'  # иначе окно закроет вопрос об установке
 $app = Start-Process $exe -PassThru
 Start-Sleep 12
 $w = [Ui]::FindWindow([NullString]::Value, "Colert"); [Ui]::SetForegroundWindow($w) | Out-Null
-[Ui]::Click($w, 90, 248); [Ui]::Click($w, 420, 195); [System.Windows.Forms.SendKeys]::SendWait("my-test{ENTER}")
+[Ui]::Click($w, 90, 248); [Ui]::Click($w, 420, 203); [System.Windows.Forms.SendKeys]::SendWait("my-test{ENTER}")
 Start-Sleep 25
 $made = Test-Path "$env:COLERT_HOME\drafts\my-test.cpp"
 $text = "Мастерская: файл создан $made, Colert работает $(-not $app.HasExited)"
@@ -43,7 +45,8 @@ Say $(if ($made -and -not $app.HasExited) { "notice" } else { "warning" }) $text
 
 # Ставим и запускаем утилиту: она скачивает движок и работает с adb, и антивирусы к этому внимательны.
 [Ui]::SetForegroundWindow($w) | Out-Null; [Ui]::Click($w, 90, 204)
-function Press-First($done) { foreach ($y in 272, 300, 328) { [Ui]::Click($w, 560, $y); Start-Sleep 4; if (Test-Path $done) { return } } }
+[Ui]::Click($w, 285, 43); [System.Windows.Forms.SendKeys]::SendWait("android"); Start-Sleep 1
+function Press-First($done) { foreach ($y in 280, 308, 336) { [Ui]::Click($w, 560, $y); Start-Sleep 4; if (Test-Path $done) { return } } }
 $id = "android-screen"; $dll = "$env:COLERT_HOME\installed\$id\main.dll"
 Press-First "$env:COLERT_HOME\staging\$id.new"
 for ($i = 0; $i -lt 60 -and -not (Test-Path $dll); $i++) { Start-Sleep 10 }

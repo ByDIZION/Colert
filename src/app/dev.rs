@@ -8,7 +8,7 @@ use colert_core::source::{Kind, Mod};
 use colert_core::store::Source;
 use colert_core::supervisor::Status;
 use colert_core::Error;
-use eframe::egui::{self, Align, Layout, Margin, RichText, Stroke};
+use egui::{self, Align, Layout, Margin, RichText, Stroke};
 use std::io::{Read, Seek, SeekFrom};
 use std::time::{Duration, Instant};
 

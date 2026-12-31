@@ -2,6 +2,7 @@
 
 use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 pub const MAX_SOURCE: u64 = 20 << 20;
@@ -49,6 +50,33 @@ impl Kind {
     }
 }
 
+/// Тексты, которые видит пользователь. В переводе пустое поле значит «как в оригинале».
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Words {
+    pub name: String,
+    pub summary: String,
+    pub description: String,
+    pub changes: String,
+}
+
+/// Переводы по языкам: `en`, `ru`. Автор пишет их в комментариях `/*colert-en ... */` сразу после паспорта.
+pub type Translations = BTreeMap<String, Words>;
+
+impl Words {
+    /// Перевод на `lang`, а если его нет, оригинал.
+    pub(crate) fn pick(original: Words, translations: &Translations, lang: &str) -> Words {
+        let Some(t) = translations.get(lang) else { return original };
+        let or = |a: &String, b: String| if a.trim().is_empty() { b } else { a.clone() };
+        Words {
+            name: or(&t.name, original.name),
+            summary: or(&t.summary, original.summary),
+            description: or(&t.description, original.description),
+            changes: or(&t.changes, original.changes),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Header {
@@ -79,6 +107,8 @@ pub struct Header {
     /// История версий, формат в модуле `changes`.
     #[serde(default)]
     pub changes: String,
+    #[serde(skip)]
+    pub translations: Translations,
 }
 
 /// Прочитанный исходник. Устанавливаем ровно тот текст, который видел пользователь.
@@ -106,12 +136,42 @@ impl Mod {
 }
 
 impl Header {
+    pub fn words(&self, lang: &str) -> Words {
+        let original = Words {
+            name: self.name.clone(),
+            summary: self.summary.clone(),
+            description: self.description.clone(),
+            changes: self.changes.clone(),
+        };
+        Words::pick(original, &self.translations, lang)
+    }
+
+    /// Переводы лежат отдельно от паспорта, поэтому прежние версии Colert их просто не замечают.
+    fn read_translations(mut rest: &str) -> Result<Translations> {
+        let mut all = Translations::new();
+        while let Some(block) = rest.trim_start().strip_prefix("/*colert-") {
+            let (body, after) = block.split_once("*/").context("Перевод /*colert-... не закрыт")?;
+            let lang = body.get(..2).filter(|l| l.bytes().all(|b| b.is_ascii_lowercase()));
+            let lang = lang.context("После /*colert- нужен язык из двух букв, например en")?;
+            let mut words: Words = toml::from_str(&body[2..]).map_err(|e| anyhow::anyhow!("Ошибка в переводе. {}", e.message()))?;
+            words.description = words.description.trim().to_owned();
+            for (field, value, max) in [("name", &words.name, 60), ("summary", &words.summary, 200)] {
+                ensure!(value.chars().count() <= max, "Поле {field} длиннее {max} символов");
+                ensure!(!value.chars().any(char::is_control), "В поле {field} есть управляющие символы");
+            }
+            all.insert(lang.to_owned(), words);
+            rest = after;
+        }
+        Ok(all)
+    }
+
     pub fn parse(text: &str) -> Result<Self> {
         let body = text.trim_start_matches('\u{feff}').trim_start().strip_prefix("/*colert");
-        let Some((passport, _)) = body.and_then(|b| b.split_once("*/")) else {
+        let Some((passport, rest)) = body.and_then(|b| b.split_once("*/")) else {
             bail!("Это не файл Colert: в начале нет паспорта /*colert ... */");
         };
         let mut h: Header = toml::from_str(passport).map_err(|e| anyhow::anyhow!("Ошибка в паспорте. {}", e.message()))?;
+        h.translations = Self::read_translations(rest)?;
         h.description = h.description.trim().to_owned();
         ensure!(valid_id(&h.id), "Недопустимый id {:?}. Можно a-z, 0-9 и дефис, от 2 до 64 символов", h.id);
         for (field, value, max) in
