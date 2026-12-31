@@ -1,0 +1,22 @@
+Windows 10 Enterprise 25H2 26200.10251
+
+ USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME
+>runneradmin           console             2  Active      none   12/31/2026 3:31 AM
+
+Name        Id SessionId
+----        -- ---------
+dwm       5436         2
+explorer  7648         2
+ShellHost 7732         2
+sihost    5512         2
+
+
+
+2
+runnervm6bgbx\runneradmin
+explorer.exe
+
+== до TrayNotify 0 0
+окно 66308
+== сияние TrayNotify 0 0
+taskbar exit 0 0.0
