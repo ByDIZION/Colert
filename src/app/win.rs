@@ -6,15 +6,18 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::OnceLock;
 use windows_sys::core::PCWSTR;
 use windows_sys::Win32::Foundation::*;
+use windows_sys::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
 use windows_sys::Win32::System::Registry::*;
 use windows_sys::Win32::System::Threading::{CreateMutexW, GetCurrentThreadId, OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
 use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum TrayEvent {
     Open,
+    /// Ярлык утилиты на рабочем столе.
+    Launch(String),
     Quit,
 }
 
@@ -23,6 +26,8 @@ const WM_SHOW: u32 = WM_APP + 2;
 const WM_LEAVE: u32 = WM_APP + 3;
 const CMD_OPEN: usize = 1;
 const CMD_QUIT: usize = 2;
+/// Метка в WM_COPYDATA: внутри id утилиты.
+const LAUNCH: usize = 0xC01E;
 const TRAY_CLASS: &str = "ColertTray";
 
 static HANDLER: OnceLock<Box<dyn Fn(TrayEvent) + Send + Sync>> = OnceLock::new();
@@ -32,21 +37,35 @@ pub fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }
 
-/// Возвращает false, если Colert уже работает. Тогда просит его показать окно.
-pub fn claim_single_instance(show_other: bool) -> bool {
+/// Возвращает false, если Colert уже работает. Тогда передаёт ему просьбу.
+pub fn claim_single_instance(ask: Option<TrayEvent>) -> bool {
     unsafe {
         // Дескриптор живёт до конца процесса.
         CreateMutexW(null(), 0, wide("Local\\Colert").as_ptr());
         if GetLastError() != ERROR_ALREADY_EXISTS {
             return true;
         }
-        if show_other {
-            let window = FindWindowW(wide(TRAY_CLASS).as_ptr(), null());
+        if let Some(ask) = ask {
+            // Окно в трее появляется через миг после запуска.
+            let mut window = null_mut();
+            for _ in 0..50 {
+                window = FindWindowW(wide(TRAY_CLASS).as_ptr(), null());
+                if !window.is_null() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
             if !window.is_null() {
                 let mut pid = 0;
                 GetWindowThreadProcessId(window, &mut pid);
                 AllowSetForegroundWindow(pid);
-                PostMessageW(window, WM_SHOW, 0, 0);
+                match ask {
+                    TrayEvent::Launch(id) => {
+                        let data = COPYDATASTRUCT { dwData: LAUNCH, cbData: id.len() as u32, lpData: id.as_ptr() as *mut _ };
+                        SendMessageTimeoutW(window, WM_COPYDATA, 0, &raw const data as LPARAM, SMTO_ABORTIFHUNG, 5000, null_mut());
+                    }
+                    _ => drop(PostMessageW(window, WM_SHOW, 0, 0)),
+                }
             }
         }
         false
@@ -214,6 +233,15 @@ unsafe extern "system" fn tray_proc(window: HWND, message: u32, w: WPARAM, l: LP
             _ => {}
         },
         WM_SHOW => send(TrayEvent::Open),
+        WM_COPYDATA => {
+            let data = &*(l as *const COPYDATASTRUCT);
+            if data.dwData != LAUNCH || data.cbData > 200 || data.lpData.is_null() {
+                return 0;
+            }
+            let id = std::slice::from_raw_parts(data.lpData.cast::<u8>(), data.cbData as usize);
+            send(TrayEvent::Launch(String::from_utf8_lossy(id).into_owned()));
+            return 1;
+        }
         WM_LEAVE => {
             Shell_NotifyIconW(NIM_DELETE, &icon_data(window));
             send(TrayEvent::Quit);
@@ -232,6 +260,19 @@ unsafe extern "system" fn tray_proc(window: HWND, message: u32, w: WPARAM, l: LP
     0
 }
 
+/// Ждёт, пока плагин заберёт свои настройки из окна: вместе с окном Windows стёрла бы и их.
+pub fn wait_undocked(window: isize) {
+    let (class, end) = (wide(crate::dock::CLASS), std::time::Instant::now() + std::time::Duration::from_secs(2));
+    unsafe {
+        while !FindWindowExW(window as HWND, null_mut(), class.as_ptr(), null()).is_null() && std::time::Instant::now() < end {
+            // Плагин в это время обращается к нашему окну, и ему надо отвечать.
+            let mut message: MSG = std::mem::zeroed();
+            PeekMessageW(&mut message, null_mut(), 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+}
+
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
 pub fn autostart() -> bool {
@@ -246,10 +287,6 @@ pub fn autostart() -> bool {
 pub fn set_autostart(on: bool) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     write_autostart(on.then_some(&exe))
-}
-
-pub fn set_autostart_for(exe: &std::path::Path) -> Result<(), String> {
-    write_autostart(Some(exe))
 }
 
 fn write_autostart(exe: Option<&std::path::Path>) -> Result<(), String> {
@@ -276,7 +313,7 @@ fn write_autostart(exe: Option<&std::path::Path>) -> Result<(), String> {
 /// Процесс мода: загружает его библиотеку и ждёт команды остановиться.
 /// Возвращает код выхода. Ошибки пишет в stderr, оттуда они попадают в консоль Colert.
 pub fn run_mod(dll: &std::path::Path) -> i32 {
-    use std::io::Read;
+    use std::io::BufRead;
     use std::os::raw::c_int;
     let path: Vec<u16> = dll.to_string_lossy().encode_utf16().chain([0]).collect();
     unsafe {
@@ -298,12 +335,25 @@ pub fn run_mod(dll: &std::path::Path) -> i32 {
         }
         let open = find(b"ColertOpen\0").map(|f| std::mem::transmute::<_, unsafe extern "C" fn()>(f));
         // Канал закроется, когда Colert останавливает мод или завершился сам. Пока он открыт, по нему приходят просьбы.
-        let mut buffer = [0u8; 64];
-        while matches!(std::io::stdin().read(&mut buffer), Ok(n) if n > 0) {
-            if let Some(open) = open {
-                open();
+        let settings = find(b"ColertWindow\0").map(|f| std::mem::transmute::<_, unsafe extern "C" fn() -> HWND>(f));
+        for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+            let mut words = line.split(' ');
+            match (words.next(), settings) {
+                (Some("dock"), Some(settings)) => {
+                    let numbers: Vec<isize> = words.filter_map(|w| w.parse().ok()).collect();
+                    if let [host, x, y, w, h] = numbers[..] {
+                        crate::dock::place(settings(), host, [x as i32, y as i32, w as i32, h as i32]);
+                    }
+                }
+                (Some("undock"), _) => crate::dock::leave(),
+                _ => {
+                    if let Some(open) = open {
+                        open();
+                    }
+                }
             }
         }
+        crate::dock::leave();
         uninit();
     }
     0

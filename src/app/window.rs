@@ -12,6 +12,8 @@ use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy, OwnedDisplayHandle};
 use winit::platform::run_on_demand::EventLoopExtRunOnDemand;
+#[cfg(win)]
+use winit::raw_window_handle::HasWindowHandle;
 use winit::window::{Window, WindowId};
 
 /// Чаще рисовать незачем: вертикальной синхронизации здесь нет, и анимация заняла бы всё ядро.
@@ -104,6 +106,12 @@ impl<F: FnOnce(&egui::Context) -> App> Runner<F> {
         let mut input = egui_winit::State::new(self.ctx.clone(), ViewportId::ROOT, &window, Some(scale), window.theme(), None);
         input.init_accesskit(events, &window, self.proxy.clone());
         let app = make(&self.ctx);
+        #[cfg(win)]
+        if let Ok(handle) = window.window_handle() {
+            if let winit::raw_window_handle::RawWindowHandle::Win32(handle) = handle.as_raw() {
+                app.host.set_handle(handle.hwnd.get());
+            }
+        }
         let mut info = ViewportInfo::default();
         egui_winit::update_viewport_info(&mut info, &self.ctx, &window, true);
         let painter = EguiSoftwareRender::new(ColorFieldOrder::Bgra);

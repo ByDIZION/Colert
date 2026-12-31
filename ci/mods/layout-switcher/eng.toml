@@ -1,0 +1,21 @@
+name = "Auto Layout"
+summary = "Fixes words typed in the wrong keyboard layout: ghbdtn becomes привет"
+description = """
+Typed “руддщ” instead of “hello”? Press Space: the word fixes itself and the layout switches. Works for Russian and English, both ways.
+
+• Understands short words from their neighbours.
+• Double Shift or Pause undoes a fix. The undone word becomes an exception. The same keys convert the last word or the selected text.
+• Fixes HEllo, a forgotten Caps Lock and common typos. Can put the Russian “ё” if you want.
+• Stays out of terminals and code editors. Any other program can be excluded with one button.
+
+The utility sees your key presses, there is no other way to fix a word, so an antivirus may ask about it. What you type is never stored or sent, and the utility does not go online. Only the settings and the exceptions are saved.
+
+Words are not fixed on Enter by default, to keep passwords safe. It does not work in programs run as administrator. Close Punto Switcher and Caramba Switcher first.
+"""
+changes = """
+1.0.1 (31.12.2026)
+- Settings open right inside the Colert window.
+
+1.0.0 (31.12.2026)
+- First version.
+"""

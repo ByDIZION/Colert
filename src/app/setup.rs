@@ -1,107 +1,137 @@
-//! Установка и полное удаление Colert.
+//! Ярлыки и полное удаление Colert.
 //!
-//! Отдельного установщика нет: colert.exe сам переезжает в папку программ и сам за собой убирает. Права
-//! администратора не нужны, всё лежит у пользователя.
+//! Ставит программу обычный установщик (`setup/colert.iss`), он же убирает её файлы. А остановить плагины,
+//! вернуть Windows прежний вид и стереть их данные может только сам Colert.
 
 use crate::i18n::t;
 use crate::win::{self, wide};
+use colert_core::store;
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
 use std::time::Duration;
 use windows_sys::core::GUID;
-use windows_sys::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
+use windows_sys::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
 use windows_sys::Win32::System::Registry::*;
+use windows_sys::Win32::UI::Shell::{FOLDERID_Desktop, SHGetKnownFolderPath};
 
 pub const FLAG: &str = "--uninstall";
+/// Ярлык утилиты: `--open id`.
+pub const OPEN: &str = "--open";
 /// Подтверждение уже получено в самом Colert.
-pub const YES: &str = "--yes";
-/// Без единого окна, так удаляют программы winget и администраторы.
-pub const QUIET: &str = "--quiet";
-const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Colert";
+const YES: &str = "--yes";
+/// Без единого окна, так удаляет установщик.
+const QUIET: &str = "--quiet";
+/// Раздел, который создаёт Inno Setup. Номер тот же, что в `setup/colert.iss`.
+const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C0E1E27-5C1D-4B52-9C0B-C01E27D1210A}_is1";
 
-fn folder() -> Option<PathBuf> {
-    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Programs").join("Colert"))
+/// Программа удаления, которую оставил установщик. Если её нет, Colert работает прямо из файла.
+fn remover() -> Option<PathBuf> {
+    let path = std::env::current_exe().ok()?.with_file_name("unins000.exe");
+    path.exists().then_some(path)
 }
 
-fn shortcut() -> Option<PathBuf> {
-    Some(PathBuf::from(std::env::var_os("APPDATA")?).join(r"Microsoft\Windows\Start Menu\Programs\Colert.lnk"))
-}
-
-fn same(a: &Path, b: &Path) -> bool {
-    matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
-}
-
-/// Работает ли сейчас именно установленная программа.
-pub fn installed() -> bool {
-    let (Ok(exe), Some(folder)) = (std::env::current_exe(), folder()) else { return false };
-    exe.parent().is_some_and(|dir| same(dir, &folder))
-}
-
-/// Копирует программу на место и прописывает её в Windows. Возвращает путь к новой копии.
-pub fn install() -> Result<PathBuf, String> {
-    let folder = folder().ok_or("Не найдена папка пользователя")?;
-    let to = folder.join("colert.exe");
-    let from = std::env::current_exe().map_err(|e| e.to_string())?;
-    std::fs::create_dir_all(&folder).and_then(|()| std::fs::copy(&from, &to)).map_err(|e| format!("Не удалось скопировать программу: {e}"))?;
-    if let Some(link) = shortcut() {
-        create_shortcut(&link, &to)?;
+/// После обновления в списке программ Windows должна стоять новая версия, а ярлыки вести к этой программе.
+pub fn refresh(home: &Path) {
+    if remover().is_some() {
+        let value = wide(env!("CARGO_PKG_VERSION"));
+        write("DisplayVersion", REG_SZ, value.as_ptr().cast(), value.len() * 2);
     }
-    register(&to)?;
-    if win::autostart() {
-        win::set_autostart_for(&to)?;
-    }
-    Ok(to)
-}
-
-/// После обновления в списке программ Windows должна стоять новая версия.
-pub fn refresh() {
-    if installed() {
-        if let Ok(exe) = std::env::current_exe() {
-            let _ = register(&exe);
+    for (id, link) in store::peek(home).shortcuts {
+        if link.exists() {
+            let _ = save_shortcut(home, &id, &link);
         }
     }
 }
 
-fn register(exe: &Path) -> Result<(), String> {
-    let quoted = format!("\"{}\"", exe.display());
-    let folder = exe.parent().unwrap_or(exe).display().to_string();
-    for (name, value) in [
-        ("DisplayName", "Colert".to_owned()),
-        ("DisplayVersion", env!("CARGO_PKG_VERSION").to_owned()),
-        ("Publisher", "ByDIZION".to_owned()),
-        ("DisplayIcon", exe.display().to_string()),
-        ("InstallLocation", folder),
-        ("URLInfoAbout", "https://github.com/ByDIZION/Colert".to_owned()),
-        ("UninstallString", format!("{quoted} {FLAG}")),
-        ("QuietUninstallString", format!("{quoted} {FLAG} {QUIET}")),
-    ] {
-        let value = wide(&value);
-        write(name, REG_SZ, value.as_ptr().cast(), value.len() * 2)?;
-    }
-    let size = std::fs::metadata(exe).map_or(0, |m| (m.len() / 1024) as u32);
-    for (name, value) in [("NoModify", 1u32), ("NoRepair", 1), ("EstimatedSize", size)] {
-        write(name, REG_DWORD, (&raw const value).cast(), 4)?;
-    }
-    Ok(())
+/// Запускает удаление. Подтверждение уже получено.
+pub fn leave() -> std::io::Result<()> {
+    let mut command = match remover() {
+        Some(remover) => {
+            let mut command = std::process::Command::new(remover);
+            command.arg("/SILENT");
+            command
+        }
+        // Отдельная копия дождётся, пока эта всё остановит и закроется.
+        None => {
+            let mut command = std::process::Command::new(std::env::current_exe()?);
+            command.args([FLAG, YES]);
+            command
+        }
+    };
+    command.current_dir(std::env::temp_dir()).spawn().map(drop)
 }
 
-fn write(name: &str, kind: u32, data: *const c_void, size: usize) -> Result<(), String> {
-    // SAFETY: data указывает на size байт, строки заканчиваются нулём.
-    match unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, wide(KEY).as_ptr(), wide(name).as_ptr(), kind, data, size as u32) } {
-        0 => Ok(()),
-        code => Err(format!("Не удалось записать программу в реестр (код {code})")),
+fn write(name: &str, kind: u32, data: *const c_void, size: usize) {
+    // SAFETY: data указывает на size байт, строка заканчивается нулём.
+    unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, wide(KEY).as_ptr(), wide(name).as_ptr(), kind, data, size as u32) };
+}
+
+fn desktop() -> Option<PathBuf> {
+    // SAFETY: Windows отдаёт строку с нулём на конце, её освобождаем сами.
+    unsafe {
+        let mut path = null_mut();
+        let code = SHGetKnownFolderPath(&FOLDERID_Desktop, 0, null_mut(), &mut path);
+        let text = (code >= 0 && !path.is_null()).then(|| {
+            let length = (0..).take_while(|&i| *path.add(i) != 0).count();
+            String::from_utf16_lossy(std::slice::from_raw_parts(path, length))
+        });
+        CoTaskMemFree(path.cast());
+        text.map(PathBuf::from)
     }
 }
 
-/// Ярлык в меню «Пуск». Делает сама Windows через IShellLink: так он работает с любыми именами папок.
-fn create_shortcut(link: &Path, exe: &Path) -> Result<(), String> {
+/// Кладёт на рабочий стол ярлык утилиты и возвращает его путь.
+pub fn add_shortcut(home: &Path, id: &str, name: &str) -> Result<PathBuf, String> {
+    let desktop = desktop().ok_or("Не найден рабочий стол")?;
+    let name: String = name.chars().map(|c| if ['\\', '/', ':', '*', '?', '"', '<', '>', '|'].contains(&c) { ' ' } else { c }).collect();
+    let name = name.trim().trim_end_matches('.');
+    let mut link = desktop.join(format!("{name}.lnk"));
+    if link.exists() {
+        link = desktop.join(format!("{name} (Colert).lnk"));
+    }
+    save_shortcut(home, id, &link)?;
+    Ok(link)
+}
+
+fn save_shortcut(home: &Path, id: &str, link: &Path) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let icon = home.join("shortcuts").join(format!("{id}.ico"));
+    let made = std::fs::read(home.join("installed").join(id).join("icon.png")).ok().and_then(|png| ico(&png));
+    if let Some(bytes) = made {
+        let _ = std::fs::create_dir_all(home.join("shortcuts")).and_then(|()| std::fs::write(&icon, bytes));
+    }
+    create_shortcut(link, &exe, &format!("{OPEN} {id}"), if icon.exists() { &icon } else { &exe })
+}
+
+/// Значок Windows из картинки: внутри те же PNG разных размеров.
+fn ico(png: &[u8]) -> Option<Vec<u8>> {
+    let picture = image::load_from_memory_with_format(png, image::ImageFormat::Png).ok()?;
+    let sizes = [256u32, 64, 48, 32, 16];
+    let mut head = vec![0, 0, 1, 0, sizes.len() as u8, 0];
+    let mut body = Vec::new();
+    for size in sizes {
+        let mut one = std::io::Cursor::new(Vec::new());
+        picture.resize_exact(size, size, image::imageops::FilterType::Lanczos3).into_rgba8().write_to(&mut one, image::ImageFormat::Png).ok()?;
+        let one = one.into_inner();
+        head.extend([size as u8, size as u8, 0, 0, 1, 0, 32, 0]); // 256 записывается нулём
+        head.extend((one.len() as u32).to_le_bytes());
+        head.extend((6 + 16 * sizes.len() as u32 + body.len() as u32).to_le_bytes());
+        body.extend(one);
+    }
+    head.extend(body);
+    Some(head)
+}
+
+/// Ярлык делает сама Windows через IShellLink: так он работает с любыми именами папок.
+fn create_shortcut(link: &Path, exe: &Path, args: &str, icon: &Path) -> Result<(), String> {
     const SHELL_LINK: GUID = GUID::from_u128(0x00021401_0000_0000_c000_000000000046);
     const ISHELL_LINK: GUID = GUID::from_u128(0x000214f9_0000_0000_c000_000000000046);
     const IPERSIST_FILE: GUID = GUID::from_u128(0x0000010b_0000_0000_c000_000000000046);
     type Query = unsafe extern "system" fn(*mut c_void, *const GUID, *mut *mut c_void) -> i32;
     type Release = unsafe extern "system" fn(*mut c_void) -> u32;
     type SetText = unsafe extern "system" fn(*mut c_void, *const u16) -> i32;
+    type SetIcon = unsafe extern "system" fn(*mut c_void, *const u16, i32) -> i32;
     type Save = unsafe extern "system" fn(*mut c_void, *const u16, i32) -> i32;
     // SAFETY: номера функций взяты из shobjidl_core.h и objidl.h, объекты освобождаются здесь же.
     unsafe {
@@ -115,6 +145,8 @@ fn create_shortcut(link: &Path, exe: &Path) -> Result<(), String> {
         if code >= 0 {
             slot::<SetText>(shell, 20)(shell, wide(&exe.to_string_lossy()).as_ptr());
             slot::<SetText>(shell, 9)(shell, wide(&exe.parent().unwrap_or(exe).to_string_lossy()).as_ptr());
+            slot::<SetText>(shell, 11)(shell, wide(args).as_ptr());
+            slot::<SetIcon>(shell, 17)(shell, wide(&icon.to_string_lossy()).as_ptr(), 0);
             let mut file = null_mut();
             code = slot::<Query>(shell, 0)(shell, &IPERSIST_FILE, &mut file);
             if code >= 0 {
@@ -160,7 +192,7 @@ pub fn uninstall(home: &Path, args: &[std::ffi::OsString]) -> i32 {
         failed.push(t("Colert не закрылся. Закройте его в трее и повторите"));
     } else {
         let _ = win::set_autostart(false);
-        if let Some(link) = shortcut() {
+        for link in store::peek(home).shortcuts.values() {
             let _ = std::fs::remove_file(link);
         }
         for dir in [home.to_owned(), std::env::temp_dir().join("Colert")] {
@@ -168,19 +200,12 @@ pub fn uninstall(home: &Path, args: &[std::ffi::OsString]) -> i32 {
                 failed.push(t(&format!("Не удалось удалить папку {}", dir.display())));
             }
         }
-        // SAFETY: строка заканчивается нулём. Удаляется только наш раздел.
-        unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, wide(KEY).as_ptr()) };
     }
     if !failed.is_empty() {
         say(failed.join("\n"), rfd::MessageLevel::Warning);
         return 2;
     }
-    if installed() {
-        say(t("Colert удалён, Windows такая же, как до него."), rfd::MessageLevel::Info);
-        erase_program();
-    } else {
-        say(t("Colert удалён, Windows такая же, как до него. Осталось удалить сам файл colert.exe."), rfd::MessageLevel::Info);
-    }
+    say(t("Colert удалён, Windows такая же, как до него. Осталось удалить сам файл colert.exe."), rfd::MessageLevel::Info);
     0
 }
 
@@ -194,16 +219,4 @@ fn erase(dir: &Path) -> bool {
         }
     }
     false
-}
-
-/// Работающая программа не может стереть свой файл. Это делает командная строка, когда программа закроется.
-fn erase_program() {
-    use std::os::windows::process::CommandExt;
-    let Some(folder) = folder() else { return };
-    let command = format!("/d /c for /l %i in (1,1,30) do if exist \"{0}\" (rmdir /s /q \"{0}\" 2>nul & ping -n 2 127.0.0.1 >nul)", folder.display());
-    let _ = std::process::Command::new("cmd.exe")
-        .raw_arg(command)
-        .current_dir(std::env::temp_dir())
-        .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
-        .spawn();
 }

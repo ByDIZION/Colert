@@ -1,0 +1,20 @@
+name = "Cat Cursor"
+summary = "A cat, a fox or a bunny runs after your mouse instead of the arrow"
+description = """
+A little animal instead of the mouse arrow: it runs after the pointer, reacts to clicks and scrolling, purrs, and starts to play when you leave the mouse alone. There are 12 characters, toys and sounds, and you can make your own.
+
+This is [Cat Cursor](https://github.com/brocketdesign/cat-cursor) by brocketdesign. On first start Colert downloads version 1.4 (1 MB) from the author’s page, checks that the file was not tampered with, runs it and closes it.
+
+• Settings open with the “Show window” button in Colert or a click on the icon by the clock.
+• Ctrl + Alt + Shift + C turns the animal on and off.
+• Stop or remove the utility and the normal arrow comes back.
+
+The program has no digital signature, so an antivirus may ask about it. It follows the language of Windows; the Russian translation is made for Colert.
+"""
+changes = """
+1.1.0 (31.12.2026)
+- Russian is now available in the program.
+
+1.0.0 (30.12.2026)
+- First version.
+"""

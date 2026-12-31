@@ -664,7 +664,7 @@ dependencies = [
 
 [[package]]
 name = "colert"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "bytemuck",
  "colert-core",
@@ -684,7 +684,7 @@ dependencies = [
 
 [[package]]
 name = "colert-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "anyhow",
  "semver",

@@ -1,94 +1,12 @@
 /*colert
 id = "taskbar-styler"
-name = "Windows 11 Стили Панели Задач"
-version = "1.3.0"
+version = "1.3.1"
 kind = "plugin"
-summary = "Стеклянная, цветная или парящая островом панель задач. Умеет подстраиваться под обои и время суток"
 author = "dizion"
 license = "GPL-3.0-or-later"
 homepage = "https://github.com/ByDIZION/colert-plugins/blob/main/plugins/taskbar-styler/main.cpp"
 tags = ["панель задач", "прозрачность", "стекло", "остров", "док", "тема", "оформление", "обои", "taskbar", "styler", "dock", "glass", "theme"]
 libs = ["oleaut32", "uuid", "windowscodecs", "comdlg32", "dwmapi", "ntdll"]
-description = """
-Меняет вид панели задач Windows 11: фон, форму, цвет, часы и значки. Всё применяется сразу, перезагрузка не нужна.
-
-• Восемь готовых стилей, каждый можно подправить под себя.
-• «Остров»: панель с круглыми углами отрывается от краёв экрана, ширина настраивается.
-• «Стекло» и «Сияние» размывают то, что за панелью. «Сияние» ещё и берёт оттуда цвет.
-• Цвет сам подстраивается под обои или меняется в течение дня.
-• Можно скрыть линию сверху, дату, стрелку, язык и угловую полоску.
-• «Свои правила» для тех, кто знает, как устроена панель: подойдут названия элементов из [этого справочника](https://github.com/ramensoftware/windows-11-taskbar-styling-guide).
-
-Настройки открываются кнопкой «Настроить» в Colert. Если остановить или удалить плагин, всё станет как было.
-
-Нужна Windows 11 версии 22H2 или новее. Не включайте вместе с TranslucentTB и модом Windows 11 Taskbar Styler: они меняют то же самое.
-
-Идея и названия элементов взяты у мода [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler), его автор m417z. Код написан заново.
-"""
-changes = """
-1.3.0 (30.12.2026)
-- Стиль «Сияние» стал глубже и сочнее: фон берёт насыщенный тёмный цвет того, что за панелью.
-- Кнопки приложений больше не наезжают друг на друга, когда вы быстро открываете и закрываете программы.
-- Название, описание и история изменений на английском.
-
-1.2.0 (30.12.2026)
-- Остров стал выше, часы и значки выравниваются по его середине.
-- Готовый стиль больше не сбрасывает то, что вы скрыли.
-- Не мешает другим плагинам со стилями, когда их включают и выключают.
-
-1.1.0 (29.12.2026)
-- Новое название.
-- Остров теперь не во всю ширину: отступ по бокам настраивается.
-- Новые фоны «Стекло» и «Сияние», новые стили «Морозное» и «Лёд».
-- Настраиваются скругление и светлая рамка.
-- Миниатюры окон и меню над панелью могут быть в том же стиле.
-- Плагин появился в каталоге.
-
-1.0.0 (29.12.2026)
-- Первая версия.
-"""
-*/
-/*colert-en
-name = "Windows 11 Taskbar Styles"
-summary = "A glass, coloured or floating island taskbar. Can follow your wallpaper and the time of day"
-description = """
-Changes the look of the Windows 11 taskbar: background, shape, colour, clock and icons. Everything applies at once, no restart needed.
-
-• Eight ready-made styles, each can be adjusted.
-• “Island”: a bar with round corners lifts off the screen edges, its width is adjustable.
-• “Glass” and “Glow” blur whatever is behind the bar. “Glow” also takes its colour from there.
-• The colour follows your wallpaper or changes through the day.
-• You can hide the top line, the date, the arrow, the language and the corner strip.
-• “Custom rules” for those who know how the taskbar is built: element names from [this guide](https://github.com/ramensoftware/windows-11-taskbar-styling-guide) work.
-
-Settings open with the “Set up” button in Colert. Stop or remove the plugin and everything goes back to the way it was.
-
-Needs Windows 11 22H2 or newer. Do not run it together with TranslucentTB or the Windows 11 Taskbar Styler mod: they change the same things.
-
-The idea and the element names come from the [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler) mod by m417z. The code is written from scratch.
-"""
-changes = """
-1.3.0 (30.12.2026)
-- The Glow style is deeper and more vivid: the background takes a rich dark colour from whatever is behind the taskbar.
-- App buttons no longer overlap when you open and close programs quickly.
-- Name, description and changes in English.
-
-1.2.0 (30.12.2026)
-- The island is taller, the clock and icons are centred on it.
-- A ready-made style no longer resets what you have hidden.
-- Does not disturb other style plugins when they are turned on and off.
-
-1.1.0 (29.12.2026)
-- New name.
-- The island no longer takes the full width: side margins are adjustable.
-- New backgrounds “Glass” and “Glow”, new styles “Frosted” and “Ice”.
-- Corner radius and a light border are adjustable.
-- Window previews and menus above the taskbar can share the style.
-- The plugin is now in the catalogue.
-
-1.0.0 (29.12.2026)
-- First version.
-"""
 */
 
 // Плагин состоит из двух частей в одном файле.
@@ -1698,9 +1616,10 @@ std::wstring Island() {
            L"Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid\n  Margin = " + m + z + g + z + m + z + g + L"\n"
            // Сдвигаем весь ряд, а не каждую кнопку: Windows сама двигает кнопки, когда приложения открывают и закрывают.
            L"Taskbar.TaskbarFrame > Grid#RootGrid > ItemsRepeater#TaskbarFrameRepeater\n  Margin = " + m + z + g + z + m + L",-" + g + L"\n"
-           L"Taskbar.TaskbarExtensionElement\n  Margin = " + m + L",0,-" + m + L",0\n"
-           L"Taskbar.TaskbarExtensionElement > ContentPresenter > SystemTray.SystemTrayFrame ^2\n  Margin = " + std::to_wstring(g_options.side + 58) + L",0,-" +
-           std::to_wstring(2 * g_options.side) + L",0\n  HorizontalAlignment = Right\n"
+           // Часы лежат в том же ряду и уже сдвинуты вместе с ним. Лишний отступ увёл бы их за край: видно их было бы на
+           // месте, а щелчки, подсказка и Battery Live искали бы их правее.
+           L"Taskbar.TaskbarExtensionElement > ContentPresenter > SystemTray.SystemTrayFrame ^2\n  Margin = 58,0,-" + m +
+           L",0\n  HorizontalAlignment = Right\n"
            L"Taskbar.TaskbarExtensionElement > ContentPresenter > SystemTray.SystemTrayFrame\n  Margin = 0," + g + z + m + z + g + L"\n"
            L"*\nGrid#SystemTrayFrameGrid, StackPanel#SystemTrayFrameGrid\n  Colert.CenterY = Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid\n";
 }
@@ -2256,15 +2175,17 @@ void Slide(int i, int x) {
     g_widgets[i].act(std::clamp(MulDiv(x - r.left, g_widgets[i].data, r.right - r.left), 0, g_widgets[i].data));
 }
 
-void Show() {
+void SetSize() {
     RECT r = { 0, 0, S(kWidth), S(kHeight) };
     AdjustWindowRectExForDpi(&r, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE, 0, g_dpi);
     MONITORINFO screen{ sizeof screen };
     GetMonitorInfoW(MonitorFromWindow(g_window, MONITOR_DEFAULTTONEAREST), &screen);
     const RECT& a = screen.rcWork;
     const int w = r.right - r.left, h = r.bottom - r.top;
-    if (!IsWindowVisible(g_window))
-        SetWindowPos(g_window, nullptr, a.left + (a.right - a.left - w) / 2, std::max<int>(a.top, a.top + (a.bottom - a.top - h) / 2), w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+    SetWindowPos(g_window, nullptr, a.left + (a.right - a.left - w) / 2, std::max<int>(a.top, a.top + (a.bottom - a.top - h) / 2), w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void Show() {
     // Первый вызов ShowWindow берёт режим из параметров процесса, а Colert запускает нас скрытыми.
     ShowWindow(g_window, SW_SHOWNORMAL);
     ShowWindow(g_window, SW_SHOWNORMAL);
@@ -2402,8 +2323,8 @@ void UiThread(HANDLE started) {
     const BOOL dark = TRUE;
     DwmSetWindowAttribute(g_window, 20, &dark, sizeof dark);  // тёмный заголовок
     g_dpi = static_cast<int>(GetDpiForWindow(g_window));
+    SetSize();
     g_status = T(L"Подключаюсь", L"Connecting");
-    const bool first = GetFileAttributesW(File(L"style.ini").c_str()) == INVALID_FILE_ATTRIBUTES;
     LoadOptions();
     MakeFonts();
     MakeWidgets();
@@ -2414,7 +2335,6 @@ void UiThread(HANDLE started) {
     for (const wchar_t* name : kProcesses) g_targets.push_back({ .name = name });
     Commit();
     SetTimer(g_window, kWatchTimer, 1500, nullptr);
-    if (first) Show();
     SetEvent(started);
     std::thread keeper(Keeper);
     MSG message;
@@ -2504,6 +2424,9 @@ BOOL ColertStart() {
 extern "C" __declspec(dllexport) void ColertOpen() {
     if (HWND w = g_window) PostMessageW(w, WM_OPEN, 0, 0);
 }
+
+// Окно настроек, чтобы показать его прямо в Colert.
+extern "C" __declspec(dllexport) HWND ColertWindow() { return g_window; }
 
 void ColertStop() {
     if (HWND w = g_window) PostMessageW(w, WM_APP, 0, 0);

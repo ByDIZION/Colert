@@ -10,7 +10,7 @@ use colert_core::update::{Channel, Update};
 use colert_core::{Error, Result};
 use egui::Context;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -49,10 +49,10 @@ pub struct Host {
     compiler: Compiler,
     store: Mutex<Store>,
     window: Window,
+    /// Окно Colert для Windows, пусто пока оно не открывалось.
+    handle: AtomicIsize,
     quit: AtomicBool,
     restart: AtomicBool,
-    /// Откуда запуститься снова. Пусто: оттуда же.
-    restart_path: Mutex<Option<PathBuf>>,
 }
 
 impl Host {
@@ -72,9 +72,9 @@ impl Host {
             compiler: Compiler::new(&home),
             store,
             window,
+            handle: AtomicIsize::new(0),
             quit: AtomicBool::new(false),
             restart: AtomicBool::new(false),
-            restart_path: Mutex::default(),
             home,
         })
     }
@@ -85,6 +85,16 @@ impl Host {
 
     pub fn set_window(&self, ctx: Option<Context>) {
         *self.window.lock().unwrap() = ctx;
+    }
+
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn set_handle(&self, window: isize) {
+        self.handle.store(window, Ordering::SeqCst);
+    }
+
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn handle(&self) -> isize {
+        self.handle.load(Ordering::SeqCst)
     }
 
     #[cfg_attr(not(win), allow(dead_code))]
@@ -110,17 +120,6 @@ impl Host {
     pub fn request_restart(&self) {
         self.restart.store(true, Ordering::SeqCst);
         self.request_quit();
-    }
-
-    /// То же, но запускает программу из другого места.
-    #[cfg_attr(not(windows), allow(dead_code))]
-    pub fn request_restart_from(&self, exe: PathBuf) {
-        *self.restart_path.lock().unwrap() = Some(exe);
-        self.request_restart();
-    }
-
-    pub fn restart_path(&self) -> Option<PathBuf> {
-        self.restart_path.lock().unwrap().clone()
     }
 
     /// Перезапускает работающие плагины: новый язык они узнают при запуске.
@@ -153,6 +152,20 @@ impl Host {
             #[cfg(win)]
             crate::win::let_foreground(_pid);
         });
+    }
+
+    /// Запускает утилиту, если она ещё не работает, и показывает её окно. false: такой нет.
+    #[cfg_attr(not(win), allow(dead_code))]
+    pub fn launch(&self, id: &str) -> bool {
+        let Some(m) = self.store().get(id) else { return false };
+        if self.supervisor.status(id) != Status::Running {
+            self.supervisor.stop(id);
+            if self.start(&m).is_err() {
+                return false;
+            }
+        }
+        self.open_window(id);
+        true
     }
 
     pub fn log_path(&self, id: &str) -> PathBuf {
@@ -241,7 +254,7 @@ impl Host {
             return Err(e);
         }
         // У мода из каталога значок свой, у остальных берём по ссылке из паспорта.
-        let icon = icon.or_else(|| match h.icon.as_str() {
+        let icon = icon.or_else(|| m.icon.clone()).or_else(|| match h.icon.as_str() {
             "" => None,
             url => colert_core::download::get(url, 1 << 20).ok(),
         });

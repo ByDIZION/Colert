@@ -82,12 +82,22 @@ impl Supervisor {
 
     /// Просит показать окно. `before` получает номер процесса до того, как просьба уйдёт.
     pub fn open(&self, id: &str, before: impl FnOnce(u32)) {
+        self.tell(id, "open", before);
+    }
+
+    /// Отправляет работающей программе строку с просьбой.
+    pub fn tell(&self, id: &str, line: &str, before: impl FnOnce(u32)) {
         if let Some(child) = lock(&self.slots).get_mut(id).and_then(|s| s.child.as_mut()) {
             before(child.id());
             if let Some(stdin) = &mut child.stdin {
-                let _ = std::io::Write::write_all(stdin, b"open\n");
+                let _ = std::io::Write::write_all(stdin, format!("{line}\n").as_bytes());
             }
         }
+    }
+
+    /// Номер процесса, пока программа работает.
+    pub fn pid(&self, id: &str) -> Option<u32> {
+        lock(&self.slots).get(id)?.child.as_ref().map(Child::id)
     }
 
     /// Ждёт завершения, поэтому не вызывайте из потока интерфейса.

@@ -3,11 +3,13 @@
 
 mod about;
 mod dev;
+#[cfg(win)]
+mod dock;
 mod host;
 mod i18n;
 mod photos;
 mod rich;
-#[cfg(windows)]
+#[cfg(win)]
 mod setup;
 mod theme;
 mod ui;
@@ -39,16 +41,25 @@ fn main() {
     if let Ok(exe) = std::env::current_exe() {
         colert_core::update::sweep(&exe);
     }
-    #[cfg(windows)]
+    #[cfg(win)]
     if args.get(1).is_some_and(|a| a == setup::FLAG) {
         let home = host::home_dir();
-        i18n::set(&home.as_ref().map(|h| colert_core::store::language(h)).unwrap_or_default());
+        i18n::set(&home.as_ref().map(|h| colert_core::store::peek(h).language).unwrap_or_default());
         std::process::exit(home.map_or(2, |home| setup::uninstall(&home, &args)));
     }
     let background = std::env::args().any(|a| a == "--background");
 
+    // Ярлык утилиты: само окно Colert не нужно.
     #[cfg(win)]
-    if !win::claim_single_instance(!background) {
+    let wanted = match &args[..] {
+        [_, flag, id] if flag == setup::OPEN => Some(id.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    #[cfg(win)]
+    if !win::claim_single_instance(match &wanted {
+        Some(id) => Some(win::TrayEvent::Launch(id.clone())),
+        None => (!background).then_some(win::TrayEvent::Open),
+    }) {
         return;
     }
 
@@ -69,8 +80,8 @@ fn main() {
         usual(info);
     }));
     host.start_enabled();
-    #[cfg(windows)]
-    setup::refresh();
+    #[cfg(win)]
+    setup::refresh(&host.home);
     let mut screen = match window::Screen::new() {
         Ok(screen) => screen,
         Err(e) => return fail(&format!("Не удалось открыть окно: {e}")),
@@ -83,8 +94,18 @@ fn main() {
         let (tx, rx) = std::sync::mpsc::channel();
         let tray_host = host.clone();
         let main = win::thread_id();
-        win::start_tray(move |event| {
+        let act = move |event| {
             match event {
+                win::TrayEvent::Launch(id) => {
+                    // Запуск может занять время, а трей должен отвечать.
+                    let (host, tx) = (tray_host.clone(), tx.clone());
+                    std::thread::spawn(move || {
+                        if !host.launch(&id) {
+                            let _ = tx.send(win::TrayEvent::Open);
+                            win::wake(main);
+                        }
+                    });
+                }
                 win::TrayEvent::Open if tray_host.window_open() => win::focus_window(TITLE),
                 win::TrayEvent::Quit => {
                     if tray_host.window_open() {
@@ -99,9 +120,13 @@ fn main() {
                     win::wake(main);
                 }
             }
-        });
+        };
+        let mut show = !background && wanted.is_none();
+        if let Some(id) = wanted {
+            act(win::TrayEvent::Launch(id));
+        }
+        win::start_tray(act);
         // Закрытое окно выгружается целиком. Моды и трей продолжают работать.
-        let mut show = !background;
         while !host.quitting() {
             if show {
                 run_window(&mut screen, &host);
@@ -121,7 +146,7 @@ fn main() {
 
     host.supervisor.stop_all();
     if host.restarting() {
-        let _ = std::process::Command::new(host.restart_path().unwrap_or(exe)).arg(UPDATED_FLAG).arg(std::process::id().to_string()).spawn();
+        let _ = std::process::Command::new(exe).arg(UPDATED_FLAG).arg(std::process::id().to_string()).spawn();
     }
 }
 

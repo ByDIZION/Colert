@@ -1,6 +1,6 @@
 //! Раздел каталога: репозиторий, где у каждого плагина или утилиты своя папка, а в `index.json` список и хеши.
 
-use crate::source::{valid_id, Kind, Mod, Translations, Words, MAX_SOURCE};
+use crate::source::{valid_id, Kind, Mod, Translations, Words, MAX_ICON, MAX_SOURCE};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -138,16 +138,18 @@ impl Catalog {
             crate::sha256(&bytes) == entry.sha256,
             "Код отличается от того, что указан в каталоге. Если его только что обновили, попробуйте через 10 минут"
         );
-        let m = Mod::from_bytes(&bytes)?;
+        let mut texts = entry.translations.clone();
+        texts.entry("ru".into()).or_insert_with(|| entry.words(""));
+        let m = Mod::with_texts(&bytes, texts)?;
         ensure!(m.header.id == entry.id && m.header.kind == entry.kind, "В файле другой код. Установка отменена");
         Ok(m)
     }
 
     pub fn fetch_icon(&self, entry: &Entry) -> Option<Vec<u8>> {
         if !entry.icon && crate::download::image_url(&entry.icon_url).is_ok_and(|url| url == entry.icon_url) {
-            return crate::download::get(&entry.icon_url, 1 << 20).ok();
+            return crate::download::get(&entry.icon_url, MAX_ICON).ok();
         }
-        entry.icon.then(|| self.base.read(&entry.file("icon.png"), 1 << 20).ok()).flatten()
+        entry.icon.then(|| self.base.read(&entry.file("icon.png"), MAX_ICON).ok()).flatten()
     }
 
     /// Снимок из папки `cache`, а если его там нет, то из каталога.
@@ -213,7 +215,7 @@ fn parse_index(bytes: &[u8], kind: Kind) -> Result<Index> {
         format: u32,
     }
     let Format { format } = serde_json::from_slice(bytes).context("Каталог повреждён")?;
-    ensure!(format == 2, "Каталог в новом формате. Обновите Colert");
+    ensure!(format == 3, "Каталог в новом формате. Обновите Colert");
     let index: Index = serde_json::from_slice(bytes).context("Каталог повреждён")?;
     ensure!(index.items.iter().all(|e| valid_id(&e.id) && e.kind == kind && e.photos.iter().all(Photo::is_valid)), "Каталог повреждён");
     Ok(index)
