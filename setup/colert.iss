@@ -105,8 +105,8 @@ Type: dirifempty; Name: "{app}"
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   AppKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C0E1E27-5C1D-4B52-9C0B-C01E27D1210A}_is1';
-  Wide = 580;
-  High = 400;
+  PageWidth = 580;
+  PageHeight = 400;
   White = $EAEEED;
   Gray = $ACA59D;
   Ink = $05141D;
@@ -198,9 +198,9 @@ begin
   Text.BringToFront;
 end;
 
-procedure ShowChoice(Box: TBitmapButton; On: Boolean);
+procedure ShowChoice(Box: TBitmapButton; Checked: Boolean);
 begin
-  if On then
+  if Checked then
     Box.PngImage.LoadFromFile(ExpandConstant('{tmp}\on.png'))
   else
     Box.PngImage.LoadFromFile(ExpandConstant('{tmp}\off.png'));
@@ -256,8 +256,8 @@ begin
   MainPage := CreateCustomPage(wpWelcome, '', '');
 
   { Обычные страницы остаются, но за краем окна: на них опирается сам Inno Setup. }
-  WizardForm.ClientWidth := ScaleX(Wide);
-  WizardForm.ClientHeight := ScaleY(High);
+  WizardForm.ClientWidth := ScaleX(PageWidth);
+  WizardForm.ClientHeight := ScaleY(PageHeight);
   WizardForm.Position := poScreenCenter;
   WizardForm.OuterNotebook.Left := -ScaleX(4000);
   WizardForm.CancelButton.Left := -ScaleX(4000);
