@@ -21,7 +21,7 @@ def enable():
     P=[r'C:\Windows\System32\Taskbar.dll',r'C:\Windows\explorer.exe']+[q for q in sorted(set(P)) if 'Composer' not in q and 'Cross' not in q]; L=set()
     for q in P:
         i=ids(q); v=ps(f"(Get-Item '{q}').VersionInfo.FileVersion").strip(); say(q,v,len(i)); L|=i
-    r=subprocess.run(["ci/feat-arm.exe",*map(str,sorted(L))],capture_output=True).stdout.decode('utf-8','replace'); open(out+'/feat.txt','w',encoding='utf-8').write(r); say('включено',len(L))
+    open("ids.txt","w").write("\n".join(map(str,sorted(L)))); r=subprocess.run(["ci/feat-arm.exe","ids.txt"],capture_output=True).stdout.decode('utf-8','replace'); open(out+'/feat.txt','w',encoding='utf-8').write(r); say('включено',len(L))
 root.withdraw(); 
 ps("New-Item 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE' -Force | New-ItemProperty -Name DisablePrivacyExperience -Value 1 -PropertyType DWord -Force")
 for i in range(4):
