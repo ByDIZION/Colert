@@ -1,0 +1,20 @@
+== paper
+    3 с
+== setup1
+en 197180
+SUCCESS: The process "Colert-Setup.exe" with PID 8996 has been terminated.
+SUCCESS: The process "Colert-Setup.tmp" with PID 5732 has been terminated.
+    11 с
+== setup2
+установлен программа None | дом 14 | автозапуск None | версия None None | стол ['desktop.ini'] | пуск []
+    26 с
+== glow
+стилер 0
+    6 с
+== cycles
+cycles ERR AttributeError("'NoneType' object has no attribute 'GetFirstChildControl'")
+    0 с
+== lang
+lang ERR AttributeError("'NoneType' object has no attribute 'GetFirstChildControl'")
+    0 с
+
