@@ -15,11 +15,7 @@ jobs:
         run: |
           python -m pip install -q ziglang==0.17.1 pillow uiautomation
           python -m ziglang c++ -target x86_64-windows-gnu -O2 -w ci/host.cpp -o ci/host.exe -lshell32 -luser32
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/start-menu.cpp -o ci/start-menu.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/d0.cpp -o ci/d0.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/d1.cpp -o ci/d1.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/d2.cpp -o ci/d2.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
-          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/d3.cpp -o ci/d3.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
+          python -m ziglang c++ -shared -target x86_64-windows-gnu -std=c++23 -O2 -s -w -fno-sanitize=all -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_IE=0x0A00 -DNTDDI_VERSION=0x0A000008 -D__USE_MINGW_ANSI_STDIO=0 -Isrc/sdk -include colert_api.h ci/taskbar.cpp -o ci/taskbar.dll -luser32 -lgdi32 -lshell32 -lole32 -loleaut32 -luuid -lwindowscodecs -lcomdlg32 -ldwmapi -lntdll -lgdiplus -lwinhttp -lbcrypt
       - shell: pwsh
         timeout-minutes: 22
         continue-on-error: true
@@ -27,9 +23,9 @@ jobs:
           $k="HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"; Set-ItemProperty $k AppsUseLightTheme 0 -Type DWord; Set-ItemProperty $k SystemUsesLightTheme 0 -Type DWord; Set-ItemProperty $k EnableTransparency 1 -Type DWord
           Set-WinUserLanguageList en-US,ru-RU -Force
           Set-DisplayResolution -Width 1920 -Height 1080 -Force; Stop-Process -Name explorer -Force; Start-Sleep 12
-          $env:PYTHONUTF8=1; python ci/test.py 2>&1 | Tee-Object ci/out9/all.txt
+          $env:PYTHONUTF8=1; python ci/test.py 2>&1 | Tee-Object ci/out10/all.txt
       - if: always()
         shell: bash
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add -f ci/out9; git commit -qm "Снимки [skip ci]"; git push
+          git add -f ci/out10; git commit -qm "Снимки [skip ci]"; git push

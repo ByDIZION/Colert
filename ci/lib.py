@@ -3,7 +3,7 @@ from ctypes import wintypes as W
 from PIL import Image,ImageGrab,ImageTk
 import tkinter as tk
 sys.stdout.reconfigure(encoding='utf-8')
-out=os.path.abspath('ci/out9'); os.makedirs(out,exist_ok=True); u=ctypes.windll.user32
+out=os.path.abspath('ci/out10'); os.makedirs(out,exist_ok=True); u=ctypes.windll.user32
 u.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
 log=open(out+'/log.txt','a',encoding='utf-8')
 def say(*a): print(*a,flush=True); print(*a,file=log,flush=True)

@@ -553,7 +553,6 @@ constexpr GUID kPreview = { 0x08c92b38, 0xec99, 0x4c55, { 0xbc, 0x85, 0xa1, 0xc1
 constexpr GUID kCompositionObject = { 0xbcb4ad45, 0x7609, 0x4550, { 0x93, 0x4f, 0x16, 0x00, 0x2a, 0x68, 0xfd, 0xed } };
 constexpr GUID kCompositor = { 0xb403ca50, 0x7f8c, 0x4e83, { 0x98, 0x5f, 0xcc, 0x45, 0x06, 0x00, 0x36, 0xd8 } };
 constexpr GUID kCompositor2 = { 0x735081dc, 0x5e24, 0x45da, { 0xa3, 0x8f, 0xe3, 0x2c, 0xc3, 0x49, 0xa9, 0xa0 } };
-constexpr GUID kCompositor3 = { 0xc9dd8ef0, 0x6eb1, 0x4e3c, { 0xa6, 0x58, 0x67, 0x5d, 0x9c, 0x64, 0xd4, 0xab } };
 constexpr GUID kEffectBrush = { 0xbf7f795e, 0x83cc, 0x44bf, { 0xa4, 0x47, 0x3e, 0x3c, 0x07, 0x17, 0x89, 0xec } };
 constexpr GUID kCompositionBrush = { 0xab0d7608, 0x30c0, 0x40e9, { 0xb5, 0x68, 0xb6, 0x0a, 0x6b, 0xd1, 0xfb, 0x46 } };
 constexpr GUID kParameterFactory = { 0xb3d9f276, 0xaba3, 0x4724, { 0xac, 0xf3, 0xd0, 0x39, 0x74, 0x64, 0xdb, 0x1c } };
@@ -712,11 +711,8 @@ struct Brush final : Object<IOverrides> {
         if (SUCCEEDED(hr)) hr = Call(one.p, 6, static_cast<IUnknown*>(static_cast<IEffect*>(matrix.p)), &factory.p);
         if (SUCCEEDED(hr)) hr = Call(factory.p, 1, &brush.p);
         if (SUCCEEDED(hr)) hr = As(brush.p, kEffectBrush, effects);
-        // Панель задач видит рабочий стол под собой, а меню и уведомления это отдельные приложения: им его даёт только
-        // кисть HostBackdrop, иначе размывать было бы нечего.
-        static const bool shell = GetModuleHandleW(nullptr) == GetModuleHandleW(L"explorer.exe");
-        if (SUCCEEDED(hr)) hr = As(compositor.p, shell ? kCompositor2 : kCompositor3, two);
-        if (SUCCEEDED(hr)) hr = Call(two.p, shell ? 3 : 1, &backdrop.p);
+        if (SUCCEEDED(hr)) hr = As(compositor.p, kCompositor2, two);
+        if (SUCCEEDED(hr)) hr = Call(two.p, 3, &backdrop.p);
         if (SUCCEEDED(hr)) hr = As(backdrop.p, kCompositionBrush, plain);
         if (SUCCEEDED(hr)) hr = Call(effects.p, 2, behind.s, plain.p);
         return SUCCEEDED(hr) ? As(effects.p, kCompositionBrush, out) : hr;
