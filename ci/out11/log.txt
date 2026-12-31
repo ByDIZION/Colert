@@ -1,0 +1,41 @@
+== paper
+    3 с
+== setup2
+установлен программа ['Colert-Setup.exe', 'LICENSE.txt', 'colert.exe', 'unins000.dat', 'unins000.exe'] | дом 14 | автозапуск "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --background | версия 0.5.0 "C:\Users\runneradmin\AppData\Local\Programs\Colert\unins000.exe" /SILENT | стол ['Colert.lnk', 'desktop.ini'] | пуск ['Colert.lnk']
+    26 с
+== glow
+стилер 1179810
+    6 с
+== bars
+    5 с
+== ru
+    30 с
+== en
+    48 с
+== resize
+нет кнопки Корзина у часов
+нет кнопки Настроить
+развернуть None
+вернуть None
+закрыли окно: осталось 0 True процессов 7
+    16 с
+== shortcut
+нет кнопки Корзина у часов
+нет кнопки Ярлык на рабочий стол
+стол ['Colert.lnk', 'desktop.ini']
+shortcut ERR FileNotFoundError(2, 'The system cannot find the file specified')
+    21 с
+== ask
+"C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --leave
+переустановлен программа ['Colert-Setup.exe', 'LICENSE.txt', 'colert.exe', 'unins000.dat', 'unins000.exe'] | дом 14 | автозапуск "C:\Users\runneradmin\AppData\Local\Programs\Colert\colert.exe" --background | версия 0.5.0 "C:\Users\runneradmin\AppData\Local\Programs\Colert\unins000.exe" /SILENT | стол ['Colert.lnk', 'desktop.ini'] | пуск ['Colert.lnk']
+процессы 6 окно 328320 стилер 328314
+    40 с
+== cold2
+без плагинов 1
+после отмены []
+    24 с
+== bye
+удалён программа None | дом None | автозапуск None | версия None None | стол ['desktop.ini'] | пуск []
+[] None
+    36 с
+
