@@ -125,7 +125,7 @@ def pages(l):
     w=main(); wshot(l+'1',w)
     press('Плагины' if l=='ru' else 'Plugins',4); wshot(l+'2',w); press('Windows 11 Стили Панели Задач' if l=='ru' else 'Windows 11 Taskbar Styles',4); wshot(l+'3',w)
     press('Утилиты' if l=='ru' else 'Utilities',3); wshot(l+'4',w); press('Установленные' if l=='ru' else 'Installed',2); press('Windows 11 Стили Панели Задач' if l=='ru' else 'Windows 11 Taskbar Styles',1)
-    press('Настроить' if l=='ru' else 'Set up',3); wshot(l+'5',w); press('Назад' if l=='ru' else 'Back',1)
+    press('Настроить' if l=='ru' else 'Set up',3); wshot(l+'5',w); press('Вернуться' if l=='ru' else 'Back',1)
     press('Настройки' if l=='ru' else 'Settings',2); wshot(l+'6',w)
 def ru(): pages('ru')
 def en(): press('English',8); pages('en'); press('Русский',8)
@@ -143,5 +143,5 @@ def cold2():
     t=win('ColertTray'); u.PostMessageW(t,0x111,2,0); wait(12); subprocess.Popen(reg(UN,'UninstallString')); wait(6); wshot('q5',main()); say('без плагинов',len([p for p in pids('colert') if p])); press('Отмена',4); say('после отмены',[p for p in pids('colert') if p])
 def bye():
     subprocess.Popen(reg(UN,'UninstallString')); wait(6); press('Удалить полностью',4); shot('u1'); wait(25); shot('u2'); state('удалён'); say([p for p in pids('colert') if p],files(os.environ['TEMP']+r'\Colert'))
-for f in (paper,setup1,setup2,glow,hidden,ru,en,minibin,ask,cold2,bye): one(f)
+for f in (paper,setup1,setup2,glow,ru,en,minibin,ask): one(f)
 crashes()

@@ -159,6 +159,7 @@ begin
   Image.Parent := WizardForm;
   Image.PngImage.LoadFromFile(ExpandConstant('{tmp}\') + Name);
   Image.Stretch := True;
+  Image.BackColor := clNone;
   Image.SetBounds(ScaleX(X), ScaleY(Y), ScaleX(W), ScaleY(H));
 end;
 
@@ -177,7 +178,8 @@ end;
 procedure Words(Text: TNewStaticText; const Caption: String; X, Y, Size, Color: Integer; Bold: Boolean);
 begin
   Text.Parent := WizardForm;
-  Text.StyleElements := [];
+  { Цвет букв свой, а фон прозрачный, как у стиля. }
+  Text.StyleElements := [seClient, seBorder];
   Text.Font.Name := 'Segoe UI';
   Text.Font.Size := Size;
   if Bold then
@@ -334,7 +336,7 @@ var
 begin
   Main := CurPageID = MainPage.ID;
   Done := CurPageID = wpFinished;
-  Work := not (Main or Done);
+  Work := (CurPageID = wpPreparing) or (CurPageID = wpInstalling);
   IconBox.Visible := Main;
   IconText.Visible := Main;
   AutoBox.Visible := Main;
@@ -357,8 +359,6 @@ begin
     { Enter запускает Colert, как и большая кнопка. }
     Launch := True;
   end;
-  if (Main or Done) and not WizardSilent then
-    WizardForm.ActiveControl := MainButton;
 end;
 
 procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
